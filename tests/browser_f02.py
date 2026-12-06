@@ -25,6 +25,7 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Enregistrer les blocs actuels").click()
     expect(page.get_by_text("F02 browser fixture",exact=False)).to_be_visible(timeout=90000)
     page.get_by_role("button",name="Experiment Manager",exact=True).click()
+    expect(page.get_by_text("Fenêtres : 180 / 90 bougies.",exact=False)).to_be_visible()
     page.get_by_role("button",name="Mettre en file").click()
     expect(page.get_by_role("cell",name="queued",exact=True).first).to_be_visible(timeout=90000)
     page.get_by_role("button",name="Annuler",exact=True).first.click()
