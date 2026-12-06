@@ -6,3 +6,12 @@ history/
 terminal/node_modules/
 terminal/dist/
 report.json
+
+.env.*
+!.env.example
+backups/*
+!backups/.gitignore
+*.dump
+*.pem
+*.key
+report*.json
