@@ -14,7 +14,7 @@ for _ in range(60):
     try:
         assert call("/health",auth=False)["status"]=="ok"
         break
-    except (HTTPError,URLError): time.sleep(2)
+    except (HTTPError,URLError,OSError): time.sleep(2)
 else: raise RuntimeError("Stack unavailable")
 try: call("/api/datasets",auth=False)
 except HTTPError as e: assert e.code==401
