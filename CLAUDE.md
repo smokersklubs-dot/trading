@@ -1,3 +1,6 @@
+# F04 — current visual candidate
+Use f04/professional-ui. Read docs/F04-UI.md and verify actual browser screenshots, exact-head CI and all F01–F03 requirements. Keep user-facing synthetic labels explicit; no fake AI or live feed status. Do not merge before remaining gates.
+
 # F03 — current reliability candidate
 Work on f03/reliability. Read docs/F03-RELIABILITY.md, docs/F02-CONSOLIDATION.md and docs/HANDOFF.md. Verify exact-head CI, benchmark parity, Chromium, and backup restoration before consolidation. Preserve F01 security and data permissions. Main is not merged yet. No real trading, no remote deployment, no profitability or zero-bug claim.
 
