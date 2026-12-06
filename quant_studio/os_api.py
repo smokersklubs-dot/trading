@@ -32,7 +32,7 @@ def install(app,auth,connect,selected,datasets):
     def status():
         migrate(connect)
         return {"version":"V7","mode":"paper research only","permissions":"single private operator","live_orders":False,
-                "worker":"operator starts worker explicitly; bounded subprocess; not a heartbeat","ai":"optional local CLI, not verified"}
+                "worker":"operator starts worker explicitly; bounded subprocess; not a heartbeat","ai":"Claude Code/Codex profiles configured; external launch not verified; Ollama optional"}
     @router.get("/library")
     def library():
         migrate(connect)
