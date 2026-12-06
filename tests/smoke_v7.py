@@ -13,6 +13,9 @@ try:call("/api/os/status",auth=False)
 except HTTPError as e:assert e.code==401
 else:raise AssertionError("V7 auth missing")
 assert call("/api/os/status")["live_orders"] is False
+with urlopen(BASE+"/",timeout=10) as response:
+    assert response.headers["X-Frame-Options"]=="DENY"
+    assert "frame-ancestors 'none'" in response.headers["Content-Security-Policy"]
 try:call("/api/os/jobs",{"oversized":"x"*33000})
 except HTTPError as e:assert e.code==413
 else:raise AssertionError("Oversize request not blocked")
@@ -21,7 +24,7 @@ exit={"mode":"all","rules":[["close","<",0]]}
 payload={"dataset":"DEMO-A-1h","entry":entry,"exit":exit}
 saved=call("/api/os/library",{"name":"CI fixture",**payload})
 assert any(s["id"]==saved["id"] for s in call("/api/os/library")["saved"])
-job={"id":str(uuid.uuid4()),**payload}
+job={"id":str(uuid.uuid4()),**payload,"train":90,"test":45}
 assert call("/api/os/jobs",job)["status"]=="queued"
 assert call("/api/os/jobs",job)["status"]=="queued"
 other={"id":str(uuid.uuid4()),**payload}
@@ -30,7 +33,8 @@ assert call("/api/os/jobs/"+other["id"]+"/cancel",{})["status"]=="cancelled"
 subprocess.run(["docker","compose","run","--rm","--build","worker","python","-m","quant_studio.os_worker","--once"],check=True,timeout=180)
 detail=call("/api/os/jobs/"+job["id"])
 assert detail["status"]=="done",detail
-assert len(detail["result"]["result"]["folds"])==2
+assert detail["payload"]["train"]==90 and detail["payload"]["test"]==45
+assert len(detail["result"]["result"]["folds"])==6
 assert len(call("/api/os/paper-replay/DEMO-A-1h")["frames"])==120
 assert len(call("/api/os/replay/DEMO-A-1h?limit=5")["frames"])==5
 assert call("/api/os/portfolio-demo")["portfolio"]["fees"]>0
