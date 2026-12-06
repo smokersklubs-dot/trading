@@ -6,14 +6,13 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from quant_studio.data_center import load_maketo
 from paper_engine import simulate
 BLOB="0dc3c851bb643ae9606f253c064d86f7e171d705"
-URL="https://api.github.com/repos/Maketocom/bitcoin-historical-returns/git/blobs/"+BLOB
+COMMIT="45870e076564c3b02ff2db5461e71d5d09416fbe"
+URL="https://raw.githubusercontent.com/Maketocom/bitcoin-historical-returns/"+COMMIT+"/bitcoin_daily_prices.csv"
 def main():
-    import base64
-    req=Request(URL,headers={"Accept":"application/vnd.github+json","User-Agent":"SKLUBS-Research-Verification"})
+    req=Request(URL,headers={"User-Agent":"SKLUBS-Research-Verification"})
     with urlopen(req,timeout=30) as resp:
-        response=json.loads(resp.read(2_000_000))
-    if response["sha"]!=BLOB or response["encoding"]!="base64": raise ValueError("Unexpected blob response")
-    raw=base64.b64decode(response["content"])
+        raw=resp.read(20_000_001)
+    if len(raw)>20_000_000:raise ValueError("Historical file too large")
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/"maketo.csv";path.write_bytes(raw)
         bars,source=load_maketo(path,expected_blob=BLOB)
