@@ -15,13 +15,17 @@ from quant_studio.agents import diagnostics,local_commentary
 
 log=logging.getLogger("uvicorn.error")
 app=FastAPI(title="SKLUBS private research",docs_url=None,redoc_url=None,openapi_url=None)
-security=HTTPBasic()
-def auth(c:HTTPBasicCredentials=Depends(security)):
+from quant_studio.security_f08 import ApiAdmission,AuthFailures
+security=HTTPBasic(auto_error=False)
+auth_failures=AuthFailures()
+def auth(c:HTTPBasicCredentials|None=Depends(security)):
     p=os.getenv("TERMINAL_PASSWORD","")
     u=os.getenv("TERMINAL_USER","research")
     if len(p)<16: raise HTTPException(503,"Set a password of at least 16 characters")
-    if not (secrets.compare_digest(c.username.encode(),u.encode()) and secrets.compare_digest(c.password.encode(),p.encode())):
-        raise HTTPException(401,"Unauthorized",headers={"WWW-Authenticate":"Basic"})
+    valid=c is not None and secrets.compare_digest(c.username.encode(),u.encode()) and secrets.compare_digest(c.password.encode(),p.encode())
+    status=auth_failures.check(valid)
+    if status==429:raise HTTPException(429,"Authentication temporarily limited",headers={"Retry-After":"60"})
+    if status==401:raise HTTPException(401,"Unauthorized",headers={"WWW-Authenticate":"Basic"})
 
 @app.middleware("http")
 async def request_log(request:Request,call_next):
@@ -43,7 +47,7 @@ async def request_log(request:Request,call_next):
 
 def connect():
     import psycopg
-    return psycopg.connect(os.environ["DATABASE_URL"],connect_timeout=5)
+    return psycopg.connect(os.environ["DATABASE_URL"],connect_timeout=5,options="-c statement_timeout=15000 -c lock_timeout=5000")
 def record(kind,payload):
     from psycopg.types.json import Jsonb
     with connect() as db:
@@ -129,6 +133,9 @@ def rank(name:str):
 
 from quant_studio.http_guard import BodyLimit
 app.add_middleware(BodyLimit,limit=32768)
+app.add_middleware(ApiAdmission)
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+app.add_middleware(TrustedHostMiddleware,allowed_hosts=["127.0.0.1","localhost","terminal"])
 
 from quant_studio.os_api import install
 install(app,auth,connect,selected,datasets)
@@ -138,6 +145,8 @@ from quant_studio.ai_api import install_ai_audit
 install_ai_audit(app,auth,selected)
 from quant_studio.paper_api import install_paper
 install_paper(app,auth,connect)
+from quant_studio.security_api import install_security
+install_security(app,auth,connect)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"
