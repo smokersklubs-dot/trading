@@ -2,7 +2,7 @@
 from math import sin
 from decimal import Decimal
 from paper_engine import Candle, simulate
-from .strategies import STRATEGIES
+from .strategies import STRATEGIES,prepared_signal
 from .indicators import INDICATORS
 
 def fixture(n=360):
@@ -14,7 +14,7 @@ def compare(candles, ids=None, **config):
     results={}
     for id in ids:
         s=STRATEGIES[id]
-        results[id]=simulate(candles,signal=s.signal,warmup=s.warmup,**config)
+        results[id]=simulate(candles,signal=prepared_signal(id,[b.close for b in candles]),warmup=s.warmup,**config)
     return results
 
 def holdout(candles, fraction=.7, **config):
