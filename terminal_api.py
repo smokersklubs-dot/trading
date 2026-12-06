@@ -120,6 +120,9 @@ def rank(name:str):
     bars,meta=selected(name)
     return {"source":meta,"scope":"latest 360 candles; descriptive only","ranking":ranking(bars[-360:],meta["interval_ms"])}
 
+from quant_studio.os_api import install
+install(app,auth,connect,selected,datasets)
+
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"
 if dist.is_dir(): app.mount("/",StaticFiles(directory=dist,html=True),name="terminal")
