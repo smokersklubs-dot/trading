@@ -1,3 +1,6 @@
+# F05 — current data candidate
+Use f05/data-warehouse. Read docs/F05-WAREHOUSE.md. Verify hashes, provenance and permissions; do not activate feeds or publish raw academic data. Validate exact-head CI and continue remaining F01–F10 gates. Academic report is exploratory, not profitability evidence.
+
 # F04 — current visual candidate
 Use f04/professional-ui. Read docs/F04-UI.md and verify actual browser screenshots, exact-head CI and all F01–F03 requirements. Keep user-facing synthetic labels explicit; no fake AI or live feed status. Do not merge before remaining gates.
 
