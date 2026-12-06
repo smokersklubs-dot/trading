@@ -1,12 +1,26 @@
-"""Operator-run worker. One bounded research job at a time."""
-import argparse,time,logging
+"""Operator-run worker with a hard child-process deadline."""
+import argparse,time,logging,json,subprocess,sys
+from dataclasses import asdict
+from .advanced import Bar
 from .os_queue import migrate,claim,finish,execute
 
+def execute_bounded(bars,meta,payload,timeout=120):
+    raw=json.dumps({"bars":[asdict(x) for x in bars[-5000:]],"meta":meta,"payload":payload},allow_nan=False)
+    proc=subprocess.run([sys.executable,"-m","quant_studio.os_worker","--child"],
+                        input=raw,text=True,capture_output=True,timeout=timeout,check=True)
+    return json.loads(proc.stdout)
+
 def main():
-    from terminal_api import connect,selected
     parser=argparse.ArgumentParser()
     parser.add_argument("--once",action="store_true")
+    parser.add_argument("--child",action="store_true",help=argparse.SUPPRESS)
     args=parser.parse_args()
+    if args.child:
+        data=json.load(sys.stdin)
+        r=execute([Bar(**x) for x in data["bars"]],data["meta"],data["payload"])
+        print(json.dumps(r,allow_nan=False))
+        return
+    from terminal_api import connect,selected
     logging.basicConfig(level=logging.INFO)
     migrate(connect)
     while True:
@@ -15,7 +29,10 @@ def main():
             job_id,lease,payload=job
             try:
                 bars,meta=selected(payload["dataset"])
-                result=execute(bars,meta,payload)
+                result=execute_bounded(bars,meta,payload)
+            except subprocess.TimeoutExpired:
+                logging.warning("Research job exceeded 120 s: %s",job_id)
+                finish(connect,job_id,lease,error="Research job timed out")
             except Exception:
                 logging.exception("Research job failed: %s",job_id)
                 finish(connect,job_id,lease,error="Research job failed; inspect private worker logs")
