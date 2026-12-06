@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import Warehouse from './Warehouse.jsx';
 import AIResearch from './AIResearch.jsx';
 import PaperDesk from './PaperDesk.jsx';
+import SecurityCenter from './SecurityCenter.jsx';
 const tabs=['Data Warehouse','Strategy Marketplace','Experiment Manager','AI Supervisor','Portfolio Engine','Replay Studio','Paper Trading','Security Center'];
 export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setEntry,setExit}){
  const [tab,T]=useState(tabs[0]),[data,D]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[name,N]=useState(''),[frame,F]=useState(0),[job,J]=useState(null);
@@ -20,6 +21,6 @@ export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setE
  {tab==='Portfolio Engine'&&data?.portfolio&&<><p>{data.source}</p><div className="cards"><section>Capital final <strong>{fmt(data.portfolio.equity)}</strong></section><section>Drawdown <strong>{fmt(data.portfolio.max_drawdown_pct)} %</strong></section><section>Frais <strong>{fmt(data.portfolio.fees)}</strong></section><section>Stress −20 % <strong>{fmt(data.stress.change_pct)} %</strong></section></div><p>{data.portfolio.note}</p></>}
  {tab==='Paper Trading'&&<PaperDesk api={api}/>}
  {(tab==='Replay Studio'||tab==='Paper Trading')&&data?.frames&&<><p>{tab==='Paper Trading'?'Simulation historique séquentielle, aucun flux temps réel connecté.':'Relecture des bougies clôturées; le lot est déjà chargé dans le navigateur.'}</p><label>Étape {frame+1} / {data.frames.length}<input type="range" min="0" max={Math.max(0,data.frames.length-1)} value={frame} onChange={e=>F(+e.target.value)}/></label><div className="cards">{Object.entries(data.frames[frame]?.bar||data.frames[frame]||{}).filter(([k])=>k!=='ts').map(([k,v])=><section key={k}>{k}<strong> {typeof v==='number'?fmt(v):String(v)}</strong></section>)}</div></>}
- {tab==='Security Center'&&data&&<><p>Mode : {data.mode}</p><p>Permissions : {data.permissions}</p><p>Ordres réels : désactivés</p><p>Worker : {data.worker}</p><p>IA : {data.ai}</p><p>Restauration testée en CI sur base isolée. RBAC, MFA, audit externe et restauration opérationnelle à finaliser avant déploiement.</p></>}
+ {tab==='Security Center'&&<SecurityCenter api={api}/>}
  </article>
 }
