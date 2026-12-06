@@ -1,0 +1,21 @@
+name: F05 academic comparison
+on:
+  push:
+    branches: ['f05/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/academic_report_f05.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f05-academic-research-report
+          path: f05-academic-report.json
