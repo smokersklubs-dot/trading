@@ -1,3 +1,5 @@
+> **Current development candidate:** `f04/professional-ui`. Read [F04 visual validation](docs/F04-UI.md), then the F03 runbook. No live trading or production approval.
+
 > **Current development candidate:** `f03/reliability`. Read [F03 reliability and local setup](docs/F03-RELIABILITY.md) first. Main remains intentionally unconsolidated pending review. No live trading.
 
 # SKLUBS Trading OS
