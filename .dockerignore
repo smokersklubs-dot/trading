@@ -1,0 +1,6 @@
+.git
+.env
+history
+terminal/node_modules
+terminal/dist
+**/__pycache__
