@@ -1,7 +1,7 @@
 name: F06 performance audit
 on:
   push:
-    branches: ['f06/**']
+    branches: ['f06/**', 'f07/**']
   workflow_dispatch:
 permissions:
   contents: read
