@@ -171,7 +171,11 @@ def control(state,action):
     elif action=="stop" and s["status"] in {"running","paused"}:
         halt(s,"operator_kill_switch")
     elif action=="test_stale" and s["status"]=="running":
-        # Explicit demo fault; no fabricated live outage.
-        halt(s,"demo_stale_feed_injection")
+        # Explicit synthetic stale-quote fault; exercise the actual guard.
+        e,t=demo_event(1 if not s["cursor"] else min(2*DEMO_BARS-1,(s["cursor"]-1)//2*2+1))
+        now=max(t+QUOTE_AGE+1,s["last_received"] or 0)
+        s,detail=apply_event(s,e,now)
+        detail["injected_demo_fault"]=True
+        return s,[detail]
     else:raise ValueError("Invalid session transition")
     return s,[{"kind":action,"status":s["status"],"reason":s["reason"],"equity":s["equity"],"cash":s["cash"],"qty":s["qty"],"cursor":s["cursor"]}]
