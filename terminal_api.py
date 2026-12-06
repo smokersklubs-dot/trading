@@ -134,6 +134,8 @@ from quant_studio.os_api import install
 install(app,auth,connect,selected,datasets)
 from quant_studio.warehouse_api import install_warehouse
 install_warehouse(app,auth,connect)
+from quant_studio.ai_api import install_ai_audit
+install_ai_audit(app,auth,selected)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"
