@@ -1,7 +1,7 @@
 name: Historical V6
 on:
   push:
-    branches: ['v6/**', 'v7/**', 'f01/**', 'f02/**', 'f03/**', 'f04/**', 'main']
+    branches: ['v6/**', 'v7/**', 'f01/**', 'f02/**', 'f03/**', 'f04/**', 'f05/**', 'main']
   workflow_dispatch:
 permissions:
   contents: read
