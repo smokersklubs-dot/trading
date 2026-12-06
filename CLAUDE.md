@@ -1,0 +1,26 @@
+# SKLUBS Trading — implementation contract
+Build a local-first crypto spot research and paper-trading platform. No real orders or exchange credentials in V1. No leverage. No profitability promises.
+## Architecture
+React/TypeScript dashboard, FastAPI service, PostgreSQL event ledger, separate worker, Docker Compose and CI. Start with one execution simulator; use CCXT for public market data, Freqtrade as optional isolated research engine (GPL-3.0), Hummingbot and LEAN as future adapters. Review licenses and pin upstream commits before adoption. Never copy entire repos blindly.
+## Milestones
+1. Inspect repo and prototype; establish reproducible local startup, health and tests.
+2. Import public OHLCV with UTC timestamps, gap detection, provenance and closed-candle validation.
+3. Implement deterministic event-driven paper simulator with fees, slippage, next-bar fills, idempotency, ledger and restart recovery.
+4. Strategy plugins: moving-average crossover baseline, momentum and mean-reversion research only. Compare against buy-and-hold and cash. Walk-forward validation, out-of-sample data, no lookahead, no tuning on test set. Report drawdown, turnover, fees, sample sizes and uncertainty.
+5. Risk gate: fail closed on stale data, invalid prices, insufficient cash, duplicate order, exposure breach, drawdown limit; manual pause and kill switch. Configurable conservative simulation limits. No live execution route.
+6. Dashboard: overview, market chart, strategy lab, backtests, paper orders, risk, audit, settings. Label simulated data clearly.
+7. AI analyst read-only: explain signals, cite inputs, never access secrets or bypass risk gate.
+8. CI: unit/integration tests, lint, dependency audit, license inventory, reproducible fixtures, browser tests, restart and outage scenarios.
+## Acceptance
+No network or credentials required for demo. Every order auditable. Never report live readiness based on a backtest. Keep real trading out of scope until separate human-reviewed security, compliance, broker and risk approval. Document remaining failures. Do not claim zero bugs.
+## Upstream candidates
+https://github.com/ccxt/ccxt
+https://github.com/freqtrade/freqtrade
+https://github.com/hummingbot/hummingbot
+https://github.com/QuantConnect/Lean
+https://github.com/jesse-ai/jesse
+https://github.com/polakowo/vectorbt
+https://github.com/tradingview/lightweight-charts
+https://github.com/microsoft/qlib
+https://github.com/AI4Finance-Foundation/FinRL
+https://github.com/optuna/optuna
