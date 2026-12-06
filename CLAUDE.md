@@ -1,3 +1,6 @@
+# SKLUBS Trading — V7 handoff
+Current working branch: v7/institutional-os. Read docs/V7.md and docs/HANDOFF.md before changes. The launch target is a private paper-research pilot, not real-money trading. All historical instructions below are subordinate to current V7 gates. No exchange keys or live orders. No claim of institutional readiness or profitability. Verify actual CI on current commit. Use .claude/skills/quant-validation, production-release and ai-research as applicable.
+
 # SKLUBS Trading — implementation contract
 Build a local-first crypto spot research and paper-trading platform. No real orders or exchange credentials in V1. No leverage. No profitability promises.
 ## Architecture
