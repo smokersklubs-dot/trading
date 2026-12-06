@@ -26,7 +26,7 @@ def holdout(candles, fraction=.7, **config):
 def report():
     c=fixture()
     closes=[v.close for v in c]
-    return {"source":"synthetic fixture; not market data","closes":closes,
+    return {"source":"synthetic fixture; not market data","closes":closes,"opens":[v.open for v in c],
             "indicators":{k:f(closes) for k,f in INDICATORS.items()},
             "strategies":[{"id":s.id,"version":s.version,"description":s.description,"parameters":dict(s.parameters),"source":s.source} for s in STRATEGIES.values()],
             "results":compare(c),"validation":holdout(c)}
