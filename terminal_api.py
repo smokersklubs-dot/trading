@@ -78,12 +78,18 @@ def datasets():
             out[path.stem]=(bars,meta)
     return out
 
+from quant_studio import warehouse
+
 def selected(name):
+    if name.startswith("WH-"):
+        try:return warehouse.get(connect,name[3:])
+        except KeyError:raise HTTPException(404,"Unknown warehouse snapshot")
+        except ValueError:raise HTTPException(409,"Warehouse integrity check failed")
     if name not in datasets(): raise HTTPException(404,"Unknown dataset")
     return datasets()[name]
 @app.get("/api/datasets",dependencies=[Depends(auth)])
 def list_data():
-    return [{"id":k,**m} for k,(b,m) in datasets().items()]
+    return [{"id":k,**m} for k,(b,m) in datasets().items()]+[{**m,"id":"WH-"+m["id"]} for m in warehouse.catalog(connect)]
 @app.get("/api/market/{name}",dependencies=[Depends(auth)])
 def market(name:str):
     bars,meta=selected(name); latest=bars[-360:]
@@ -126,6 +132,8 @@ app.add_middleware(BodyLimit,limit=32768)
 
 from quant_studio.os_api import install
 install(app,auth,connect,selected,datasets)
+from quant_studio.warehouse_api import install_warehouse
+install_warehouse(app,auth,connect)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"
