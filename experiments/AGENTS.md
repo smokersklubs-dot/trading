@@ -1,0 +1,2 @@
+# Experiments
+Only declarative JSON proposals matching the F06 schema. No executable downloaded strategies, secrets, raw data or evaluation results in this folder. Agent drafts are not approvals. The human operator owns admission; runner rejects mismatched proposal hashes and missing approval files. Do not use exposed evaluation data to tune. No direct writes to engine, risk rules or CI by experiment roles.
