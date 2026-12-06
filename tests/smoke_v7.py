@@ -13,6 +13,9 @@ try:call("/api/os/status",auth=False)
 except HTTPError as e:assert e.code==401
 else:raise AssertionError("V7 auth missing")
 assert call("/api/os/status")["live_orders"] is False
+try:call("/api/os/jobs",{"oversized":"x"*33000})
+except HTTPError as e:assert e.code==413
+else:raise AssertionError("Oversize request not blocked")
 entry={"mode":"all","rules":[["close",">",0]]}
 exit={"mode":"all","rules":[["close","<",0]]}
 payload={"dataset":"DEMO-A-1h","entry":entry,"exit":exit}
