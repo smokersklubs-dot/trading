@@ -1,0 +1,125 @@
+"""V5 research API. Private single-user prototype, no live trading routes."""
+import os, json, time, logging, secrets
+from pathlib import Path
+from dataclasses import asdict,replace
+from functools import lru_cache
+from fastapi import FastAPI,HTTPException,Depends,Request
+from fastapi.security import HTTPBasic,HTTPBasicCredentials
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel,Field
+from quant_studio.advanced import fixture
+from quant_studio.history import load_csv
+from quant_studio.lab import flat,ranking
+from quant_studio.walkforward import evaluate,walkforward
+from quant_studio.agents import diagnostics,local_commentary
+
+log=logging.getLogger("uvicorn.error")
+app=FastAPI(title="SKLUBS private research",docs_url=None,redoc_url=None,openapi_url=None)
+security=HTTPBasic()
+def auth(c:HTTPBasicCredentials=Depends(security)):
+    p=os.getenv("TERMINAL_PASSWORD","")
+    u=os.getenv("TERMINAL_USER","research")
+    if len(p)<16: raise HTTPException(503,"Set a password of at least 16 characters")
+    if not (secrets.compare_digest(c.username.encode(),u.encode()) and secrets.compare_digest(c.password.encode(),p.encode())):
+        raise HTTPException(401,"Unauthorized",headers={"WWW-Authenticate":"Basic"})
+
+@app.middleware("http")
+async def request_log(request:Request,call_next):
+    start=time.monotonic()
+    if request.method=="POST":
+        # same-origin JSON only; protects browser Basic credentials against form CSRF
+        if request.headers.get("content-type","").split(";")[0]!="application/json" or request.headers.get("sec-fetch-site") not in (None,"same-origin"):
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail":"Unsupported request origin or content type"},status_code=403)
+        if int(request.headers.get("content-length","0") or 0)>32768:
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail":"Request too large"},status_code=413)
+    response=await call_next(request)
+    response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["Cache-Control"]="no-store"
+    log.info("research_http method=%s path=%s status=%s ms=%d",request.method,request.url.path,response.status_code,(time.monotonic()-start)*1000)
+    return response
+
+def connect():
+    import psycopg
+    return psycopg.connect(os.environ["DATABASE_URL"],connect_timeout=5)
+def record(kind,payload):
+    from psycopg.types.json import Jsonb
+    with connect() as db:
+        with db.cursor() as c:
+            c.execute("INSERT INTO research_events(kind,payload) VALUES (%s,%s) RETURNING id",(kind,Jsonb(payload)))
+            return c.fetchone()[0]
+@app.get("/health")
+def health():
+    try:
+        with connect() as db:
+            db.execute("SELECT id FROM research_events LIMIT 1")
+    except Exception: raise HTTPException(503,"Storage unavailable")
+    return {"status":"ok","mode":"paper_research"}
+
+@lru_cache(maxsize=1)
+def datasets():
+    # CSVs are operator-provided, never accept paths from HTTP.
+    out={}
+    for label,scale,interval in [("DEMO-A-1h",1.,3600000),("DEMO-B-1d",2.,86400000)]:
+        bars=[replace(b,ts=i*interval,open=b.open*scale,high=b.high*scale,low=b.low*scale,close=b.close*scale) for i,b in enumerate(fixture(360))]
+        out[label]=(bars,{"source":"synthetic fixture","interval_ms":interval,"count":len(bars)})
+    root=Path(os.getenv("HISTORY_DIR","/data/history"))
+    if root.is_dir():
+        for path in sorted(root.glob("*.json"))[:20]:
+            cfg=json.loads(path.read_text())
+            filename=cfg["file"]
+            if Path(filename).name!=filename: raise ValueError("Invalid history filename")
+            csv_path=(root/filename).resolve()
+            if csv_path.parent!=root.resolve(): raise ValueError("Invalid history path")
+            bars,meta=load_csv(csv_path,cfg["source"],int(cfg["interval_ms"]))
+            if path.stem in out: raise ValueError("Duplicate dataset id")
+            out[path.stem]=(bars,meta)
+    return out
+
+def selected(name):
+    if name not in datasets(): raise HTTPException(404,"Unknown dataset")
+    return datasets()[name]
+@app.get("/api/datasets",dependencies=[Depends(auth)])
+def list_data():
+    return [{"id":k,**m} for k,(b,m) in datasets().items()]
+@app.get("/api/market/{name}",dependencies=[Depends(auth)])
+def market(name:str):
+    bars,meta=selected(name); latest=bars[-360:]
+    return {"source":meta,"bars":[asdict(x) for x in latest],"fields":list(flat(latest,meta["interval_ms"]))}
+
+class ResearchRequest(BaseModel):
+    dataset:str
+    entry:dict
+    exit:dict
+    period:int=Field(default=14,ge=2,le=50)
+    walk:bool=False
+    train:int=Field(default=180,ge=60,le=2000)
+    test:int=Field(default=90,ge=30,le=1000)
+
+@app.post("/api/research",dependencies=[Depends(auth)])
+def research(q:ResearchRequest):
+    bars,meta=selected(q.dataset); interval=meta["interval_ms"]
+    # Explicit bounded sample (latest 5000); source and range stored.
+    bars=bars[-5000:]
+    try:
+        result=walkforward(bars,q.entry,q.exit,q.train,q.test,interval=interval) if q.walk else evaluate(bars,q.entry,q.exit,q.period,interval)
+    except (ValueError,TypeError,KeyError,OverflowError) as e:
+        raise HTTPException(400,str(e)[:200])
+    payload={"request":q.model_dump(),"source":meta,"sample_first":bars[0].ts,"sample_last":bars[-1].ts,"result":result}
+    return {"id":record("backtest",payload),**payload}
+
+@app.get("/api/journal",dependencies=[Depends(auth)])
+def journal():
+    with connect() as db:
+        rows=db.execute("SELECT id,kind,created_at,payload->'request' FROM research_events ORDER BY id DESC LIMIT 50").fetchall()
+    return [{"id":i,"kind":k,"created_at":t.isoformat(),"request":q} for i,k,t,q in rows]
+
+@app.get("/api/ranking/{name}",dependencies=[Depends(auth)])
+def rank(name:str):
+    bars,meta=selected(name)
+    return {"source":meta,"scope":"latest 360 candles; descriptive only","ranking":ranking(bars[-360:],meta["interval_ms"])}
+
+# AI is a local CLI workflow, not an unrestricted public API.
+dist=Path(__file__).parent/"terminal"/"dist"
+if dist.is_dir(): app.mount("/",StaticFiles(directory=dist,html=True),name="terminal")
