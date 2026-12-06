@@ -15,7 +15,7 @@ export default function Chart({data,equity=false}){
       autoSize:true,height:equity?280:370,
       layout:{background:{color:'#101923'},textColor:'#a5b6c8',attributionLogo:true},
       grid:{vertLines:{color:'#1d2b37'},horzLines:{color:'#1d2b37'}},
-      rightPriceScale:{borderColor:'#2b3b48',scaleMargins:{top:.12,bottom:!equity&&volume?.25:.12}},
+      rightPriceScale:{borderColor:'#2b3b48',scaleMargins:{top:.12,bottom:(!equity&&volume) ? .25 : .12}},
       timeScale:{timeVisible:true,borderColor:'#2b3b48'},
       crosshair:{vertLine:{color:'#768da3'},horzLine:{color:'#768da3'}}
     });
