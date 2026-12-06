@@ -1,3 +1,6 @@
+# F02 — consolidated candidate
+Read docs/F02-CONSOLIDATION.md and docs/F01-AUDIT.md before making changes. Current candidate branch: f02/main-consolidation; use main only after verified merge. Preserve all V1–V7 and F01 commits, use committed dependency locks. Do not merge before stated gates; no real orders, no deployment without explicit approval.
+
 # F01 update — audit and consolidation
 Current working branch: f01/audit-consolidation. Read docs/F01-AUDIT.md before V7 handoff. No merge or deployment until review and current CI. New provider-specific and AI data permission gates apply to legacy CLI; use authorized references only. Repository public at audit time, ask owner before changing visibility. Preserve stacked PR history and use merge plan in F01 report.
 
