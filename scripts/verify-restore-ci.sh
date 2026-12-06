@@ -18,7 +18,7 @@ sha256sum -c "$dump.sha256"
 docker compose exec -T db createdb -U trading "$target"
 created=1
 docker compose exec -T db pg_restore -U trading --exit-on-error --no-owner --no-acl -d "$target" < "$dump"
-for table in research_events private_strategies experiment_jobs warehouse_snapshots; do
+for table in research_events private_strategies experiment_jobs warehouse_snapshots paper_sessions paper_commands paper_events; do
   before=$(docker compose exec -T db psql -X -A -t -v ON_ERROR_STOP=1 -U trading -d trading -c "SELECT count(*) FROM $table")
   after=$(docker compose exec -T db psql -X -A -t -v ON_ERROR_STOP=1 -U trading -d "$target" -c "SELECT count(*) FROM $table")
   [ "$before" = "$after" ] && [ "$before" -gt 0 ]
@@ -27,4 +27,4 @@ for table in research_events private_strategies experiment_jobs warehouse_snapsh
   cmp "$dir/original" "$dir/restored"
   printf 'F03_RESTORE %s rows=%s identical=true\n' "$table" "$before"
 done
-printf 'F03_RESTORE verified: checksum, isolated restore, all four populated tables identical\n'
+printf 'F03_RESTORE verified: checksum, isolated restore, all seven populated tables identical\n'
