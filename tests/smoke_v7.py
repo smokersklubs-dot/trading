@@ -1,0 +1,43 @@
+"""Integration checks against V7 Docker stack; only synthetic fixtures."""
+import os,base64,json,uuid,subprocess
+from urllib.request import Request,urlopen
+from urllib.error import HTTPError
+BASE="http://127.0.0.1:8000"
+AUTH="Basic "+base64.b64encode(("research:"+os.environ["TERMINAL_PASSWORD"]).encode()).decode()
+def call(path,body=None,auth=True):
+    headers={"Authorization":AUTH} if auth else {}
+    if body is not None:headers["Content-Type"]="application/json"
+    req=Request(BASE+path,headers=headers,data=None if body is None else json.dumps(body).encode())
+    with urlopen(req,timeout=120) as r:return json.load(r)
+try:call("/api/os/status",auth=False)
+except HTTPError as e:assert e.code==401
+else:raise AssertionError("V7 auth missing")
+assert call("/api/os/status")["live_orders"] is False
+entry={"mode":"all","rules":[["close",">",0]]}
+exit={"mode":"all","rules":[["close","<",0]]}
+payload={"dataset":"DEMO-A-1h","entry":entry,"exit":exit}
+saved=call("/api/os/library",{"name":"CI fixture",**payload})
+assert any(s["id"]==saved["id"] for s in call("/api/os/library")["saved"])
+job={"id":str(uuid.uuid4()),**payload}
+assert call("/api/os/jobs",job)["status"]=="queued"
+assert call("/api/os/jobs",job)["status"]=="queued"
+other={"id":str(uuid.uuid4()),**payload}
+call("/api/os/jobs",other)
+assert call("/api/os/jobs/"+other["id"]+"/cancel",{})["status"]=="cancelled"
+subprocess.run(["docker","compose","run","--rm","worker","python","-m","quant_studio.os_worker","--once"],check=True,timeout=180)
+detail=call("/api/os/jobs/"+job["id"])
+assert detail["status"]=="done",detail
+assert len(detail["result"]["result"]["folds"])==2
+assert len(call("/api/os/paper-replay/DEMO-A-1h")["frames"])==120
+assert len(call("/api/os/replay/DEMO-A-1h?limit=5")["frames"])==5
+assert call("/api/os/portfolio-demo")["portfolio"]["fees"]>0
+subprocess.run(["docker","compose","restart","terminal"],check=True,timeout=60)
+# Docker restart can return before Uvicorn is accepting requests.
+import time
+for _ in range(45):
+    try:
+        assert call("/api/os/jobs/"+job["id"])["status"]=="done"
+        break
+    except (OSError,HTTPError):time.sleep(2)
+else:raise RuntimeError("Persisted queue result unavailable after restart")
+print("V7 smoke passed: private library, idempotency, cancellation, worker, persisted result, portfolio and replay")
