@@ -10,6 +10,8 @@ def fingerprint(bars):
     return hashlib.sha256(raw).hexdigest()
 
 def migrate(connect):
+    import os
+    if os.getenv('SKLUBS_SCHEMA_MANAGED')=='1':return
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(7192026)")
         db.execute("""CREATE TABLE IF NOT EXISTS experiment_jobs(
