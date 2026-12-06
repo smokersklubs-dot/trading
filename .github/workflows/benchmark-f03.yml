@@ -1,7 +1,7 @@
 name: F03 quantitative regression
 on:
   push:
-    branches: ['f03/**', 'f04/**', 'main']
+    branches: ['f03/**', 'f04/**', 'f05/**', 'main']
   pull_request:
     branches: ['main', 'f02/**']
   workflow_dispatch:
