@@ -24,6 +24,9 @@ def main():
         entry,exit=CATALOG["zscore_reversion"]
         result["optimization"]=optimize(bars,entry,exit,interval=interval)
     if args.model:
+        from quant_studio.data_rights import ai_permission
+        if args.csv or args.public:
+            ai_permission({"source":"external data"})
         result["agents"]=[local_commentary(role,a,args.model) for role in ("research","error_analysis")]
     print(json.dumps(result,allow_nan=False,indent=2))
 if __name__=="__main__": main()
