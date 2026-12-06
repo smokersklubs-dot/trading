@@ -13,17 +13,24 @@ def get(url,limit):
     return raw
 def metadata():
     obj=json.loads(get(BASE,2_000_000))
-    if isinstance(obj,dict):obj=obj.get("files",[])
+    if isinstance(obj,dict):
+        print("F05_METADATA_KEYS",list(obj))
+        obj=obj.get("files",obj.get("data",obj.get("items",[])))
     return obj
 def main():
     files=metadata()
+    found=set()
+    print("F05_FILE_COUNT",len(files))
     for f in files:
         name=f.get("filename") or f.get("name")
+        print("F05_FILE",name,list(f))
         if name not in NAMES:continue
         content=f.get("content_details",{})
         url=content.get("download_url") or f.get("download_url")
         if not url:raise ValueError("No download URL")
+        found.add(name)
         raw=get(url,2_000_000)
         rows=list(csv.reader(io.StringIO(raw.decode("utf-8-sig"))))
         print("F05_ACADEMIC "+json.dumps({"name":name,"id":f.get("id"),"sha256":hashlib.sha256(raw).hexdigest(),"rows":len(rows)-1,"header":rows[0],"first_date":rows[1][0],"last_date":rows[-1][0]}))
+    if found!=NAMES:raise ValueError("Missing expected files: "+str(sorted(NAMES-found)))
 if __name__=="__main__":main()
