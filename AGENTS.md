@@ -1,5 +1,5 @@
 # SKLUBS Trading OS — agent contract (F06)
-Current candidate: f06/ai-intelligence. Earlier branch names in CLAUDE.md and version docs are historical. Read docs/F06-INTELLIGENCE.md and docs/HANDOFF.md. This is a private research/paper simulation prototype, not a financial adviser, not a live system. Never enable orders, leverage, credentials, deployment or merge without explicit review. Never promise profits or zero bugs.
+Current candidate: f07/paper-trading. Read docs/F07-PAPER-TRADING.md. The persistent paper driver accepts synthetic events only; never activate a feed, add exchange order routes or relax risk gates. Earlier branch names in CLAUDE.md and version docs are historical. Read docs/F06-INTELLIGENCE.md and docs/HANDOFF.md. This is a private research/paper simulation prototype, not a financial adviser, not a live system. Never enable orders, leverage, credentials, deployment or merge without explicit review. Never promise profits or zero bugs.
 
 ## Two separate workstreams
 - Market analyst, performance auditor, risk manager: read only approved aggregate audit outputs; report evidence and limits. No code/config writes.
