@@ -87,6 +87,8 @@ def migrate(connect):
 def put(connect,ident,raw,meta):
     from psycopg.types.json import Jsonb
     if ident!=identity(raw,meta) or hashlib.sha256(raw).hexdigest()!=meta["sha256"]:raise ValueError("Invalid snapshot")
+    bars=read_csv(raw,meta["interval_ms"])
+    if (len(bars),bars[0].ts,bars[-1].ts)!=(meta["count"],meta["first"],meta["last"]):raise ValueError("Snapshot metadata mismatch")
     migrate(connect)
     with connect() as db:
         db.execute("INSERT INTO warehouse_snapshots(id,metadata,payload) VALUES (%s,%s,%s) ON CONFLICT(id) DO NOTHING",(ident,Jsonb(meta),raw))
