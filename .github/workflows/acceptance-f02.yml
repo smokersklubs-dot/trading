@@ -50,6 +50,7 @@ jobs:
       - run: python tests/browser_f05.py
       - run: python tests/browser_f06.py
       - run: python tests/browser_f07.py
+      - run: python tests/browser_f08.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -60,6 +61,7 @@ jobs:
             f05-*.png
             f06-*.png
             f07-*.png
+            f08-*.png
           if-no-files-found: ignore
       - if: failure()
         run: docker compose logs --tail=100
