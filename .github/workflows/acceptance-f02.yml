@@ -1,0 +1,54 @@
+name: F02 acceptance
+on:
+  push:
+    branches: ['f02/**', 'main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          cd terminal
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=high
+      - run: |
+          python -m pip install pip-audit
+          python -m pip_audit -r requirements-v5.lock
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: mkdir -p history
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: python tests/browser_f02.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f02-browser-screenshots
+          path: f02-*.png
+          if-no-files-found: ignore
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v
