@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createChart,CandlestickSeries,LineSeries} from 'lightweight-charts';
 import './style.css';
+import OS from './OS.jsx';
 const initial=(rules)=>({mode:'all',rules});
 function Chart({data,equity=false}){
  const ref=useRef(null);
@@ -40,6 +41,7 @@ function App(){
  <article><h2>Experiment results</h2>{!r?<p>Aucun résultat sélectionné.</p>:r.folds?<><p>Fenêtres évaluées : {r.evaluated_folds} / {r.folds.length} · rendement moyen par fenêtre : {r.mean_test_return_pct?.toFixed(2)??'—'} %</p><table><thead><tr><th>Fenêtre</th><th>Période</th><th>Rendement test</th></tr></thead><tbody>{r.folds.map((f,i)=><tr key={i}><td>{i+1}</td><td>{f.selected?.period??'—'}</td><td>{f.test?.return_pct?.toFixed(2)??'—'}</td></tr>)}</tbody></table><p>{r.note}</p></>:<><p>Rendement {r.return_pct.toFixed(2)} % · Drawdown {r.max_drawdown_pct.toFixed(2)} % · Frais {r.fees.toFixed(2)} · Ordres {r.orders.length}</p><Chart data={r.curve} equity/></>}</article>
  <div className="grid"><article><h2>Strategy ranking</h2><p>Classement descriptif des dernières 360 bougies, pas une recommandation.</p><div className="scroll"><table><thead><tr><th>Stratégie</th><th>Rendement</th><th>Drawdown</th><th>Sharpe/barre</th><th>Éligible</th></tr></thead><tbody>{rank.map(x=><tr key={x.id}><td>{x.id}</td><td>{x.return_pct.toFixed(2)}%</td><td>{x.max_drawdown_pct.toFixed(2)}%</td><td>{x.sharpe_per_bar?.toFixed(3)??'—'}</td><td>{x.rank_eligible?'Oui':'Non'}</td></tr>)}</tbody></table></div></article>
  <article><h2>Audit journal</h2>{journal.map(x=><p key={x.id}>#{x.id} · {x.kind} · {x.request?.dataset} · {x.created_at}</p>)}<h2>AI Research</h2><p>Ollama local via CLI; aucune décision automatique réelle. Vérification du modèle requise.</p></article></div></>}
+ {auth&&<OS api={api} auth={auth} dataset={dataset} datasets={datasets} entry={entry} exit={exit} setEntry={E} setExit={X}/>}
  </main></>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
