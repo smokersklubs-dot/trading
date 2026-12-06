@@ -30,8 +30,8 @@ def validate_spec(spec,bars,interval):
 def prepare(spec,bars,interval,cutoff):
     validate(bars,interval)
     if type(cutoff) is not int or cutoff%interval:raise ValueError("Invalid development cutoff")
-    dev=[b for b in bars if b.ts<cutoff]
-    if not dev or dev[-1].ts+interval!=cutoff or len(dev)>5000:raise ValueError("Development range incomplete")
+    if bars[-1].ts+interval!=cutoff or len(bars)>5000:raise ValueError("Only a separated development file ending at the cutoff is accepted")
+    dev=list(bars)
     validate_spec(spec,dev,interval)
     return dev,{"proposal_sha256":digest(spec),"development_sha256":fingerprint(dev),"cutoff_exclusive":cutoff,"interval_ms":interval,
                "candidate_count":len(spec["candidates"]),"development_count":len(dev),"scope":"development_only"}
