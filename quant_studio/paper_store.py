@@ -4,6 +4,8 @@ from .paper_f07 import new_state,advance,control,ENGINE
 class Conflict(ValueError):pass
 
 def migrate(connect):
+    import os
+    if os.getenv('SKLUBS_SCHEMA_MANAGED')=='1':return
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(7192029)")
         db.execute("""CREATE TABLE IF NOT EXISTS paper_sessions(
