@@ -24,7 +24,7 @@ assert call("/api/os/jobs",job)["status"]=="queued"
 other={"id":str(uuid.uuid4()),**payload}
 call("/api/os/jobs",other)
 assert call("/api/os/jobs/"+other["id"]+"/cancel",{})["status"]=="cancelled"
-subprocess.run(["docker","compose","run","--rm","worker","python","-m","quant_studio.os_worker","--once"],check=True,timeout=180)
+subprocess.run(["docker","compose","run","--rm","--build","worker","python","-m","quant_studio.os_worker","--once"],check=True,timeout=180)
 detail=call("/api/os/jobs/"+job["id"])
 assert detail["status"]=="done",detail
 assert len(detail["result"]["result"]["folds"])==2
