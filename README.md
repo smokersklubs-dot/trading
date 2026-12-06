@@ -1,3 +1,5 @@
+> **Current development candidate:** `f06/ai-intelligence`. Read [F06 AI research](docs/F06-INTELLIGENCE.md), [AGENTS.md](AGENTS.md) and F03 local setup. Claude Code/Codex configured, runtime not verified; Ollama optional. Simulation only.
+
 > **Current development candidate:** `f05/data-warehouse`. Read [F05 warehouse and research report](docs/F05-WAREHOUSE.md), then the F03 runbook. Historical research only; academic data are not an approved operational feed.
 
 > **Current development candidate:** `f04/professional-ui`. Read [F04 visual validation](docs/F04-UI.md), then the F03 runbook. No live trading or production approval.
