@@ -72,14 +72,17 @@ def job_detail(connect,job_id):
 def prepare(bars,meta,request):
     bars=bars[-5000:]
     interval=meta["interval_ms"]
-    if len(bars)<270: raise ValueError("At least 270 bars required")
+    train,test=request.get("train",180),request.get("test",90)
+    if type(train) is not int or type(test) is not int or not 60<=train<=2000 or not 30<=test<=1000:
+        raise ValueError("Invalid walk-forward windows")
+    if len(bars)<train+test: raise ValueError("Insufficient bars for requested windows")
     data=flat(bars,interval)
     compile_blocks(data,request["entry"]);compile_blocks(data,request["exit"])
-    return {**request,"data_sha256":fingerprint(bars),"source":meta,"engine":"V7-walkforward-1"}
+    return {**request,"train":train,"test":test,"data_sha256":fingerprint(bars),"source":meta,"engine":"F03-walkforward-1"}
 
 def execute(bars,meta,payload):
     bars=bars[-5000:]
     if fingerprint(bars)!=payload["data_sha256"] or meta!=payload["source"]:
         raise ValueError("Dataset changed since submission")
-    r=walkforward(bars,payload["entry"],payload["exit"],interval=meta["interval_ms"])
+    r=walkforward(bars,payload["entry"],payload["exit"],train=payload.get("train",180),test=payload.get("test",90),interval=meta["interval_ms"])
     return {"source":meta,"data_sha256":payload["data_sha256"],"engine":payload["engine"],"result":r}
