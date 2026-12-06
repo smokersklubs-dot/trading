@@ -1,0 +1,10 @@
+# SKLUBS Trading OS
+Private algorithmic research and paper simulation prototype. No real trading or profitability claims.
+## Start
+Read docs/V7.md and docs/HANDOFF.md. Copy .env.example to .env, set independent random secrets, create history/ and run docker compose up --build -d --wait. Visit http://127.0.0.1:8000, user research. Optional research worker: docker compose --profile research up -d worker.
+## Verify
+python -m unittest discover -s tests -v
+python scripts/historical_check.py (network, pinned licensed source)
+Docker smoke: tests/smoke_v5.py and tests/smoke_v7.py are CI-oriented; smoke_v7 starts a worker and restarts the terminal, only run against disposable test stack.
+## Source map
+paper_engine.py (simulation); quant_studio/ (indicators, strategies, data, validation, agents, queue, portfolio, stream); terminal/ (React); terminal_api.py (private API); docs/ (version docs and acceptance gates); .claude/skills/ (Claude Code guidance). Current launch target: private simulated research pilot after gates pass, not institutional-grade live trading.
