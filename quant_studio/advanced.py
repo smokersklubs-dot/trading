@@ -34,6 +34,17 @@ def smooth(x,p,alpha):
 
 def div(a,b): return a/b if b else 0.
 
+def _cci_window(w):
+    m=mean(w)
+    return div(w[-1]-m,.015*mean(abs(x-m) for x in w))
+
+def _ulcer_window(w):
+    peak=w[0]; losses=[]
+    for x in w:
+        peak=max(peak,x)
+        losses.append((100*(x/peak-1))**2)
+    return sqrt(mean(losses))
+
 def features(bars,interval=3600000,p=14):
     validate(bars,interval)
     if type(p) is not int or not 2<=p<=200: raise ValueError("Invalid period")
@@ -76,7 +87,7 @@ def features(bars,interval=3600000,p=14):
       "Donchian":{"upper":hi,"lower":lo,"middle":[None if a is None else (a+b)/2 for a,b in zip(hi,lo)]},
       "RollingVWAP":vwap,"OBV":obv,"ADL":ad,"MFI":mfi,
       "CMF":[None if i+1<p or sum(v[i+1-p:i+1])==0 else sum(flow[i+1-p:i+1])/sum(v[i+1-p:i+1]) for i in range(n)],
-      "CCI":[None if i+1<p else div(t[i]-mean(t[i+1-p:i+1]),.015*mean(abs(x-mean(t[i+1-p:i+1])) for x in t[i+1-p:i+1])) for i in range(n)],
+      "CCI":roll(t,p,_cci_window),
       "WMA":roll(c,p,lambda w:sum((i+1)*x for i,x in enumerate(w))/(p*(p+1)/2)),
       "StdDev":roll(c,p,pstdev),"ZScore":roll(c,p,lambda w:div(w[-1]-mean(w),pstdev(w))),
       "Momentum":[None if i<p else c[i]-c[i-p] for i in range(n)],
@@ -86,7 +97,7 @@ def features(bars,interval=3600000,p=14):
       "Keltner":{"middle":e,"upper":[None if a is None else a+2*b for a,b in zip(e,atr)],"lower":[None if a is None else a-2*b for a,b in zip(e,atr)]},
       "Supertrend":{"line":supertrend,"direction":direction},
       "EfficiencyRatio":[None if i<p else div(abs(c[i]-c[i-p]),sum(abs(c[j]-c[j-1]) for j in range(i-p+1,i+1))) for i in range(n)],
-      "UlcerIndex":roll(c,p,lambda w:sqrt(mean((100*(x/max(w[:j+1])-1))**2 for j,x in enumerate(w))))
+      "UlcerIndex":roll(c,p,_ulcer_window)
     }
     return {**base,**extra}
 
