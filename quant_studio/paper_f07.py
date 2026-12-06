@@ -175,7 +175,7 @@ def control(state,action):
         e,t=demo_event(1 if not s["cursor"] else min(2*DEMO_BARS-1,(s["cursor"]-1)//2*2+1))
         now=max(t+QUOTE_AGE+1,s["last_received"] or 0)
         s,detail=apply_event(s,e,now)
-        detail["injected_demo_fault"]=True
+        detail["injected_demo_fault"]=True;detail["event"]=e;detail["cursor"]=s["cursor"]
         return s,[detail]
     else:raise ValueError("Invalid session transition")
     return s,[{"kind":action,"status":s["status"],"reason":s["reason"],"equity":s["equity"],"cash":s["cash"],"qty":s["qty"],"cursor":s["cursor"]}]
