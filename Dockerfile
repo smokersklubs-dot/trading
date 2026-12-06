@@ -13,4 +13,4 @@ COPY quant_studio/ ./quant_studio/
 COPY --from=frontend /build/dist ./terminal/dist
 USER terminal
 EXPOSE 8000
-CMD ["uvicorn","terminal_api:app","--host","0.0.0.0","--port","8000","--workers","1"]
+CMD ["uvicorn","terminal_api:app","--host","0.0.0.0","--port","8000","--workers","1","--no-proxy-headers","--limit-concurrency","32","--timeout-keep-alive","5"]
