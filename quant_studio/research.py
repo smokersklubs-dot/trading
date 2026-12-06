@@ -1,5 +1,6 @@
 """Deterministic comparative research over synthetic or caller-provided data."""
 from math import sin
+from decimal import Decimal
 from paper_engine import Candle, simulate
 from .strategies import STRATEGIES
 from .indicators import INDICATORS
@@ -18,7 +19,7 @@ def compare(candles, ids=None, **config):
 
 def holdout(candles, fraction=.7, **config):
     if not .5<=fraction<=.8: raise ValueError("Invalid split")
-    cut=int(len(candles)*fraction)
+    cut=int(Decimal(len(candles))*Decimal(str(fraction)))
     # Independent portfolios, warmup inside each segment; no parameter selection.
     return {"split":cut,"development":compare(candles[:cut],**config),
             "holdout":compare(candles[cut:],**config)}
