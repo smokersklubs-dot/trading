@@ -8,7 +8,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements-v5.lock ./
 RUN pip install --no-cache-dir -r requirements-v5.lock && pip check && useradd --create-home --uid 10001 terminal
-COPY paper_engine.py terminal_api.py warehouse_f05.py ./
+COPY paper_engine.py terminal_api.py warehouse_f05.py kraken_f06.py research_f06.py ./
 COPY quant_studio/ ./quant_studio/
 COPY --from=frontend /build/dist ./terminal/dist
 USER terminal
