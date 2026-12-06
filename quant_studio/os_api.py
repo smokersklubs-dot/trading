@@ -23,6 +23,8 @@ class Job(BaseModel):
     dataset:str
     entry:dict
     exit:dict
+    train:int=Field(default=180,ge=60,le=2000)
+    test:int=Field(default=90,ge=30,le=1000)
 
 def install(app,auth,connect,selected,datasets):
     router=APIRouter(prefix="/api/os",dependencies=[Depends(auth)])
@@ -30,7 +32,7 @@ def install(app,auth,connect,selected,datasets):
     def status():
         migrate(connect)
         return {"version":"V7","mode":"paper research only","permissions":"single private operator","live_orders":False,
-                "worker":"operator starts worker explicitly; not a heartbeat","ai":"optional local CLI, not verified"}
+                "worker":"operator starts worker explicitly; bounded subprocess; not a heartbeat","ai":"optional local CLI, not verified"}
     @router.get("/library")
     def library():
         migrate(connect)
