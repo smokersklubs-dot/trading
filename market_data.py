@@ -3,6 +3,8 @@ import time
 from paper_engine import Candle
 
 def fetch_closed(symbol="BTC/EUR", timeframe="1h", limit=200, exchange="kraken"):
+    from quant_studio.data_rights import market_permission
+    market_permission(exchange)
     import ccxt
     if exchange not in {"kraken","coinbase"} or timeframe not in {"1h","1d"}:
         raise ValueError("Unsupported exchange or interval")
