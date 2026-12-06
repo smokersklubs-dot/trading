@@ -1,3 +1,5 @@
+> **Current development candidate:** `f03/reliability`. Read [F03 reliability and local setup](docs/F03-RELIABILITY.md) first. Main remains intentionally unconsolidated pending review. No live trading.
+
 # SKLUBS Trading OS
 Private algorithmic research and paper simulation prototype. No real trading or profitability claims.
 ## Start
@@ -14,3 +16,7 @@ Public feed adapters are disabled by default; see docs/F01-AUDIT.md for provider
 
 ## Reproducible dependencies
 Docker uses terminal/package-lock.json and requirements-v5.lock. The F02 acceptance workflow checks vulnerabilities and Chromium behavior; verify actual CI before release. Main is not the complete version until consolidation is merged.
+
+## Local installation (F03)
+
+With Git, Python 3 and Docker Compose installed, use `python3 scripts/setup_local.py` to prepare local configuration, then `python3 scripts/setup_local.py --start` to build and start explicitly. Existing secrets are not overwritten. See the F03 runbook for recovery and limitations.
