@@ -1,7 +1,7 @@
 # SKLUBS Trading OS
 Private algorithmic research and paper simulation prototype. No real trading or profitability claims.
 ## Start
-Read docs/F01-AUDIT.md, docs/V7.md and docs/HANDOFF.md. Current consolidation branch: f01/audit-consolidation. Copy .env.example to .env, set independent random secrets, create history/ and run docker compose up --build -d --wait. Visit http://127.0.0.1:8000, user research. Optional research worker: docker compose --profile research up -d worker.
+Read docs/F01-AUDIT.md, docs/V7.md and docs/HANDOFF.md. Current consolidation candidate: f02/main-consolidation; see docs/F02-CONSOLIDATION.md. Copy .env.example to .env, set independent random secrets, create history/ and run docker compose up --build -d --wait. Visit http://127.0.0.1:8000, user research. Optional research worker: docker compose --profile research up -d worker.
 ## Verify
 python -m unittest discover -s tests -v
 python scripts/historical_check.py (network, pinned licensed source)
@@ -11,3 +11,6 @@ paper_engine.py (simulation); quant_studio/ (indicators, strategies, data, valid
 
 ## Data permission
 Public feed adapters are disabled by default; see docs/F01-AUDIT.md for provider permission declarations and separate external AI data permission gate. Synthetic demo and pinned historical check remain available.
+
+## Reproducible dependencies
+Docker uses terminal/package-lock.json and requirements-v5.lock. The F02 acceptance workflow checks vulnerabilities and Chromium behavior; verify actual CI before release. Main is not the complete version until consolidation is merged.
