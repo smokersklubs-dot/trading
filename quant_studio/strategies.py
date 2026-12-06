@@ -33,3 +33,26 @@ STRATEGIES={s.id:s for s in (
     Strategy("rsi_reversion","1.0",15,"RSI mean reversion",rsi_reversion,(("period",14),("entry",30),("exit",55))),
     Strategy("band_reversion","1.0",20,"Bollinger mean reversion",band_reversion,(("period",20),("width",2))),
 )}
+
+
+def prepared_signal(strategy_id,closes):
+    """Precompute causal indicator series once; equivalent to prefix callbacks."""
+    if strategy_id=="ema_trend":
+        a,b=ema(closes,5),ema(closes,20)
+        def signal(c,held):
+            i=len(c)-1
+            return a[i]>b[i]
+    elif strategy_id=="momentum":
+        a=roc(closes,12)
+        def signal(c,held): return a[len(c)-1]>0
+    elif strategy_id=="rsi_reversion":
+        a=rsi(closes,14)
+        def signal(c,held): return a[len(c)-1]<(55 if held else 30)
+    elif strategy_id=="band_reversion":
+        a=bollinger(closes,20)
+        def signal(c,held):
+            i=len(c)-1
+            return c[-1]<a["middle" if held else "lower"][i]
+    else:
+        raise ValueError("Unknown strategy")
+    return signal
