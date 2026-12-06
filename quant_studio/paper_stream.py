@@ -18,13 +18,17 @@ class Session:
     paused:bool=False
 
 def step(s,bar,now_ms,live=False):
-    validate([bar],s.interval)
+    try:
+        validate([bar],s.interval)
+    except (ValueError,TypeError):
+        s.halted=True;s.pending=None
+        raise
     if type(now_ms) is not int or bar.ts+s.interval>now_ms:
         raise ValueError("Candle not closed")
     if live and now_ms-(bar.ts+s.interval)>2*s.interval:
-        s.halted=True;raise ValueError("Stale feed; halted")
+        s.halted=True;s.pending=None;raise ValueError("Stale feed; halted")
     if s.last_ts is not None and bar.ts-s.last_ts!=s.interval:
-        s.halted=True;raise ValueError("Gap or duplicate; halted")
+        s.halted=True;s.pending=None;raise ValueError("Gap or duplicate; halted")
     if s.paused:raise ValueError("Session paused")
     if len(s.closes)>=5000:raise ValueError("Session limit reached")
     eq=s.cash+s.qty*bar.open;s.peak=max(s.peak,eq)
