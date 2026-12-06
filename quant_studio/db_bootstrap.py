@@ -22,15 +22,16 @@ def main():
     if any(len(p)<24 or not p.isascii() or not p.isalnum() for p in secrets.values()) or len(set(secrets.values()))!=3:
         raise ValueError("Use three distinct >=24-character alphanumeric runtime secrets")
     if os.getenv("SKLUBS_SCHEMA_MANAGED")=="1":raise ValueError("Admin migration must not skip migrations")
-    os_queue.migrate(connect);warehouse.migrate(connect);paper_store.migrate(connect)
     with connect() as db:
         if db.execute("SELECT current_database(),current_user").fetchone()!=("trading","trading"):
             raise ValueError("Unexpected dedicated database or administrator")
+    os_queue.migrate(connect);warehouse.migrate(connect);paper_store.migrate(connect)
+    with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(7192031)")
         for table in ("worker_status","monitor_status"):
             db.execute(sql.SQL("CREATE TABLE IF NOT EXISTS {} (id INTEGER PRIMARY KEY CHECK(id=1), updated_at TIMESTAMPTZ NOT NULL DEFAULT now(), state TEXT NOT NULL)").format(sql.Identifier(table)))
         db.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
-        db.execute("REVOKE CONNECT ON DATABASE trading FROM PUBLIC")
+        db.execute("REVOKE CONNECT,TEMPORARY ON DATABASE trading FROM PUBLIC")
         for role,password in secrets.items():
             ident=sql.Identifier(role)
             row=db.execute("SELECT rolname FROM pg_roles WHERE rolname=%s",(role,)).fetchone()
