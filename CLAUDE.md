@@ -1,3 +1,6 @@
+# F03 — current reliability candidate
+Work on f03/reliability. Read docs/F03-RELIABILITY.md, docs/F02-CONSOLIDATION.md and docs/HANDOFF.md. Verify exact-head CI, benchmark parity, Chromium, and backup restoration before consolidation. Preserve F01 security and data permissions. Main is not merged yet. No real trading, no remote deployment, no profitability or zero-bug claim.
+
 # F02 — consolidated candidate
 Read docs/F02-CONSOLIDATION.md and docs/F01-AUDIT.md before making changes. Current candidate branch: f02/main-consolidation; use main only after verified merge. Preserve all V1–V7 and F01 commits, use committed dependency locks. Do not merge before stated gates; no real orders, no deployment without explicit approval.
 
