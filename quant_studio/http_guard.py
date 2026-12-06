@@ -1,5 +1,5 @@
 """Bound actual request bytes before any research handler reads JSON."""
-import json
+import json,asyncio,time
 
 class BodyLimit:
     def __init__(self, app, limit=32768):
@@ -20,8 +20,10 @@ class BodyLimit:
             declared=int(headers[0])
             if declared>self.limit: return await reject(413,"Request too large")
         buffer=bytearray()
+        deadline=time.monotonic()+10
         while True:
-            msg=await receive()
+            try:msg=await asyncio.wait_for(receive(),timeout=max(0,deadline-time.monotonic()))
+            except TimeoutError:return await reject(408,"Request body timed out")
             if msg["type"]=="http.disconnect": return
             if msg["type"]!="http.request": return await reject(400,"Invalid request")
             chunk=msg.get("body",b"")
