@@ -1,3 +1,6 @@
+# F08 — current security candidate
+Use f08/security-reliability. Read docs/F08-SECURITY.md and AGENTS.md. New runtime database roles and offline sanitized agent packet isolation; actual external CLI not executed. Verify exact-head CI, independent security review and privacy before main consolidation. Never bypass data rights, enable real orders, or deploy remotely without approval.
+
 # F07 — current paper trading candidate
 Use f07/paper-trading. Read docs/F07-PAPER-TRADING.md, AGENTS.md and F06 instructions. Earlier branch names are historical. Synthetic event replay only; no live activation, real orders, credentials, or remote deployment. Confirm exact-head CI and security/data/agent gates; no automatic liquidation claim or performance guarantee.
 
