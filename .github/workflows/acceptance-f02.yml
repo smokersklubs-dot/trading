@@ -1,7 +1,7 @@
 name: F02 acceptance
 on:
   push:
-    branches: ['f02/**', 'f03/**', 'main']
+    branches: ['f02/**', 'f03/**', 'f04/**', 'main']
   pull_request:
     branches: ['main']
   workflow_dispatch:
@@ -42,11 +42,14 @@ jobs:
       - run: mkdir -p history
       - run: docker compose up -d --build --wait --wait-timeout 180
       - run: python tests/browser_f02.py
+      - run: python tests/browser_f04.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: f02-browser-screenshots
-          path: f02-*.png
+          name: terminal-browser-screenshots
+          path: |
+            f02-*.png
+            f04-*.png
           if-no-files-found: ignore
       - if: failure()
         run: docker compose logs --tail=100
