@@ -33,6 +33,10 @@ async def request_log(request:Request,call_next):
             return JSONResponse({"detail":"Unsupported request origin or content type"},status_code=403)
     response=await call_next(request)
     response.headers["X-Content-Type-Options"]="nosniff"
+    response.headers["X-Frame-Options"]="DENY"
+    response.headers["Referrer-Policy"]="no-referrer"
+    response.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=()"
+    response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     response.headers["Cache-Control"]="no-store"
     log.info("research_http method=%s path=%s status=%s ms=%d",request.method,request.url.path,response.status_code,(time.monotonic()-start)*1000)
     return response
