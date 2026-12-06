@@ -8,6 +8,9 @@ jobs:
     timeout-minutes: 20
     env:
       DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
       TERMINAL_PASSWORD: ci-only-demo-password-123456
     steps:
       - uses: actions/checkout@v4
