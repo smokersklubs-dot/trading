@@ -3,7 +3,7 @@ from math import isfinite, sqrt
 from statistics import mean, pstdev
 from paper_engine import Candle, simulate
 from .advanced import features, validate
-from .strategies import STRATEGIES
+from .strategies import STRATEGIES, prepared_signal
 import operator
 
 # Rules: left feature, operator, right feature or number. No eval or executable user code.
@@ -56,11 +56,15 @@ def run(bars,strategy=None,entry=None,exit=None,period=14,interval=3600000,**con
     validate(bars,interval)
     if len(bars)>5000: raise ValueError("Prototype maximum: 5000 bars")
     candles=[Candle(b.ts,b.open,b.close) for b in bars]
+    data=None if strategy in STRATEGIES else flat(bars,interval,period)
+    return _run_prepared(candles,data,strategy,entry,exit,interval,config)
+
+def _run_prepared(candles,data,strategy,entry,exit,interval,config):
     if strategy in STRATEGIES:
-        s=STRATEGIES[strategy]; signal=s.signal; warmup=s.warmup
+        s=STRATEGIES[strategy]; signal=prepared_signal(strategy,[b.close for b in candles]); warmup=s.warmup
     else:
         if strategy is not None: entry,exit=CATALOG[strategy]
-        signal=compile_rules(flat(bars,interval,period),entry,exit); warmup=1
+        signal=compile_rules(data,entry,exit); warmup=1
     r=simulate(candles,signal=signal,warmup=warmup,interval=interval,**config)
     values=[r["initial"]]+[v["equity"] for v in r["curve"]]
     returns=[b/a-1 for a,b in zip(values,values[1:]) if a>0]
@@ -71,9 +75,13 @@ def run(bars,strategy=None,entry=None,exit=None,period=14,interval=3600000,**con
     return r
 
 def ranking(bars,interval=3600000):
+    validate(bars,interval)
+    if len(bars)>5000: raise ValueError("Prototype maximum: 5000 bars")
+    data=flat(bars,interval)
+    candles=[Candle(b.ts,b.open,b.close) for b in bars]
     out=[]
     for name in [*STRATEGIES,*CATALOG]:
-        r=run(bars,name,interval=interval)
+        r=_run_prepared(candles,data,name,None,None,interval,{})
         out.append({k:r[k] for k in ("return_pct","max_drawdown_pct","fees","sharpe_per_bar","closed_trades","rank_eligible","halted")}|{"id":name})
     return sorted(out,key=lambda v:(v["rank_eligible"],v["sharpe_per_bar"] if v["sharpe_per_bar"] is not None else -float("inf")),reverse=True)
 
