@@ -1,3 +1,6 @@
+# F07 — current paper trading candidate
+Use f07/paper-trading. Read docs/F07-PAPER-TRADING.md, AGENTS.md and F06 instructions. Earlier branch names are historical. Synthetic event replay only; no live activation, real orders, credentials, or remote deployment. Confirm exact-head CI and security/data/agent gates; no automatic liquidation claim or performance guarantee.
+
 # F06 — current AI research candidate
 Read AGENTS.md and docs/F06-INTELLIGENCE.md first. Use f06/ai-intelligence, Claude Code/Codex roles in isolated sanitized read-only environments; Ollama optional. Prior branch names below are historical. The evaluation audit is exposed, never a tuning input. Operator approves immutable JSON proposal and development data before execution; no agent self-approval. Do not access credentials, activate exchange feeds, merge, or deploy before explicit review. Check exact-head CI.
 
