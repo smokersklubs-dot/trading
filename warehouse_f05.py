@@ -11,7 +11,7 @@ def main():
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="cmd",required=True)
     a=sub.add_parser("import");a.add_argument("csv");a.add_argument("--asset",required=True);a.add_argument("--quote",required=True);a.add_argument("--venue",required=True);a.add_argument("--interval",type=int,required=True);a.add_argument("--source",required=True);a.add_argument("--license",required=True);a.add_argument("--permission",required=True);a.add_argument("--volume-unit",choices=["base","quote","reported_unknown"],required=True)
-    a=sub.add_parser("append");a.add_argument("id");a.add_argument("csv")
+    a=sub.add_parser("append");a.add_argument("id");a.add_argument("csv");a.add_argument("--permission",required=True)
     a=sub.add_parser("resample");a.add_argument("id");a.add_argument("--interval",type=int,required=True)
     a=sub.add_parser("verify");a.add_argument("id")
     sub.add_parser("catalog")
@@ -26,6 +26,7 @@ def main():
         old,m=w.get(connect,args.id)
         interval=m["interval_ms"]
         if args.cmd=="append":
+            if args.permission!=m["permission_ref"]:raise ValueError("Confirm same source and permission for append; otherwise import a separate series")
             raw=w.read_file(args.csv);bars=w.combine(old,w.read_csv(raw,interval),interval);digest=hashlib.sha256(raw).hexdigest()
         else:
             bars=w.resample(old,interval,args.interval);interval=args.interval;digest=None
