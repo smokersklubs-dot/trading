@@ -15,6 +15,8 @@ def load_csv(path,source,interval=3600000):
     return bars,{"source":source,"sha256":hashlib.sha256(raw).hexdigest(),"interval_ms":interval,"count":len(bars),"first":bars[0].ts,"last":bars[-1].ts}
 
 def public_bars(exchange="kraken",symbol="BTC/EUR",timeframe="1h",limit=300):
+    from .data_rights import market_permission
+    permission_ref=market_permission(exchange)
     import ccxt
     if exchange not in {"kraken","coinbase"} or symbol not in {"BTC/EUR","ETH/EUR"} or timeframe not in {"1h","1d"} or not 30<=limit<=300:
         raise ValueError("Unsupported request")
@@ -24,4 +26,4 @@ def public_bars(exchange="kraken",symbol="BTC/EUR",timeframe="1h",limit=300):
     bars=[Bar(int(t),o,h,l,c,v) for t,o,h,l,c,v in rows if t+interval<=now][-limit:]
     validate(bars,interval)
     if len(bars)<30 or now-(bars[-1].ts+interval)>2*interval: raise ValueError("Insufficient or stale data")
-    return bars,{"source":exchange+":"+symbol+":"+timeframe,"interval_ms":interval,"count":len(bars),"first":bars[0].ts,"last":bars[-1].ts,"retrieved_at_ms":now}
+    return bars,{"source":exchange+":"+symbol+":"+timeframe,"interval_ms":interval,"count":len(bars),"first":bars[0].ts,"last":bars[-1].ts,"retrieved_at_ms":now,"permission_ref":permission_ref}
