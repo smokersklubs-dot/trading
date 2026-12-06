@@ -12,7 +12,7 @@ def reference(bars,capital=10000.,exposure=.10,fee=.001,slippage=.0005):
             e=cash+q*price;peak=max(peak,e);dd=max(dd,1-e/peak)
     return {"cash_return_pct":0.,"buy_hold_initial_exposure_pct":100*exposure,
             "buy_hold_return_pct":100*((cash+q*bars[-1].close)/capital-1),
-            "buy_hold_drawdown_pct":100*dd,"note":"10% initial allocation, same entry fee/slippage, no exit, no risk halt; exposure drifts."}
+            "buy_hold_drawdown_pct":100*dd,"note":f"{100*exposure:g}% initial allocation, same entry fee/slippage, no exit, no risk halt; exposure drifts."}
 
 def compare(items):
     if not 2<=len(items)<=8:raise ValueError("2–8 datasets required")
