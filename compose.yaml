@@ -16,6 +16,9 @@ services:
     restart: unless-stopped
   terminal:
     build: .
+    init: true
+    security_opt:
+      - no-new-privileges:true
     environment:
       DATABASE_URL: postgresql://trading:${DB_PASSWORD}@db:5432/trading
       TERMINAL_USER: research
@@ -36,6 +39,9 @@ services:
     restart: unless-stopped
   worker:
     build: .
+    init: true
+    security_opt:
+      - no-new-privileges:true
     profiles: ['research']
     command: ['python','-m','quant_studio.os_worker']
     environment:
