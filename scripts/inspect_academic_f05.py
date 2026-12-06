@@ -1,6 +1,6 @@
 """Read public academic deposit metadata only. No raw price data in logs."""
 import json,urllib.request,urllib.parse,csv,io,hashlib
-BASE="https://data.mendeley.com/public-api/datasets/5tv4bmrrf8/files?version=2"
+BASE="https://data.mendeley.com/public-api/datasets/5tv4bmrrf8/files?folder_id=root&version=2"
 NAMES={"BITCOIN24.csv","ETHEREUM.csv","LITECOIN24.csv"}
 def get(url,limit):
     p=urllib.parse.urlparse(url)
@@ -15,7 +15,7 @@ def metadata():
     obj=json.loads(get(BASE,2_000_000))
     if isinstance(obj,dict):
         print("F05_METADATA_KEYS",list(obj))
-        obj=obj.get("files",obj.get("data",obj.get("items",[])))
+        obj=obj.get("files",obj.get("data",obj.get("items",obj.get("results",[]))))
     return obj
 def main():
     files=metadata()
