@@ -4,3 +4,12 @@ history
 terminal/node_modules
 terminal/dist
 **/__pycache__
+
+.env.*
+!.env.example
+backups
+.venv
+report*.json
+*.dump
+*.pem
+*.key
