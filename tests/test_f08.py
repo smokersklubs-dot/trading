@@ -62,3 +62,15 @@ class AuthTests(unittest.TestCase):
             self.assertTrue(data.startswith("DB_PASSWORD=old\nTERMINAL_PASSWORD=old2\n"))
             self.assertFalse(upgrade_secrets(root));self.assertEqual(data,env.read_text())
             self.assertEqual(len(set(line.split("=",1)[1] for line in data.splitlines()[2:])),3)
+
+class AgentPacketTests(unittest.TestCase):
+    def test_role_scope(self):
+        from scripts.agent_bundle_f08 import validate,build
+        packet={'scope':'development_only','dataset_sha256':'a'*64,'sample_count':100,'cutoff_exclusive':3600000,'metrics':[]}
+        self.assertEqual(validate('quant-researcher',packet),packet)
+        with self.assertRaises(ValueError):validate('market-analyst',packet)
+        with self.assertRaises(ValueError):validate('quant-researcher',packet|{'raw_data':[]})
+        with tempfile.TemporaryDirectory() as d:
+            p=build('quant-researcher',packet,Path(d)/'packet')
+            self.assertEqual({x.name for x in p.iterdir()},{'AGENTS.md','CLAUDE.md','summary.json'})
+            with self.assertRaises(FileExistsError):build('quant-researcher',packet,p)
