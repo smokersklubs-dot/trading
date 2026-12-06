@@ -1,0 +1,16 @@
+FROM node:22-bookworm-slim AS frontend
+WORKDIR /build
+COPY terminal/package.json ./
+RUN npm install --no-audit --no-fund
+COPY terminal/ ./
+RUN npm run build
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements-v5.txt ./
+RUN pip install --no-cache-dir -r requirements-v5.txt && useradd --create-home --uid 10001 terminal
+COPY paper_engine.py terminal_api.py ./
+COPY quant_studio/ ./quant_studio/
+COPY --from=frontend /build/dist ./terminal/dist
+USER terminal
+EXPOSE 8000
+CMD ["uvicorn","terminal_api:app","--host","0.0.0.0","--port","8000","--workers","1"]
