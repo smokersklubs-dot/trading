@@ -1,0 +1,63 @@
+"""F04 visual-functional acceptance on the disposable local stack."""
+import os
+from playwright.sync_api import sync_playwright,expect
+
+BASE="http://127.0.0.1:8000"
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+    errors=[]
+    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.goto(BASE,wait_until="networkidle")
+    page.get_by_label("Utilisateur").fill("research")
+    page.get_by_label("Mot de passe").fill(os.environ["TERMINAL_PASSWORD"])
+    page.get_by_role("button",name="Connexion",exact=True).click()
+    expect(page.get_by_text("Connecté · recherche uniquement")).to_be_visible(timeout=90000)
+    expect(page.locator('[aria-label="Graphique OHLC"] canvas').first).to_be_visible()
+    nav=page.get_by_role("navigation",name="Navigation du terminal")
+    expect(nav.get_by_role("link")).to_have_count(6)
+    nav.get_by_role("link",name="Marché",exact=True).click()
+    page.get_by_role("button",name="60",exact=True).click()
+    expect(page.get_by_role("button",name="60",exact=True)).to_have_attribute("aria-pressed","true")
+    page.get_by_role("button",name="SMA 20",exact=True).click()
+    expect(page.get_by_role("button",name="SMA 20",exact=True)).to_have_attribute("aria-pressed","true")
+    page.get_by_role("button",name="Volume",exact=True).click()
+    expect(page.get_by_role("button",name="Volume",exact=True)).to_have_attribute("aria-pressed","false")
+    page.get_by_role("button",name="Volume",exact=True).click()
+    expect(page.get_by_role("button",name="Volume",exact=True)).to_have_attribute("aria-pressed","true")
+    expect(page.get_by_label("Valeurs OHLC")).to_be_visible()
+    nav.get_by_role("link",name="Stratégies",exact=True).click()
+    page.get_by_role("button",name="+ Condition",exact=True).first.click()
+    expect(page.get_by_label("Entrée indicateur 1",exact=True)).to_be_visible()
+    page.get_by_label("Entrée logique",exact=True).select_option("any")
+    expect(page.get_by_label("Entrée logique",exact=True)).to_have_value("any")
+    page.get_by_role("button",name="Supprimer condition Entrée 2",exact=True).click()
+    expect(page.get_by_label("Entrée indicateur 1",exact=True)).to_have_count(0)
+    page.get_by_label("Entrée logique",exact=True).select_option("all")
+    page.get_by_role("button",name="Backtest",exact=True).click()
+    expect(page.get_by_text("Expérience enregistrée",exact=False)).to_be_visible(timeout=90000)
+    expect(page.locator('[aria-label="Courbe de capital"] canvas').first).to_be_visible()
+    page.evaluate("window.scrollTo(0,0)")
+    page.screenshot(path="f04-desktop-overview.png",animations="disabled")
+    for width,height in [(1440,900),(1024,768),(768,1024),(390,844),(360,800)]:
+        page.set_viewport_size({"width":width,"height":height})
+        # Layout may settle after the chart's ResizeObserver callback.
+        page.wait_for_function("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1",timeout=10000)
+        expect(page.get_by_role("heading",name="Strategy builder")).to_be_visible()
+        expect(page.locator('[aria-label="Graphique OHLC"] canvas').first).to_be_visible()
+        print(f"F04_LAYOUT {width}x{height} no_document_overflow=true")
+        if width in (768,390):
+            page.locator("#market").scroll_into_view_if_needed()
+            page.screenshot(path=f"f04-{width}-market.png",animations="disabled")
+            page.locator("#strategy-builder").scroll_into_view_if_needed()
+            page.screenshot(path=f"f04-{width}-builder.png",animations="disabled")
+    page.set_viewport_size({"width":1440,"height":900})
+    nav.get_by_role("link",name="Centre de contrôle",exact=True).click()
+    page.get_by_role("button",name="AI Supervisor",exact=True).click()
+    expect(page.get_by_text("Modèle non connecté à cette interface.",exact=False)).to_be_visible()
+    expect(page.get_by_text("Indépendant de l’IA",exact=True)).to_be_visible()
+    page.locator("#control-center").scroll_into_view_if_needed()
+    page.screenshot(path="f04-ai-supervisor.png",animations="disabled")
+    assert not errors,errors
+    browser.close()
+print("F04_VISUAL_OK navigation, chart ranges, SMA/volume, rule builder, backtest, five viewport sizes, AI status, no page errors")
