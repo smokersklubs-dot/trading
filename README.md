@@ -1,3 +1,5 @@
+> **Current development candidate:** `f07/paper-trading`. Read [F07 Paper Trading](docs/F07-PAPER-TRADING.md) and F03 local setup. Paper Desk is a persisted synthetic event replay; actual market feed blocked. No live trading or production approval.
+
 > **Current development candidate:** `f06/ai-intelligence`. Read [F06 AI research](docs/F06-INTELLIGENCE.md), [AGENTS.md](AGENTS.md) and F03 local setup. Claude Code/Codex configured, runtime not verified; Ollama optional. Simulation only.
 
 > **Current development candidate:** `f05/data-warehouse`. Read [F05 warehouse and research report](docs/F05-WAREHOUSE.md), then the F03 runbook. Historical research only; academic data are not an approved operational feed.
