@@ -1,3 +1,6 @@
+# F01 update — audit and consolidation
+Current working branch: f01/audit-consolidation. Read docs/F01-AUDIT.md before V7 handoff. No merge or deployment until review and current CI. New provider-specific and AI data permission gates apply to legacy CLI; use authorized references only. Repository public at audit time, ask owner before changing visibility. Preserve stacked PR history and use merge plan in F01 report.
+
 # SKLUBS Trading — V7 handoff
 Current working branch: v7/institutional-os. Read docs/V7.md and docs/HANDOFF.md before changes. The launch target is a private paper-research pilot, not real-money trading. All historical instructions below are subordinate to current V7 gates. No exchange keys or live orders. No claim of institutional readiness or profitability. Verify actual CI on current commit. Use .claude/skills/quant-validation, production-release and ai-research as applicable.
 
