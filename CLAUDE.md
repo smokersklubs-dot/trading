@@ -1,3 +1,6 @@
+# F06 — current AI research candidate
+Read AGENTS.md and docs/F06-INTELLIGENCE.md first. Use f06/ai-intelligence, Claude Code/Codex roles in isolated sanitized read-only environments; Ollama optional. Prior branch names below are historical. The evaluation audit is exposed, never a tuning input. Operator approves immutable JSON proposal and development data before execution; no agent self-approval. Do not access credentials, activate exchange feeds, merge, or deploy before explicit review. Check exact-head CI.
+
 # F05 — current data candidate
 Use f05/data-warehouse. Read docs/F05-WAREHOUSE.md. Verify hashes, provenance and permissions; do not activate feeds or publish raw academic data. Validate exact-head CI and continue remaining F01–F10 gates. Academic report is exploratory, not profitability evidence.
 
