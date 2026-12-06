@@ -15,6 +15,7 @@ jobs:
       - run: docker compose up -d --build --wait --wait-timeout 180
       - run: python3 tests/smoke_v5.py
       - run: python3 tests/smoke_v7.py
+      - run: sh scripts/verify-restore-ci.sh
       - if: failure()
         run: docker compose logs --tail=100
       - if: always()
