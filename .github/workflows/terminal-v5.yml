@@ -14,6 +14,7 @@ jobs:
       - run: mkdir -p history
       - run: docker compose up -d --build --wait --wait-timeout 180
       - run: python3 tests/smoke_v5.py
+      - run: python3 tests/smoke_v7.py
       - if: failure()
         run: docker compose logs --tail=100
       - if: always()
