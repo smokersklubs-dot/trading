@@ -16,6 +16,7 @@ jobs:
       - run: python3 tests/smoke_v5.py
       - run: python3 tests/smoke_v7.py
       - run: python3 tests/smoke_f05.py
+      - run: python3 tests/smoke_f06.py
       - run: sh scripts/verify-restore-ci.sh
       - if: failure()
         run: docker compose logs --tail=100
