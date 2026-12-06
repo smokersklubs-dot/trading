@@ -31,9 +31,6 @@ async def request_log(request:Request,call_next):
         if request.headers.get("content-type","").split(";")[0]!="application/json" or request.headers.get("sec-fetch-site") not in (None,"same-origin"):
             from fastapi.responses import JSONResponse
             return JSONResponse({"detail":"Unsupported request origin or content type"},status_code=403)
-        if int(request.headers.get("content-length","0") or 0)>32768:
-            from fastapi.responses import JSONResponse
-            return JSONResponse({"detail":"Request too large"},status_code=413)
     response=await call_next(request)
     response.headers["X-Content-Type-Options"]="nosniff"
     response.headers["Cache-Control"]="no-store"
@@ -119,6 +116,9 @@ def journal():
 def rank(name:str):
     bars,meta=selected(name)
     return {"source":meta,"scope":"latest 360 candles; descriptive only","ranking":ranking(bars[-360:],meta["interval_ms"])}
+
+from quant_studio.http_guard import BodyLimit
+app.add_middleware(BodyLimit,limit=32768)
 
 from quant_studio.os_api import install
 install(app,auth,connect,selected,datasets)
