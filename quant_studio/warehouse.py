@@ -78,6 +78,8 @@ def resample(bars,source_interval,target_interval):
     return out
 
 def migrate(connect):
+    import os
+    if os.getenv('SKLUBS_SCHEMA_MANAGED')=='1':return
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(7192028)")
         db.execute("""CREATE TABLE IF NOT EXISTS warehouse_snapshots(
