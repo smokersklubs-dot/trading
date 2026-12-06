@@ -1,0 +1,40 @@
+name: F02 dependency resolution
+on:
+  push:
+    branches: ['f02/**']
+    paths: ['.github/workflows/resolve-deps-f02.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          cd terminal
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --no-audit --no-fund
+          npm run build
+      - run: |
+          python -m venv .lock-venv
+          .lock-venv/bin/python -m pip install -r requirements-v5.txt
+          .lock-venv/bin/python -m pip freeze > resolved-python.txt
+      - name: Export dependency resolution evidence (public package metadata only)
+        run: |
+          python - <<'PY'
+          import base64, pathlib, hashlib
+          for label, path in [('NPM','terminal/package-lock.json'),('PY','resolved-python.txt')]:
+              raw=pathlib.Path(path).read_bytes()
+              encoded=base64.b64encode(raw).decode('ascii')
+              print('F02_DIGEST',label,hashlib.sha256(raw).hexdigest(),len(raw))
+              for i in range(0,len(encoded),1500):
+                  print('F02_LOCK',label,i//1500,encoded[i:i+1500])
+          PY
