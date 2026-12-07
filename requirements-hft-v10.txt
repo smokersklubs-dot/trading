@@ -1,0 +1,2 @@
+# Optional isolated research probe only; never install into the terminal runtime.
+hftbacktest==2.4.4
