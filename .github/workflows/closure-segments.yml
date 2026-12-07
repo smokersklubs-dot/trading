@@ -1,0 +1,26 @@
+name: V16 segmented capture and paper bridge
+on:
+  push:
+    branches: ['v16/release-consolidation']
+  pull_request:
+    branches: ['main']
+    paths: ['market_v16/**','tests_closure/**','scripts/benchmark_segments_v16.py','market_v9/scanner.py']
+permissions:
+  contents: read
+jobs:
+  segmented:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: -r requirements-market-v8.lock'
+      - run: python -m unittest discover -s tests_closure -v
+      - run: python -m unittest discover -s tests -p test_closure_soak.py -v
+      - run: python -m scripts.benchmark_segments_v16 history/closure-segments
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v16-segmented-replay-evidence
+          path: closure-segments-report.json
