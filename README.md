@@ -1,4 +1,4 @@
-> **Final acceptance (2026-12-07):** working branch `final/acceptance-audit`, built on the owner handoff `v20/claude-handoff`. Start with [docs/final-acceptance/HANDOFF.md](docs/final-acceptance/HANDOFF.md) then [FINAL-STATUS.md](docs/final-acceptance/FINAL-STATUS.md). Private research and fictional paper trading only; no real money.
+> **Consolidation (2026-12-07):** `trader/` is the canonical paper robot. Branch `fix/trader-unified-paper` builds on `final/acceptance-audit` at `0be735f79e47be8dfd2a212e36a7a53686fa3831`. Start with [the unified robot handoff](docs/final-acceptance/UNIFIED-PAPER.md) and [current status](docs/final-acceptance/FINAL-STATUS.md). Private research and fictional paper trading only; no real money.
 
 # SKLUBS QUANT OS — V20 consolidated source delivery
 
@@ -8,7 +8,7 @@ Reference branch: `v20/claude-handoff`. All prior V1–V20/F01–F09 branch hist
 
 ## Clone the complete candidate
 ```bash
-git clone --branch v20/claude-handoff https://github.com/smokersklubs-dot/trading.git sklubs-quant-os
+git clone --branch fix/trader-unified-paper https://github.com/smokersklubs-dot/trading.git sklubs-quant-os
 cd sklubs-quant-os
 git status
 git rev-parse HEAD
@@ -28,13 +28,13 @@ The benchmark is synthetic only; no real market history, paid API, credentials, 
 ## Private local staging (operator-approved, synthetic only)
 Read [V16 private staging](docs/V16-PRIVATE-STAGING.md), [remaining release gates](docs/V16-RELEASE-CLOSURE.md) and [independent review](docs/V16-INDEPENDENT-REVIEW.md). Use a new Linux/Docker Compose project, not the existing CRM or another production stack.
 ```bash
-python3 -m scripts.local_v16 doctor
-python3 -m scripts.local_v16 prepare
+python3 -m scripts.local_v20 doctor
+python3 -m scripts.local_v20 prepare
 # Only after operator approval and review of configuration:
-python3 -m scripts.local_v16 start --confirm-synthetic
-python3 -m scripts.local_v16 status
+python3 -m scripts.local_v20 start --confirm-synthetic
+python3 -m scripts.local_v20 status
 ```
-Terminal loopback: http://127.0.0.1:8000. This starts the V16 synthetic service stack, not a fully integrated V20 runtime. Verify dependencies, current tests, target resources, credentials and isolation first. Stop preserves volumes. Never use destructive volume commands.
+Terminal loopback: http://127.0.0.1:8000. This starts one synthetic `trader` runtime and its terminal. V15/V20 paper services are opt-in references; the launcher refuses an already active reference in the same project. A finished synthetic replay and its heartbeat do not establish continuous market operation. Verify dependencies, current tests, target resources, credentials and isolation first. Stop preserves volumes. Never use destructive volume commands.
 
 ## Source and documentation
 | Area | Entry points |
@@ -42,7 +42,8 @@ Terminal loopback: http://127.0.0.1:8000. This starts the V16 synthetic service 
 | Terminal frontend / backend | `terminal/`, `terminal_api.py`, `quant_studio/` |
 | Data warehouse / market archive | `warehouse_f05.py`, `market_v8/`, `market_v16/` |
 | Opportunity scanner, intraday, execution | `market_v9/`, `market_v10/`, `market_v11/`, `market_v13/` |
-| Multi-bot supervisor and persisted synthetic pilot | `quant_studio/multi_bot_v12.py`, `market_v15/` |
+| Canonical paper robot and shared ledger | `trader/`, `quant_studio/trader_api.py`, `terminal/src/AutonomousTrader.jsx` |
+| Preserved reference simulators | `quant_studio/multi_bot_v12.py`, `market_v15/`, `market_v20/paper_runtime.py`, `market_v20/paper_stream.py` |
 | Research and intelligence | `market_v14/`, `market_v17/`, `market_v18/` |
 | Real-history research interface | `market_v19/`, [V19 docs](docs/V19-REAL-MARKET-ALPHA.md) |
 | Alpha Tournament | `market_v20/`, [V20 docs](docs/V20-ALPHA-TOURNAMENT.md) |

@@ -4,21 +4,20 @@ Plateforme privée, locale d'abord, de recherche quantitative et de paper tradin
 
 ## Vue d'ensemble
 
+```mermaid
+flowchart TD
+  UI["Cockpit Autonomous Trader"] --> API["API authentifiée"]
+  API --> DB["SQLite : portefeuille et journal uniques"]
+  BOT["trader : décisions, risque et exécution"] --> DB
+  DATA["Fichiers revus ou fixture explicite"] --> BOT
 ```
-            ┌──────────────── Terminal React (terminal/, Vite) ───────────────┐
-            │  Marché · Stratégies · Résultats · Classement · Journal ·        │
-            │  Centre de contrôle (V5–V16 : Paper Desk, Warehouse, IA, V8–V16) │
-            └───────────────▲──────────────────────────────────────────────────┘
-                            │ HTTP Basic, same-origin JSON, 127.0.0.1:8000
-            ┌───────────────┴──── terminal_api.py (FastAPI) ───────────────────┐
-            │ auth + rate limit + body limit + CSP + TrustedHost                │
-            │ routeurs quant_studio/*_api.py (tous sous Depends(auth))           │
-            └───────┬───────────────────────┬──────────────────────┬───────────┘
-                    │                       │                      │
-         PostgreSQL (db/init.sql)    worker (os_worker,     paper service isolé
-         journal d'événements,       os_queue) — profil     (V15, synthétique
-         rôles séparés F08           « research »           uniquement)
-```
+
+`trader/` détient le verrou du runtime et écrit le portefeuille. L’API lit les résultats et enregistre uniquement la commande d’arrêt ; cette commande est appliquée et acquittée dans une transaction du robot. Les historiques, décisions, positions, coûts, snapshots et rapports ne sont pas copiés vers un deuxième portefeuille.
+
+L’exécution `next_open` conserve le modèle sur bougies. `bid_ask_fixture` observe une bougie clôturée, persiste les intentions, puis attend une cotation synthétique strictement ultérieure. Le composant `trader/execution.py` apporte spread, frais, glissement, profondeur partagée et contrôle des limites ; il ne possède ni boucle ni stockage. Aucune source réelle de cotations n’est connectée.
+
+Le pilote `local_v20` lance uniquement `trader` avec les services du terminal. `paper_runtime`, `paper_stream` et `paper_service` restent des références ; leurs profils Compose ne font pas partie du lancement normal. Le tournoi V20 reste un moteur de qualification hors du runtime.
+
 
 Modules de recherche hors runtime (CLI, environnements séparés) :
 
@@ -28,7 +27,7 @@ Modules de recherche hors runtime (CLI, environnements séparés) :
 | Indicateurs / stratégies | `quant_studio/indicators.py`, `advanced.py`, `strategies.py` | Indicateurs causaux, règles déclaratives sans `eval` |
 | Données | `market_v8` (collecteur archivé, désactivé), `market_v16` (segments), `market_v20/data.py`, `prepare_kraken.py` | Import local vérifié par SHA256, sans comblement de lacunes |
 | Scanner / scalping / day | `market_v9`, `market_v10`, `market_v11` | Observations historiques, contrefactuels indépendants |
-| Portefeuille partagé | `quant_studio/multi_bot_v12.py` | 10 000 € fictifs, réservations, `Decimal`, réconciliation à chaque pas |
+| Portefeuille de référence | `quant_studio/multi_bot_v12.py` | 10 000 € fictifs, réservations, `Decimal`, réconciliation à chaque pas |
 | Exécution simulée | `market_v13` | Modèle Python ; HftBacktest natif en quarantaine |
 | Recherche autonome | `market_v14` (Optuna borné), `market_v17` (River, actualités officielles), `market_v18` (hypothèses pré-enregistrées) | Aucune promotion automatique |
 | Recherche réelle | `market_v19`, `market_v20` | Tournoi 20 modèles × 6 fenêtres = 120 variantes, 10 bots |
@@ -36,7 +35,7 @@ Modules de recherche hors runtime (CLI, environnements séparés) :
 
 ## Consolidation des versions
 
-Toutes les branches distantes (`v2/…` → `v20/alpha-tournament`, `f01/…` → `f09/…`, `main`) sont des **ancêtres linéaires** de `v20/alpha-tournament` (vérifié par `git rev-list --count origin/<b>..origin/v20/alpha-tournament`, aucune branche n'a de commit absent de V20). La branche `final/acceptance-audit` est donc déjà la branche consolidée ; aucune fusion n'a été nécessaire.
+Cette consolidation part de `final/acceptance-audit` au commit `0be735f79e47be8dfd2a212e36a7a53686fa3831`. Elle conserve les modules historiques et leurs tests. La branche de correction est séparée ; elle ne fusionne ni `main`, ni les autres travaux en cours. Les preuves anciennes restent attachées à leur commit et à leur moteur.
 
 | Version | Module principal | Tests |
 |---|---|---|

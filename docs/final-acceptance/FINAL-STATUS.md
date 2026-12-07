@@ -1,50 +1,52 @@
-# Statut final — 2026-12-07
+# Statut de la consolidation — 2026-12-07
 
-## En une phrase
+**`trader/` est retenu comme robot papier unique.** La branche de correction
+`fix/trader-unified-paper` part de `final/acceptance-audit` @ `0be735f` ; sa revue
+et sa fusion restent distinctes de toute qualification financière ou exploitation.
 
-SKLUBS QUANT OS est un **prototype de recherche solide et bien testé (285/285 tests Linux)**, mais **pas encore une plateforme opérationnelle** : il n'a jamais tourné sur des données de marché réelles, n'est pas déployé, et n'a pas d'endurance démontrée. **La rentabilité reste entièrement à démontrer.**
-
-| Indicateur | Valeur |
+| Indicateur | État vérifiable |
 |---|---|
-| Versions consolidées | V1–V20 + F01–F09 (déjà linéaires dans V20) |
-| Modèles / variantes / bots | 20 / 120 / 10 |
-| Tests | 285 OK sous Linux @ `d08e7d4` ; robot papier `trader/` relié aux 120 variantes V20 (synthétique uniquement) |
-| Capital fictif | 10 000 € |
-| Capital réel engagé | 0 € |
-| Routes d'ordre réel | 0 |
-| Données réelles importées | 0 |
-| Rentabilité réelle | **Inconnue — à démontrer** |
+| Runtime canonique | `trader/`, même portefeuille et même SQLite pour bougies et bid/ask synthétiques |
+| Variantes / groupes de bots | Catalogue existant : 120 variantes, 10 groupes ; sélection en développement |
+| Cockpit principal | Autonomous Trader, ouvert par défaut ; 21 modules conservés |
+| Références | `paper_runtime`, `paper_stream`, `paper_service` conservés, profils opt-in |
+| Capital fictif | 10 000 € par session |
+| Capital réel engagé | **0 €** |
+| Données de marché | Échantillon initial partiel conservé hors dépôt ; continuité bloquante, journée non validée |
+| Campagne annuelle | Non acquise / non exécutée dans cette consolidation |
+| Registre des essais antérieurs | Non établi |
+| Scénario de frais et glissement sur marché réel | Non établi ; les coûts de fixture ne le remplacent pas |
+| Cotations réelles connectées | Aucune |
+| Rentabilité réelle | **Inconnue** |
+| Déploiement Contabo / argent réel | Aucun |
+| Endurance 24 h / 7 j | Non démontrée |
 
-## Checklist de finalisation (12 priorités)
+## Livré dans la branche
 
-| Priorité | État |
-|---|---|
-| Audit complet du code | ✅ audit ciblé du code à risque + revue sécurité (pas d'audit indépendant) |
-| Correction des bugs et interfaces | 🟡 2 majeurs corrigés ; écrans Alpha Tournament + Rapports livrés ; V17–V19 à faire |
-| Consolidation des versions | ✅ (V20 = superset) |
-| Acquisition des données réelles | ⛔ autorisation Kraken requise |
-| Validation quantitative | 🟡 métriques complètes ; aucune campagne réelle |
-| Installation de RD-Agent | ⛔ décision environnement / budget |
-| Connexion du portefeuille virtuel | 🟡 V12 fiable mais non relié à V20 |
-| Reporting automatique | 🟡 moteur livré ; planification sur cible |
-| Audit de sécurité | ✅ statique ; pas de pentest |
-| Déploiement privé | ⛔ accès VPS requis |
-| Tests d'endurance | ❌ 24 h / 7 j à lancer sur cible |
-| Qualification finale | ❌ |
+La référence de perte quotidienne est fixée avant le premier mouvement du jour.
+Un verrou empêche deux runtimes d’écrire la même session ; les commandes et leurs
+effets sont atomiques. Le modèle bid/ask est intégré au portefeuille existant,
+avec coûts, profondeur, limites et sorties de risque persistantes. Le pilote
+local lance seulement le robot canonique et le terminal conserve les références.
 
-## Ce dont le propriétaire doit décider / fournir
+Les résultats des tests et les limites sont dans
+[UNIFIED-PAPER-VALIDATION.md](UNIFIED-PAPER-VALIDATION.md). Les anciens comptes
+242/285 tests se rapportent aux commits et périmètres historiques ; ils ne sont
+pas la preuve de cette nouvelle tête de branche.
 
-1. **Demander l'autorisation écrite à Kraken** (marketdata@kraken.com) pour la recherche privée sur archives OHLCVT. *Je n'ai envoyé aucun message.*
-2. Rendre le dépôt GitHub **privé** (recommandé avant toute donnée réelle).
-3. Accès au VPS Contabo / Coolify pour déploiement, restauration réelle et endurance.
-4. Environnement et budget pour RD-Agent.
-5. Revue et éventuelle fusion de `final/acceptance-audit` (poussée en PR brouillon, rien n'est fusionné).
+## Prochaine priorité
 
-## Prochaines étapes techniques (sans blocage externe)
+1. Faire expliquer ou corriger la partition bloquée, avec provenance autorisée,
+   en gardant la période, le validateur et les originaux.
+2. Terminer les 48 partitions de la journée initiale et vérifier les deux actifs.
+3. Acquérir les 365 jours uniquement si les contrôles de cette journée passent.
+4. Figer les frais/glissement, le registre d’essais, les périodes et le protocole
+   de sélection avant de consulter les résultats des 120 variantes.
+5. Produire le classement net et les stress tests vérifiables ; ne retenir pour
+   le paper trading que les stratégies franchissant les critères préétablis.
 
-1. ~~Écrans « Alpha Tournament » + « Rapports »~~ livrés ; restent Actualités V17, V18, V19 (BUG-003).
-2. Pont V20 → superviseur V12 (BUG-004) avec tests de non-double-comptabilisation.
-3. Moteur tolérant aux lacunes pour 1/5/15 min (BUG-006).
-4. Captures UI desktop/tablette/mobile sur pile Docker locale.
-
-Ne jamais déclarer le projet terminé sur la base de cette CI verte : la qualité logicielle est démontrée ; la valeur financière ne l'est pas.
+L’installation opérationnelle de RD-Agent sur la machine de l’opérateur et la
+qualification continue du robot restent distinctes de cette correction. Les
+essais d’installation isolés antérieurs ne démontrent pas ce déploiement.
+Aucun contact fournisseur n’est requis pour livrer le correctif logiciel et
+aucun message n’est envoyé dans cette intervention.

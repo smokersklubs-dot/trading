@@ -22,7 +22,7 @@ def install_trader(app,auth):
         st=_open()
         try:v=engine.view(st)
         finally:st.close()
-        return {"configured":True,"session":v,**FENCES}
+        return {"configured":v is not None,"session":v,**FENCES}
     @router.get("/journal")
     def journal(limit:int=Query(100,ge=1,le=500),decisions:bool=False):
         # Per-slot decision intents are journaled every bar; hidden unless asked for.
@@ -49,5 +49,5 @@ def install_trader(app,auth):
         st=_open(readonly=False)
         try:st.request("kill")
         finally:st.close()
-        return {"recorded":True,"applies":"at the start of the next processed bar; open positions exit at that open",**FENCES}
+        return {"recorded":True,"applies":"next processed market event; exits require an eligible price and liquidity",**FENCES}
     app.include_router(router)

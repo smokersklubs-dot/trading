@@ -3,6 +3,7 @@ from market_v20.data import INTERVALS
 
 DEFAULTS={
  "initial_eur":"10000",
+ "execution_mode":"next_open", # or bid_ask_fixture: fictional quotes only, same wallet
  "fee_bps":None,            # required for reviewed data; synthetic defaults to 10
  "slippage_bps":None,       # required for reviewed data; synthetic defaults to 5
  "cost_reference":None,
@@ -27,12 +28,16 @@ DEFAULTS={
  "news_block_topics":["security_incident","market_disruption"],
 }
 LEARNING_MODES=("propose","auto_paper")
+EXECUTION_MODES=("next_open","bid_ask_fixture")
 
 def build(source,interval_min,overrides=None):
     c={**DEFAULTS,**(overrides or {})}
     unknown=set(c)-set(DEFAULTS)
     if unknown:raise ValueError("Unknown settings: "+", ".join(sorted(unknown)))
     if interval_min not in INTERVALS:raise ValueError("Interval")
+    if c["execution_mode"] not in EXECUTION_MODES:raise ValueError("execution_mode")
+    if c["execution_mode"]=="bid_ask_fixture" and source!="synthetic_fixture":
+        raise ValueError("Bid/ask integration currently accepts synthetic fixtures only")
     if source=="synthetic_fixture":
         c["fee_bps"]=10 if c["fee_bps"] is None else c["fee_bps"]
         c["slippage_bps"]=5 if c["slippage_bps"] is None else c["slippage_bps"]

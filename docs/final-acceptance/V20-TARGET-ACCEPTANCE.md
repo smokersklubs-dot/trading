@@ -1,3 +1,5 @@
+> **Référence historique :** les preuves et soaks ci-dessous concernent `paper_service`. Le robot canonique est désormais `trader/` ; voir [UNIFIED-PAPER.md](UNIFIED-PAPER.md). Ces preuves ne qualifient pas son endurance.
+
 # V20 — Target installation and endurance
 
 Current change is deployment tooling, NOT a completed owner-PC/VPS installation. Only private synthetic pilot allowed. No real money, Kraken contact, paid data, RD-Agent calls or public domains.

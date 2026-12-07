@@ -72,3 +72,6 @@ v20-synthetic-tournament.json
 v20-cockpit-*.png
 v20-observed-paper-evidence.json
 v20-paper-evidence.json
+
+# Synthetic canonical trader browser acceptance artifacts
+trader-cockpit-*.png

@@ -48,8 +48,8 @@ services:
       - "${TRADER_MARKET_DIR:?Private directory with reviewed BTC/ETH files}:/data/market:ro"
       - trader:/data/trader
     healthcheck:
-      # Healthy while the session file exists and was written recently (follow loop alive).
-      test: ["CMD","python","-c","import os,sys,time;p='/data/trader/trader.db-wal';q='/data/trader/trader.db';t=max(os.path.getmtime(x) for x in (p,q) if os.path.exists(x));sys.exit(time.time()-t>4*int(os.environ.get('TRADER_FOLLOW_SECONDS','900')))"]
+      # Loop liveness; waiting for bars does not mean a connected or validated feed.
+      test: ["CMD","python","-c","import json,os,time;r=json.load(open('/data/trader/trader.db.heartbeat.json'));assert type(r['updated_at']) is int and 0<=time.time()-r['updated_at']<=4*int(os.environ.get('TRADER_FOLLOW_SECONDS','900'));assert type(r['pid']) is int and r['pid']>0;os.kill(r['pid'],0)"]
       interval: 5m
       timeout: 10s
       retries: 3
@@ -57,5 +57,6 @@ services:
       TRADER_FOLLOW_SECONDS: "${TRADER_FOLLOW_SECONDS:-900}"
 volumes:
   trader:
-# The terminal (compose.v16.yaml) can show this session read-only by mounting the `trader`
-# volume at /data/trader:ro and setting TRADER_DB=/data/trader/trader.db.
+# Use this reviewed-file worker instead of the synthetic pilot, never alongside it.
+# The terminal uses TRADER_DB=/data/trader/trader.db. Its authenticated kill route
+# needs a writable mount to enqueue controls; the runtime alone owns the writer lock.

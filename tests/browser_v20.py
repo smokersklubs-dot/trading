@@ -24,7 +24,7 @@ with sync_playwright() as p:
     page.get_by_label("Utilisateur").fill("research");page.get_by_label("Mot de passe").fill(os.environ["TERMINAL_PASSWORD"])
     page.get_by_role("button",name="Connexion",exact=True).click()
     expect(page.get_by_text("Connecté · recherche uniquement")).to_be_visible(timeout=90000)
-    page.get_by_role("button",name="Autonomous Trader V20",exact=True).click()
+    page.get_by_role("button",name="Référence d’exécution V20",exact=True).click()
     cockpit=page.get_by_role("region",name="Cockpit V20")
     expect(cockpit.get_by_text("Replay terminé",exact=False)).to_be_visible(timeout=30000)
     expect(cockpit.get_by_text(str(r["orders"])+" ordres fictifs",exact=False)).to_be_visible()
