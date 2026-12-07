@@ -22,6 +22,7 @@ class FlowTests(unittest.TestCase):
         self.assertIsNone(r["liquidations"]);self.assertIsNone(r["derivative"])
         r=f.snapshot(T+6*NS);self.assertIsNone(r["book"]);self.assertEqual(r["trade_count"],0)
         self.assertEqual(r["cvd"],"-1")
+        with self.assertRaises(ValueError):f.snapshot(T+4)
     def test_book_rejects_bad_depth(self):
         f=Flow()
         with self.assertRaises(ValueError):f.consume(e(1,"book",{"bids":[["101","1"]],"asks":[["100","1"]]}))

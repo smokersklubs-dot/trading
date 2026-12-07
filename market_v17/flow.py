@@ -26,7 +26,7 @@ def levels(p):
 class Flow:
     def __init__(self,window_s=5,bucket="0.5"):
         if type(window_s) is not int or not 1<=window_s<=300:raise ValueError("Window")
-        self.window=window_s*NS;self.bucket=D(decimal_text(bucket));self.identity=None;self.seq=0;self.t=-1
+        self.window=window_s*NS;self.bucket=D(decimal_text(bucket));self.identity=None;self.seq=0;self.t=-1;self.sample_t=-1
         self.trades=deque();self.liq=deque();self.book=None;self.book_t=None
         self.cvd=D(0);self.unknown=D(0);self.oi_prev=None;self.deriv=None;self.deriv_t=None
         self.counts={k:0 for k in ("trade","book","liquidation","derivative")}
@@ -37,7 +37,7 @@ class Flow:
         ident=tuple(e[k] for k in ("source","venue","instrument","market","unit"))
         if self.identity is None:self.identity=ident
         t=e["recv_ns"];k=e["kind"];p=e["payload"]
-        if ident!=self.identity or type(t) is not int or not 0<=e["event_ns"]<=t<2**63 or t<self.t or e["seq"]!=self.seq+1 or k not in self.counts:raise ValueError("Observation order or identity")
+        if ident!=self.identity or type(t) is not int or not 0<=e["event_ns"]<=t<2**63 or t<max(self.t,self.sample_t) or e["seq"]!=self.seq+1 or k not in self.counts:raise ValueError("Observation order or identity")
         if t-e["event_ns"]>60*NS:raise ValueError("Stale observation")
         self.t=t;self.seq+=1;self.prune(t);self.counts[k]+=1
         with localcontext() as c:
@@ -59,7 +59,8 @@ class Flow:
                 self.deriv={k:p[k] for k in ("open_interest","funding_rate","funding_ns","mark_price","index_price","predicted_funding_rate")}
                 self.deriv_t=t
     def snapshot(self,t):
-        if type(t) is not int or t<self.t:raise ValueError("Cannot sample past")
+        if type(t) is not int or t<max(self.t,self.sample_t):raise ValueError("Cannot sample past")
+        self.sample_t=t
         self.prune(t)
         with localcontext() as c:
             c.prec=50;bins={};vol={s:D(0) for s in ("buy","sell","unknown")}
