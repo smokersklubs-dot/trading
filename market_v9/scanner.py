@@ -20,7 +20,9 @@ def num(x):return round(float(x),6) if x is not None else None
 def pct(a,b):return (a/b-1)*100
 
 class Scanner:
-    def __init__(self):
+    def __init__(self,max_events=MAX_EVENTS):
+        if type(max_events) is not int or not 1<=max_events<=5_000_000:raise ValueError("Scanner event budget")
+        self.max_events=max_events
         self.identity=None;self.seq=0;self.last_recv=-1;self.start=None
         self.book=Book();self.book_recv=None;self.book_venue=None
         self.trades=deque();self.last_id=None;self.last_trade_recv=None
@@ -40,7 +42,7 @@ class Scanner:
         check(e)
         ident=(e["source"],e["symbol"],e["session"])
         if self.terminal:raise ValueError("Events after terminal marker")
-        if self.seq>=MAX_EVENTS or e["seq"]!=self.seq+1 or e["recv_ns"]<self.last_recv:
+        if self.seq>=self.max_events or e["seq"]!=self.seq+1 or e["recv_ns"]<self.last_recv:
             raise ValueError("Sequence or observation clock mismatch")
         if self.identity is None:
             if e["kind"]!="start" or e["payload"]["reason"]!="connected":raise ValueError("Missing start marker")
@@ -74,6 +76,7 @@ class Scanner:
             price,qty=D(p["price"]),D(p["qty"])
             self.trades.append((t,price,qty))
             while self.trades and self.trades[0][0]<t-38*NS:self.trades.popleft()
+            if len(self.trades)>100000:return self.fail(e,"recent_trade_budget")
             if self.last_sample==t//NS:return None
             self.last_sample=t//NS
             return self.evaluate(e,price)
