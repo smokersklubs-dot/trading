@@ -1,3 +1,6 @@
+# FINAL ACCEPTANCE — current mandate (supersedes every section below)
+Branch `final/acceptance-audit` (base v20/alpha-tournament, which already contains every V1–V20 and F01–F09 commit). Read docs/final-acceptance/FINAL-STATUS.md and BUG-REGISTRY.md first. All sections below are historical. No real money, real orders, leverage, Kraken contact, secrets in Git, data activation, deployment or merge without explicit owner approval. HFT stays quarantined.
+
 # V16 FINAL CONSOLIDATION — current mandate
 Use v16/release-consolidation. Read docs/V16-RELEASE-CLOSURE.md and V16-INDEPENDENT-REVIEW.md before all older instructions. Preserve V15 synthetic fence and V16 HFT quarantine, segmented epoch/consumer contracts, exact-head evidence, and all independent review gates. No public deployment, actual data activation, self-approval, real orders or unreviewed main merge.
 

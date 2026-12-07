@@ -1,3 +1,5 @@
+> **Final acceptance (2026-12-07):** branch `final/acceptance-audit`. Start with [docs/final-acceptance/FINAL-STATUS.md](docs/final-acceptance/FINAL-STATUS.md). Every banner below is historical. Private research and fictional paper trading only; no real money.
+
 > **V17 isolated research branch:** free data/news APIs only; owner permits separately budgeted Claude/ChatGPT/Codex credits. See [V17 budget and news](docs/V17-BUDGET-AND-NEWS.md). No paid AI calls, provider activation, production deployment or main merge. V16 remains the consolidation candidate.
 
 > **Final consolidation candidate:** `v16/release-consolidation`. Read [remaining acceptance gates](docs/V16-RELEASE-CLOSURE.md) and [independent review packet](docs/V16-INDEPENDENT-REVIEW.md). No approved real feed, target deployment or main merge. Synthetic segment-tail pilot only; HFT quarantined.
