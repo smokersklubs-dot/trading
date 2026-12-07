@@ -60,3 +60,11 @@ closure-soak-ci.jsonl
 
 v17-intelligence-evidence.json
 v17-research-resolved.txt
+
+# V18–V20 generated research evidence; keep actual data and private results outside repo
+alpha-catalog.json
+alpha-synthetic-evidence.json
+v20-synthetic-tournament.json
+.private/
+*.sqlite-wal
+*.sqlite-shm
