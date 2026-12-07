@@ -7,6 +7,20 @@ from market_v20.tournament import *
 def fixture():
     # Entirely fictional deterministic mixed paths, NOT market candles.
     return {s:[(1704067200+i*DAY,100+i*.05+math.sin(i/9+j)*4,105+i*.05+math.sin(i/9+j)*4,95+i*.05+math.sin(i/9+j)*4,100+i*.05+math.sin(i/9+j)*4+math.sin(i/4),10+math.sin(i/3)) for i in range(360)] for j,s in enumerate(SYMBOLS)}
+def known_effect():
+    # Deliberately impossible-to-infer-from-market fixture: a recurring dip
+    # always recovers at a known next open. Exercises positive selection only.
+    out={}
+    for s in SYMBOLS:
+        rows=[]; previous=100.
+        for i in range(360):
+            c=90. if i%5==0 else 100.
+            o=previous
+            rows.append((1704067200+i*DAY,o,max(o,c)+.2,min(o,c)-.2,c,10.))
+            previous=c
+        out[s]=rows
+    return out
+
 def review(s):
     return {"symbol":s,"venue":"fixture","quote":"EUR","interval_min":1440,"format":"canonical","source":"synthetic_fixture","scope":"private_offline_research","cost_eur":0,"sha256":"0"*64,"reviewed":True,"permission_ref":"fictional test"}
 def spec(series):
@@ -48,6 +62,22 @@ class Tests(unittest.TestCase):
                 x=r[s][i];r[s][i]=(x[0],x[1]*2,x[2]*2,x[3]*2,x[4]*2,x[5])
         b=run(p,digest(p),r,synthetic=True)
         self.assertEqual(a["development"],b["development"]);self.assertEqual(a["selected"],b["selected"])
+    def test_known_effect_forward(self):
+        r=known_effect();p=spec(r);a=run(p,digest(p),r,synthetic=True)
+        self.assertGreater(len(a["selected"]),0)
+        self.assertEqual(len(a["selected"]),len(a["forward_selected_only"]))
+        self.assertGreater(a["ensemble"]["normal"]["orders"],0)
+        self.assertFalse(a["ensemble"]["gate"]["promotion_allowed"])
+        self.assertEqual(a["ensemble"]["normal"]["daily_returns"] if "daily_returns" in a["ensemble"]["normal"] else [],[])
+    def test_native_intervals(self):
+        with tempfile.TemporaryDirectory() as d:
+            f=Path(d)/"native.csv"
+            for interval in INTERVALS:
+                ts=1704067200
+                f.write_text(f"{ts},10,12,9,11,1,2\\n{ts+interval*60},11,12,10,11,1,2\\n".replace("\\n","\n"))
+                m={**review("BTC"),"venue":"kraken","format":"kraken_ohlcvt","interval_min":interval,
+                   "sha256":hashlib.sha256(f.read_bytes()).hexdigest()}
+                self.assertEqual(len(load(f,m,"BTC",interval)),2)
     def test_rights_and_gaps(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/"a.csv";f.write_text("timestamp,open,high,low,close,volume\n1704067200,10,11,9,10,1\n1704240000,10,11,9,10,1\n")

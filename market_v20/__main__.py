@@ -6,7 +6,9 @@ from .tournament import make_plan,run
 from .data import load
 
 def private(path):
-    p=Path(path).expanduser().resolve()
+    original=Path(path).expanduser()
+    if original.is_symlink(): raise ValueError("Symlink input/output refused")
+    p=original.resolve()
     repo=Path(__file__).resolve().parents[1]
     if p==repo or repo in p.parents: raise ValueError("Real data/reports outside repository required")
     return p
