@@ -61,8 +61,8 @@ def docker_check(root):
 def prepare(root,upgrade=False):
     root=Path(root).resolve()
     # A missing secret file with an existing DB must never generate replacement credentials.
-    volumes=run(["docker","volume","ls","--filter","name=^"+project(root)+"_pgdata$","--format","{{.Name}}"],root).splitlines()
-    if volumes and not (root/".env").is_file():raise ValueError("Existing F09 volume but missing .env; recover original credentials")
+    volumes=run(["docker","volume","ls","--format","{{.Name}}"],root).splitlines()
+    if project(root)+"_pgdata" in volumes and not (root/".env").is_file():raise ValueError("Existing F09 volume but missing .env; recover original credentials")
     if (root/"history").is_symlink():raise ValueError("Unsafe history symlink")
     initialize(root)
     if upgrade:upgrade_secrets(root)
