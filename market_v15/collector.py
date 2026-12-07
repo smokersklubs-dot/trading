@@ -11,6 +11,7 @@ from .archive import Archive
 MAX_SECONDS=12*3600
 MAX_EVENTS=45000
 MAX_BYTES=60*1024**2
+FLUSH_SECONDS=60
 def clock_guard(wall,mono,old_wall,old_mono):
     if wall<old_wall or mono<old_mono or abs((wall-old_wall)-(mono-old_mono))>250_000_000:
         raise ValueError("Wall/monotonic clock discontinuity")
@@ -30,7 +31,8 @@ def capture(root,symbol,seconds):
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         a=Archive(path);reports=[]
         try:
-            for sid in a.interrupt_open():reports.append(a.export(sid))
+            a.interrupt_open()
+            for (sid,) in a.db.execute("SELECT id FROM sessions WHERE state!='open' AND manifest_hash IS NULL ORDER BY id").fetchall():reports.append(a.export(sid))
             deadline=time.monotonic()+seconds
             attempts=0
             while time.monotonic()<deadline and attempts<32:
@@ -38,8 +40,10 @@ def capture(root,symbol,seconds):
                 reason="disconnect"
                 try:
                     with connect(URL,proxy=None,open_timeout=10,close_timeout=2,max_size=1_000_000,max_queue=16,ping_interval=20,ping_timeout=10) as ws:
-                        wall,mono=time.time_ns(),time.monotonic_ns();last=wall
-                        a.append([env.make("start",wall,{"reason":"connected"})]);started=True;subscribe(ws,symbol)
+                        wall,mono=time.time_ns(),time.monotonic_ns();last=wall;last_flush=time.monotonic()
+                        try:a.append([env.make("start",wall,{"reason":"connected"})])
+                        except Exception as exc:raise RuntimeError("WAL initialization failed") from exc
+                        started=True;subscribe(ws,symbol)
                         while time.monotonic()<deadline and env.seq<MAX_EVENTS:
                             raw=ws.recv(timeout=min(10,max(.01,deadline-time.monotonic())))
                             now,m=time.time_ns(),time.monotonic_ns();clock_guard(now,m,wall,mono);wall,mono=now,m
@@ -59,9 +63,17 @@ def capture(root,symbol,seconds):
                                     env.seq=checkpoint;reason="stopped";break
                             except (ValueError,TypeError,KeyError):
                                 env.seq=checkpoint;raise
-                            if rows:a.append(rows);size+=amount;last=now
+                            if rows:
+                                try:
+                                    a.append(rows);size+=amount;last=now
+                                    if time.monotonic()-last_flush>=FLUSH_SECONDS:
+                                        a.flush(env.session,force=True);last_flush=time.monotonic()
+                                    else:a.flush(env.session)
+                                except Exception as exc:raise RuntimeError("Durable capture write failed") from exc
+                                if a.writer(env.session).chunks>=450:
+                                    reason="stopped";break
                         else:reason="completed" if time.monotonic()>=deadline else "stopped"
-                except TimeoutError:reason="timeout"
+                except TimeoutError:reason="completed" if time.monotonic()>=deadline else "timeout"
                 except (ConnectionClosed,WebSocketException,OSError):reason="disconnect"
                 except (ValueError,TypeError,KeyError,AttributeError):reason="invalid_data"
                 if started:
@@ -71,6 +83,6 @@ def capture(root,symbol,seconds):
                     a.append([env.make("end" if reason=="completed" else "gap",max(time.time_ns(),committed[1]),{"reason":reason})])
                     reports.append(a.export(env.session))
                 if time.monotonic()<deadline:time.sleep(min(2**min(attempts,3),8))
-            return {"captures":reports,"attempts":attempts,"market_connection":False,"paper_connected":False,
+            return {"captures":reports,"attempts":attempts,"duration_target_reached":time.monotonic()>=deadline,"market_connection":False,"paper_connected":False,
                     "note":"Separate captures; interruptions not stitched. No paper wallet activation."}
         finally:a.close()

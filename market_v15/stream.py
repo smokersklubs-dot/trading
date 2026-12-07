@@ -33,6 +33,7 @@ class Signals:
     def consume(self,e):
         if e["source"]!="synthetic_fixture" or e["symbol"]!=SYMBOL:raise ValueError("Synthetic BTC stream only")
         row=self.scanner.consume(e);t=e["recv_ns"];k=e["kind"];self.counts[k]+=1
+        self.scanner.rows.clear()
         if self.scanner.fatal or k=="gap":raise ValueError("Invalid or interrupted capture")
         if k=="start":
             self.bars=ObservedBars(t);return []
