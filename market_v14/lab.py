@@ -57,7 +57,7 @@ def prepare(paths):
             for i,name in enumerate(WINDOW_NAMES[:3])}
     config={"engine":ENGINE,"execution_engine":EXEC_ENGINE,"scanner_engine":SCAN_ENGINE,"scanner_config":SCAN_CONFIG,
             "periods":list(PERIODS),"required_bars":{str(k):v for k,v in REQUIRED.items()},
-            "grid":SPACE,"grid_size":COUNT,"seed":SEED,"sampler":"GridSampler","n_jobs":1,
+            "grid":SPACE,"grid_size":COUNT,"seed":SEED,"sampler":"GridSampler","n_jobs":1,"optuna_version":"4.6.0",
             "windows":windows,"profiles":[REF,STRESS],"hold":HOLD,"risk":RISK,
             "wallet_limits":[str(x) for x in (GLOBAL_BUDGET,GLOBAL_EXPOSURE,SYMBOL_CAP,MAX_DD)],
             "allocation_bps":ALLOC_BPS,"priority":PRIORITY,"wait_ns":WAIT_NS,"ttl_ns":TTL_NS,"initial":str(INITIAL),

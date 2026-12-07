@@ -37,3 +37,8 @@ execution-v13-report.json
 hft-v13-probe.json
 hft-v13-resolved.txt
 v13-execution-*.png
+
+.research-test/
+research-v14-report.json
+research-v14-resolved.txt
+v14-research-*.png

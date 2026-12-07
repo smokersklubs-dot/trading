@@ -1,7 +1,7 @@
 name: V13 execution research
 on:
   push:
-    branches: ['v13/**']
+    branches: ['v13/**', 'v14/**']
   workflow_dispatch:
 permissions:
   contents: read

@@ -159,6 +159,8 @@ from quant_studio.multi_bot_api import install_multi_bot
 install_multi_bot(app,auth,connect)
 from quant_studio.execution_v13_api import install_execution_v13
 install_execution_v13(app,auth)
+from quant_studio.research_v14_api import install_research_v14
+install_research_v14(app,auth)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"
