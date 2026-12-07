@@ -32,3 +32,8 @@ v11-day-*.png
 
 bots-v12-test-report.json
 v12-bots-*.png
+
+execution-v13-report.json
+hft-v13-probe.json
+hft-v13-resolved.txt
+v13-execution-*.png

@@ -1,0 +1,84 @@
+name: V13 execution research
+on:
+  push:
+    branches: ['v13/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: -r requirements-market-v8.lock'
+      - run: python -m unittest discover -s tests -p test_v13.py -v
+      - run: python -m unittest discover -s tests_v13 -v
+      - run: mkdir -p history/execution-v13 && chmod 755 history/execution-v13
+      - run: python -m scripts.benchmark_execution_v13 history
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v13-synthetic-comparison
+          path: execution-v13-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v13-browser-fixture
+          path: history/execution-v13/latest.json
+  hft-experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .hft-test
+      - run: '.hft-test/bin/python -m pip install --only-binary=:all: -r requirements-hft-v10.txt'
+      - run: .hft-test/bin/python -m pip check
+      - run: .hft-test/bin/python -m pip freeze > hft-v13-resolved.txt
+      - run: .hft-test/bin/python -m scripts.probe_hft_v13
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v13-native-hft
+          path: |
+            hft-v13-probe.json
+            hft-v13-resolved.txt
+          if-no-files-found: warn
+  browser:
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: v13-browser-fixture
+          path: history/execution-v13
+      - run: chmod 755 history/execution-v13 && chmod 644 history/execution-v13/latest.json
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: python tests/browser_v13.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v13-browser-captures
+          path: v13-execution-*.png
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down -v

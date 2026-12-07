@@ -153,7 +153,7 @@ class Replay:
             qty=rounded(cap/(price*(1+D(self.p["fee_bps"])/10000)))
             if not qty:return self.release(b,"cancelled","no_quantity")
             o.update(phase="resting",ahead=fmt(levels[price]),remaining=fmt(qty),accepted=self.t,
-                     accepted_venue=q["venue"],expires=self.t+TTL_NS,cancel_due=None)
+                     accepted_venue=q["venue"],expires=self.t+TTL_NS,cancel_due=None,displayed=fmt(levels[price]))
             self.event("limit_resting",b,limit=fmt(price),queue_ahead=o["ahead"],qty=fmt(qty))
     def trade(self,symbol,e):
         q=self.last.get(symbol)
@@ -196,7 +196,9 @@ class Replay:
                 if level not in levels or level>=D(q["asks"][0][0]):self.cancel_request(b,"level_unobservable")
                 # Reductions without matching prints do not advance the queue;
                 # added displayed depth is conservatively counted ahead.
-                elif levels[level]>D(o["ahead"]):o["ahead"]=fmt(levels[level])
+                else:
+                    o["ahead"]=fmt(D(o["ahead"])+max(D(0),levels[level]-D(o["displayed"])))
+                    o["displayed"]=fmt(levels[level])
                 continue
             if o and self.t>=o["due"] and self.t>o["decision"]:
                 if o["side"]=="BUY":self.entry_quote(b,q,o)
