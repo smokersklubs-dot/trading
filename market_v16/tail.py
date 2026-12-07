@@ -4,7 +4,7 @@ The writer and consumer can operate concurrently on a local POSIX filesystem.
 """
 import json,sqlite3,os,fcntl,hashlib
 from pathlib import Path
-from decimal import localcontext,D
+from decimal import Decimal as D, localcontext
 from market_v8.events import canonical
 from market_v8.store import db,safe_root
 from market_v9.journal import digest
