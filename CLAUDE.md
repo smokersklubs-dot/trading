@@ -1,3 +1,6 @@
+# V13 — current offline execution research candidate
+Read docs/V13-EXECUTION-SIMULATOR.md, V12/V11/V10/V9/V8 and AGENTS.md. Use v13/execution-simulator. Preserve V12 persistent synthetic sessions and V13 offline replay separation, reservations and delayed cancellation. Never fabricate fills or claim HFT parity. No live feed, order routes, deployment or merge without separate gates. Verify exact-head CI.
+
 # V12 — current shared-wallet research candidate
 Read docs/V12-MULTI-BOT-SUPERVISOR.md, V11/V10/V9/V8 and AGENTS.md. Use v12/multi-bot-supervisor. Preserve shared-capital, revision, idempotency, ledger and risk invariants. Bot profiles currently use scripted synthetic intents; do not claim actual strategy connection. No real data activation, self-approval, order endpoints, deployment or merge without separate gates. Verify exact-head CI.
 

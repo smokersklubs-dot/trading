@@ -15,7 +15,10 @@ def catalog(root):
         if not isinstance(r.get("profiles"),list) or len(r["profiles"])!=3 or not isinstance(r.get("recent"),list) or len(r["recent"])>20:raise ValueError("Invalid report shape")
         for p in r["profiles"]:
             if not isinstance(p,dict) or p.get("profile") not in ("market_reference","limit_reference","market_stress") or not isinstance(p.get("bots"),list) or len(p["bots"])>8 or not isinstance(p.get("counts"),dict):raise ValueError("Invalid profile")
-        if any(not isinstance(x,dict) or x.get("execution_allowed") is not False for x in r["recent"]):raise ValueError("Invalid event")
+        per=r.get("recent_by_profile")
+        if not isinstance(per,dict) or set(per)!={"market_reference","limit_reference","market_stress"} or any(not isinstance(v,list) or len(v)>20 for v in per.values()):raise ValueError("Invalid excerpt")
+        for rows in [r["recent"],*per.values()]:
+            if any(not isinstance(x,dict) or x.get("execution_allowed") is not False for x in rows):raise ValueError("Invalid event")
         return r
     except (OSError,ValueError,TypeError):return None
 def install_execution_v13(app,auth):

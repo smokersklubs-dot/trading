@@ -79,6 +79,8 @@ class Replay:
         if dd>=MAX_DD:self.halt("global_drawdown")
         elif value>eq*GLOBAL_EXPOSURE:self.halt("global_exposure")
         elif any(marked(s,b)>eq*SYMBOL_CAP for b in owners):self.halt("symbol_exposure")
+        if value+r>eq*GLOBAL_BUDGET:
+            for b in self.bots:self.cancel_request(b,"entry_budget_changed")
         return eq
     def valid_quote(self,q):
         return q is not None and q["venue"] is not None and 0<=self.t-q["recv"]<=2*NS and 0<=self.t-q["venue"]<=2*NS

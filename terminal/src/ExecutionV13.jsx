@@ -8,7 +8,7 @@ export default function ExecutionV13({api}){
  async function reload(){B(true);E('');try{R((await api('/api/execution-v13/status')).report)}catch(e){R(null);E(e.message)}finally{B(false)}}
  useEffect(()=>{reload()},[]);
  const p=report?.profiles?.find(x=>x.profile===profile);
- const rows=(report?.recent||[]).filter(x=>filter==='all'||x.profile===filter);
+ const rows=(filter==='all'?report?.recent:report?.recent_by_profile?.[filter])||[];
  return <section className="execution-v13"><div className="line"><div><small className="eyebrow">EXECUTION INTELLIGENCE / V13</small><h3>Execution Analytics</h3></div><span className="mode">REPLAY HORS LIGNE</span></div>
  <p className="os-note">Signaux calculés par V9/V11, portefeuille commun par profil. Simulation indépendante du terminal V12 persistant. Aucune exécution réelle ni certitude de remplissage.</p>
  <button disabled={busy} onClick={reload}>Actualiser les analyses</button>{error&&<p role="status">{error}</p>}

@@ -55,7 +55,9 @@ def analyze(paths,authorized=False):
     summary={"schema":1,"id":ident,**req,"source":inputs[0]["source"],"mode":"offline_execution_research",
         "live_orders":False,"live_connected":False,"execution_allowed":False,"coverage":coverage,
         "start_ns":str(start),"end_ns":str(end),"computed_signals":sum(x[3]=="signal" for x in items),
-        "profiles":results,"observations":len(rows),"recent":rows[-20:],
+        "profiles":results,"observations":len(rows),
+        "recent":sorted(rows,key=lambda x:(int(x["observed_ns"]),x["profile"]))[-20:],
+        "recent_by_profile":{p["id"]:[x for x in rows if x["profile"]==p["id"]][-20:] for p in PROFILES},
         "note":"One independent shared wallet per execution profile. Actual V9/V11 algorithm outputs on archived data, not V12 scripted intents. Observed L2 and conservative passive approximation; no actual fills, exchange arrival, market impact or live execution."}
     return ident,summary,rows
 def run(paths,root,authorized=False):return persist(root,*analyze(paths,authorized))
