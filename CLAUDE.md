@@ -1,3 +1,6 @@
+# V16 — CURRENT HANDOFF (supersedes historical branch instructions)
+Read docs/V16-CLAUDE-FINAL-HANDOFF.md, V16-AUDIT.md, V16-HFT-QUARANTINE.md, V16-DATA-CAPACITY.md, V16-PRIVATE-STAGING.md and AGENTS.md. Use v16/quant-os-acceptance. Preserve native HFT quarantine and red diagnostics, synthetic-only V15, risk/authorization and database boundaries. No real orders, live activation, automatic promotion, unreviewed deployment or main merge. Report every remaining blocker and exact-head evidence.
+
 # V15 — current persistent paper pilot
 Read docs/V15-REALTIME-PAPER.md, docs/V15-COOLIFY-HANDOFF.md, V14/V13 and AGENTS.md. Use v15/realtime-paper. Preserve archive identity, transaction/restart semantics, isolated synthetic-only runner, real-capture separation and risk rules. Never stitch interrupted sessions, infer NTP sync, promote rejected policies or represent synthetic replay as live. No real orders, feed activation, remote deployment or main merge without separate review. Verify exact-head CI.
 
