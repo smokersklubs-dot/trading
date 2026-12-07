@@ -1,0 +1,70 @@
+name: V20 isolated RD-Agent and data preflight
+on:
+  push:
+    branches: ['v20/claude-handoff']
+    paths:
+      - 'research/rdagent/**'
+      - '.github/workflows/rdagent-data-preflight-v20.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rd-agent-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify published RD-Agent wheel and install root distribution
+        run: docker build --target wheel_verified --tag sklubs-rdagent-root:ci research/rdagent
+      - name: Resolve and install dependencies in disposable build
+        run: docker build --target dependency_candidate --tag sklubs-rdagent-candidate:ci research/rdagent
+      - name: Offline import and dependency verification
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 2g --cpus 2 --tmpfs /scratch:rw,nosuid,nodev,size=128m,mode=1777 --tmpfs /tmp:rw,nosuid,nodev,size=128m,mode=1777 sklubs-rdagent-candidate:ci -c 'import importlib.metadata as m; import rdagent; assert m.version("rdagent")=="1.0.0"; print("RDAGENT_OFFLINE_IMPORT_OK",m.version("rdagent"))'
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 2g --cpus 2 --tmpfs /scratch:rw,nosuid,nodev,size=128m,mode=1777 --tmpfs /tmp:rw,nosuid,nodev,size=128m,mode=1777 sklubs-rdagent-candidate:ci -m pip check
+      - name: Record actual resolved dependency versions
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges sklubs-rdagent-candidate:ci -c 'print(open("/build/resolved.txt").read(),end="")' > "$RUNNER_TEMP/rdagent-resolved.txt"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges sklubs-rdagent-candidate:ci -c 'print(open("/build/install-report.json").read(),end="")' > "$RUNNER_TEMP/rdagent-install-report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rdagent-install-candidate
+          path: |
+            ${{ runner.temp }}/rdagent-resolved.txt
+            ${{ runner.temp }}/rdagent-install-report.json
+      - name: Scope of evidence
+        run: echo 'Installation/import candidate only. No model invocation, credentials, source data, Docker socket, strategy qualification, or owner-host deployment. Dependency audit and human review remain required.'
+  public-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Public metadata only; no market downloads
+        run: |
+          set +e
+          python -m scripts.probe_cryptohft_v20 --confirm-metadata-only --output "$RUNNER_TEMP/catalog.json"
+          status=$?
+          set -e
+          python - "$RUNNER_TEMP/catalog.json" <<'PY'
+          import json,sys
+          p=json.load(open(sys.argv[1]))
+          assert p['market_files_downloaded']==0 and p['rights_independently_verified'] is False
+          for r in p['rows']:
+              if 'error' in r:
+                  print('CATALOG_BLOCKED',r['exchange'],r['data_type'],r['error'])
+              else:
+                  print('CATALOG_CHECK',r['exchange'],r['data_type'],
+                        'BTC/EUR='+str(bool(r['exact_name_candidates']['BTC/EUR'])),
+                        'ETH/EUR='+str(bool(r['exact_name_candidates']['ETH/EUR'])))
+          print('MARKET_FILES_DOWNLOADED 0')
+          PY
+          exit "$status"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/catalog.json"
