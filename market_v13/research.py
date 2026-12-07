@@ -4,6 +4,10 @@ from market_v8.store import verify
 from market_v9.journal import digest,persist
 from market_v11.features import build
 from .engine import simulate,PROFILES,ENGINE,TTL_NS,WAIT_NS,ALLOC_BPS,PRIORITY
+from market_v11.portfolio import HOLD,RISK
+from market_v11.features import PERIODS,REQUIRED
+from market_v9.scanner import ENGINE as SCANNER_ENGINE,CONFIG as SCANNER_CONFIG
+from quant_studio.multi_bot_v12 import GLOBAL_BUDGET,GLOBAL_EXPOSURE,SYMBOL_CAP,MAX_DD
 
 def prepare(captures):
     if not 1<=len(captures)<=2:raise ValueError("Select 1–2 distinct captures")
@@ -44,7 +48,9 @@ def analyze(paths,authorized=False):
         if r["curve"][-1]!=curve[-1]:r["curve"].append(curve[-1])
         results.append(r)
     config={"profiles":list(PROFILES),"ttl_ns":TTL_NS,"wait_ns":WAIT_NS,"allocation_bps":ALLOC_BPS,"priority":PRIORITY,
-            "signal_source":"market_v11.features.build (includes V9 candidates)","scope":"shared_wallet_per_profile"}
+            "signal_source":"market_v11.features.build (includes V9 candidates)","scope":"shared_wallet_per_profile",
+            "scanner":SCANNER_ENGINE,"scanner_config":SCANNER_CONFIG,"periods":list(PERIODS),"required_bars":{str(k):v for k,v in REQUIRED.items()},
+            "hold":HOLD,"risk":RISK,"wallet_limits":[str(x) for x in (GLOBAL_BUDGET,GLOBAL_EXPOSURE,SYMBOL_CAP,MAX_DD)]}
     req={"engine":ENGINE,"config":config,"inputs":inputs,"as_of_ns":"offline_common_window"};ident=digest(req)
     summary={"schema":1,"id":ident,**req,"source":inputs[0]["source"],"mode":"offline_execution_research",
         "live_orders":False,"live_connected":False,"execution_allowed":False,"coverage":coverage,

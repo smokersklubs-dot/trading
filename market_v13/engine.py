@@ -32,7 +32,6 @@ class Replay:
         self.last={};self.curve=[];self.bucket=None;self.invalid=set()
         for symbol in sorted(symbols):
             for strategy,priority in PRIORITY.items():
-                ident=symbol.split("/")[0].lower()+"-"+strategy.replace("_","-")
                 # V12 ID length contract; use stable short IDs.
                 ident=symbol[:3].lower()+"-"+{"scalp_v9":"scalp","trend_continuation":"trend","range_reversion":"range","reversal_research":"reversal"}[strategy]
                 add_bot(self.s,{"id":ident,"name":ident,"strategy":strategy,"symbol":symbol,
@@ -165,6 +164,7 @@ class Replay:
             if b["symbol"]!=symbol or not o or o["phase"]!="resting":continue
             if self.t<=o["accepted"] or e["event_ns"]<=o["accepted_venue"] or not 0<=self.t-e["event_ns"]<=2*NS:continue
             if p["side"]!="sell" or D(p["price"])!=D(o["limit"]):continue
+            if D(o["limit"]) not in {D(p) for p,_ in q["bids"]}:continue
             # One owner per symbol. No reuse of the same aggressor print.
             ahead,qty=queue_trade(D(o["ahead"]),D(o["remaining"]),D(p["qty"]),D(self.p["depth_fraction"]))
             o["ahead"]=fmt(ahead)
@@ -194,7 +194,9 @@ class Replay:
                 level=D(o["limit"]);levels={D(p):D(v) for p,v in q["bids"]}
                 # No inferred fills from vanishing depth or crossing; request cancel.
                 if level not in levels or level>=D(q["asks"][0][0]):self.cancel_request(b,"level_unobservable")
-                # Reductions without matching prints do not advance the queue.
+                # Reductions without matching prints do not advance the queue;
+                # added displayed depth is conservatively counted ahead.
+                elif levels[level]>D(o["ahead"]):o["ahead"]=fmt(levels[level])
                 continue
             if o and self.t>=o["due"] and self.t>o["decision"]:
                 if o["side"]=="BUY":self.entry_quote(b,q,o)
