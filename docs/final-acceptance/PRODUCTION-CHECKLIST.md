@@ -5,7 +5,7 @@
 | # | Critère (§15) | État | Preuve / blocage |
 |---|---|---|---|
 | 1 | Installation reproductible | 🟡 | Dépendances épinglées, `setup_local.py`, CI Docker verte ; installation sur la machine cible non faite |
-| 2 | Interface fonctionnelle | 🟡 | Build OK, tests navigateur CI verts ; écrans V17–V20 / rapports absents (BUG-003) |
+| 2 | Interface fonctionnelle | 🟡 | Build OK, tests navigateur CI verts ; écrans Alpha Tournament + Rapports livrés ; V17–V19 absents (BUG-003) |
 | 3 | Aucun bug critique connu non résolu | 🟡 | Seul critique : HFT natif, **en quarantaine** hors runtime (BUG-005) |
 | 4 | Aucun risque critique de sécurité connu | ✅ | SECURITY-AUDIT.md (risques résiduels moyens listés) |
 | 5 | Tests critiques réussis | ✅ | 242/242 sous Linux @ `2e7b4e3` |

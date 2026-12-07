@@ -20,7 +20,7 @@ Docker n'est pas disponible sur la machine d'audit (Windows) : impossible de lan
 | Dashboard général | Partiel (centre de contrôle) |
 | Marchés et graphiques | Oui (`MarketChart`, lightweight-charts) |
 | Strategy Studio | Oui (constructeur de règles V5) |
-| Alpha Tournament | **Absent** (V20 en CLI) — BUG-003 |
+| Alpha Tournament | Oui (`AlphaTournamentV20`, lecture seule, étiqueté synthétique / non connecté au runtime) |
 | Data Warehouse | Oui (`Warehouse`, V8 `MarketDataV8`) |
 | Opportunity Scanner | Oui (`OpportunityV9`) |
 | AI Research Center | Oui (`AIResearch`, `ResearchLabV14`) |
@@ -32,11 +32,11 @@ Docker n'est pas disponible sur la machine d'audit (Windows) : impossible de lan
 | Centre de sécurité | Oui (`SecurityCenter`) |
 | Journal des opérations | Oui (journal) |
 | Paramètres système | Partiel (`ReleaseV16`) |
-| Rapports quotidiens | **Absent** (moteur `reporting/` en CLI) |
+| Rapports quotidiens | Oui (`ReportsV20` : quotidien / hebdo / mensuel, export Markdown/JSON local, « non disponible » jamais 0) |
 
 ## Recommandations
 
-1. Ajouter les écrans Alpha Tournament, Actualités, Rapports (lecture seule de fichiers privés hors dépôt).
+1. Ajouter l'écran Actualités (V17) et les vues V18/V19 ; Alpha Tournament et Rapports sont livrés (animations désactivées si « réduire les animations »).
 2. Navigation : la barre ne couvre que 6 ancres d'une page unique très longue ; passer à une navigation par sections.
 3. Découper le bundle (import dynamique par écran).
 4. Campagne de captures desktop / tablette 768 px / mobile 375 px sur la pile Docker locale (`tests/browser_*` peut être étendu).

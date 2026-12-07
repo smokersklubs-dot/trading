@@ -2,7 +2,7 @@
 
 ## Tests unitaires et d'intégration — exécutés réellement
 
-Environnement : WSL Ubuntu, Python 3.12, dépendances `requirements-v5.lock` + `requirements-market-v8.lock` + optuna 4.6.0 + river 0.23.0. Commit **`2e7b4e36ad595b5685a151ba80ef6a741bede1d9`**. Commande par suite : `.venv/bin/python -m unittest discover -s <suite> -v`. Journaux complets conservés hors dépôt (`evidence/linux-*.log`).
+Environnement : WSL Ubuntu, Python 3.12, dépendances `requirements-v5.lock` + `requirements-market-v8.lock` + optuna 4.6.0 + river 0.23.0. Commit **`bd10f00`** (branche contenant la passation `v20/claude-handoff`). Commande par suite : `.venv/bin/python -m unittest discover -s <suite> -v`. Journaux complets conservés hors dépôt (`evidence/linux-*.log`).
 
 | Suite | Tests | Résultat |
 |---|---|---|
@@ -18,9 +18,12 @@ Environnement : WSL Ubuntu, Python 3.12, dépendances `requirements-v5.lock` + `
 | `tests_v17` | 10 | OK |
 | `tests_v18` | 7 | OK |
 | `tests_v19` | 6 | OK |
-| `tests_v20` (dont 3 nouveaux : métriques) | 15 | OK |
-| `tests_reporting` (nouveau) | 6 | OK |
-| **Total** | **242** | **242 OK, 0 échec, 0 ignoré** |
+| `tests_v20` (dont 4 nouveaux : métriques, courbe d'équité) | 16 | OK |
+| `tests_reporting` (nouveau) | 8 | OK |
+| `tests_terminal_v20` (nouveau : routes API lecture seule) | 9 | OK |
+| **Total** | **254** | **254 OK, 0 échec, 0 ignoré** |
+
+Build terminal (`npm run build`) OK. `tests/browser_v16.py` étendu à 19 modules et aux deux écrans V20 : s'exécute contre la pile privée (CI), non relancé localement. Vérification visuelle locale des deux écrans (desktop 1280 px et mobile 375 px, sans débordement horizontal) sur un banc de test hors dépôt branché sur les routes réelles.
 
 Sous Windows natif (Python 3.12) : V18, V19, V20, reporting OK ; les suites utilisant `fcntl`/fsync de répertoire/liens symboliques échouent à l'import (BUG-008, plateforme non cible).
 
