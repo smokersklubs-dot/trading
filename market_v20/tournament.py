@@ -1,0 +1,186 @@
+"""Fixed chronological offline tournament. Synthetic CI only.
+
+A shared cash ledger is simulated, never connected to the runtime wallet.
+"""
+import math,statistics as st
+from collections import defaultdict
+from market_v18.alpha import digest
+from .rules import catalog,build,GROUPS,WARMUP
+from .data import INTERVALS,MAX_ROWS,valid_review
+
+DAY=86400
+INITIAL=10000.
+FENCES={"execution_allowed":False,"promotion_allowed":False,"live_orders":False,
+        "live_connected":False,"independent_review_completed":False}
+SYMBOLS=("BTC","ETH")
+ENGINE="v20-tournament-1"
+
+def make_plan(reviews,interval,start,split,end,prior_trials):
+    if not isinstance(reviews,dict) or set(reviews)!=set(SYMBOLS) or type(interval) is not int or interval not in INTERVALS:
+        raise ValueError("Market scope")
+    for s in SYMBOLS: valid_review(reviews[s],s,interval)
+    if reviews["BTC"]["venue"]!=reviews["ETH"]["venue"]: raise ValueError("Same venue")
+    if any(type(x) is not int or x<0 or x%DAY for x in (start,split,end)) or split-start<90*DAY or end-split<180*DAY:
+        raise ValueError("Require UTC day boundaries, >=90d development and >=180d forward")
+    if (end-start)//(interval*60)+WARMUP>MAX_ROWS: raise ValueError("Pilot row budget")
+    if type(prior_trials) is not int or not 120<=prior_trials<=1000000:
+        raise ValueError("Prior trial count")
+    return {"engine":ENGINE,"interval_min":interval,"start":start,"split":split,"end":end,
+            "source_records":reviews,"prior_trials":prior_trials,"catalog":catalog(),
+            "normal_cost_bps_per_side":[10,5],"stress_cost_bps_per_side":[20,10],
+            "initial_eur":INITIAL,"drawdown_halt":.10,"development_min_orders":20,
+            "primary_test":"fixed_development_selected_ensemble_vs_cash_and_buy_hold",
+            "multiplicity_budget":prior_trials+120+11,
+            "hac_lags":[5,10,20],**FENCES}
+
+def validate_plan(plan,approved_id):
+    expected=make_plan(plan["source_records"],plan["interval_min"],plan["start"],plan["split"],plan["end"],plan["prior_trials"])
+    if digest(expected)!=digest(plan) or approved_id!=digest(plan):
+        raise ValueError("Plan mismatch")
+    return expected
+
+def regimes(rows,interval):
+    out=["warmup"]*len(rows)
+    scale=math.sqrt(interval/1440)
+    for i in range(21,len(rows)):
+        c=[r[4] for r in rows[i-21:i]]
+        rets=[math.log(b/a) for a,b in zip(c,c[1:])]
+        move=c[-1]/c[0]-1; dd=1-c[-1]/max(c)
+        if dd>.10*math.sqrt(20)*scale: label="crash_proxy"
+        elif st.pstdev(rets)>.03*scale: label="high_volatility"
+        elif move>.03*math.sqrt(20)*scale: label="bull"
+        elif move<-.03*math.sqrt(20)*scale: label="bear"
+        else: label="range"
+        out[i]=label
+    return out
+
+def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=False):
+    """Fixed notional entry budgets, shared cash, deterministic sell-before-buy.
+    Close drawdown halt latches, exits at next open, no guarantee of stop price.
+    """
+    if not 1<=capacity<=10 or len(selection)>capacity or not 0<=start<end<=len(series["BTC"]):
+        raise ValueError("Simulation scope")
+    fee,slip=(x/10000 for x in cost)
+    slots=sorted((bot,s,ident) for bot,ident in selection.items() for s in SYMBOLS)
+    if hold and len(slots)!=2: raise ValueError("Benchmark scope")
+    budget=INITIAL/(2*capacity)
+    qty={k:0. for k in slots}; cash=INITIAL; fees=slippage=0.;orders=0
+    peak=prev=INITIAL; dd=0.; halted=False; max_exposure=0.; min_cash=INITIAL
+    day_equity=INITIAL; daily=[]; counts=defaultdict(int); sums=defaultdict(float)
+    by_bot=defaultdict(lambda:{"orders":0,"fees_eur":0.,"slippage_eur":0.})
+    def trade(k,price,buy):
+        nonlocal cash,fees,slippage,orders
+        if buy:
+            spend=min(budget,cash)
+            if spend<=1e-8: return
+            fill=price*(1+slip); q=spend/(fill*(1+fee))
+            f=q*fill*fee; sl=q*(fill-price); cash-=spend;qty[k]=q
+        else:
+            q=qty[k];fill=price*(1-slip);f=q*fill*fee;sl=q*(price-fill)
+            cash+=q*fill-f;qty[k]=0.
+        fees+=f;slippage+=sl;orders+=1
+        b=by_bot[k[0]];b["orders"]+=1;b["fees_eur"]+=f;b["slippage_eur"]+=sl
+    for i in range(start,end):
+        wants={}
+        for k in slots:
+            bot,s,ident=k
+            flags=3 if hold else signals[s][ident][i]
+            wants[k]=not halted and bool(flags & (2 if qty[k]>0 else 1))
+        for k in slots:
+            if qty[k]>0 and not wants[k]: trade(k,series[k[1]][i][1],False)
+        for k in slots:
+            if qty[k]==0 and wants[k]: trade(k,series[k[1]][i][1],True)
+        if i==end-1:
+            for k in slots:
+                if qty[k]>0: trade(k,series[k[1]][i][4],False)
+        exposure=sum(qty[k]*series[k[1]][i][4] for k in slots)
+        equity=cash+exposure
+        if cash<-1e-7 or equity<=0 or exposure>equity+1e-7 or not math.isfinite(equity):
+            raise ValueError("Cash ledger invariant")
+        peak=max(peak,equity);dd=max(dd,1-equity/peak)
+        if not hold and dd>=.10: halted=True
+        max_exposure=max(max_exposure,exposure/equity);min_cash=min(min_cash,cash)
+        ret=equity/prev-1;label=labels[i];counts[label]+=1;sums[label]+=ret;prev=equity
+        ts=series["BTC"][i][0]
+        if i==end-1 or series["BTC"][i+1][0]//DAY!=ts//DAY:
+            daily.append(equity/day_equity-1);day_equity=equity
+    return {"ending_eur":prev,"return_pct":100*(prev/INITIAL-1),"max_drawdown_pct":100*dd,
+            "fees_eur":fees,"slippage_eur":slippage,"orders":orders,"risk_halted":halted,
+            "min_cash_eur":min_cash,"max_marked_exposure_pct":100*max_exposure,
+            "daily_returns":daily,"bot_activity":dict(by_bot),
+            "regimes":{k:{"bars":v,"mean_bar_return_bps":10000*sums[k]/v} for k,v in counts.items()}}
+
+def hac_p(values,lag):
+    # Approximate asymptotic one-sided HAC mean test, not exact inference.
+    n=len(values)
+    if n<180 or lag>=n: return 1.
+    mean=st.mean(values)
+    if mean<=0: return 1.
+    x=[v-mean for v in values]
+    variance=sum(v*v for v in x)/n
+    for k in range(1,lag+1):
+        variance+=2*(1-k/(lag+1))*sum(x[j]*x[j-k] for j in range(k,n))/n
+    if not math.isfinite(variance) or variance<=1e-20: return 1.
+    return .5*math.erfc(mean/math.sqrt(variance/n)/math.sqrt(2))
+
+def gate(normal,stress,benchmark,budget):
+    values=stress["daily_returns"]; ref=benchmark["daily_returns"]
+    if len(values)!=len(ref): raise ValueError("Unaligned daily comparisons")
+    excess=[a-b for a,b in zip(values,ref)]
+    ps={str(k):{"cash":hac_p(values,k),"buy_hold":hac_p(excess,k)} for k in (5,10,20)}
+    p=min(1.,budget*max(p for g in ps.values() for p in g.values()))
+    reasons=[]
+    if normal["ending_eur"]<=INITIAL or stress["ending_eur"]<=max(INITIAL,benchmark["ending_eur"]): reasons.append("net_or_benchmark")
+    if normal["risk_halted"] or stress["risk_halted"] or max(normal["max_drawdown_pct"],stress["max_drawdown_pct"])>=10: reasons.append("risk")
+    if stress["orders"]<20: reasons.append("insufficient_orders")
+    if p>.05: reasons.append("insufficient_adjusted_evidence")
+    return {"adjusted_p_approx":p,"hac_p":ps,"reasons":reasons,
+            "status":"rejected" if reasons else "independent_review_required",**FENCES}
+
+def compact(r):
+    return {k:v for k,v in r.items() if k!="daily_returns"}
+
+def run(plan,approved_id,series,synthetic=False):
+    p=validate_plan(plan,approved_id)
+    if set(series)!=set(SYMBOLS) or type(synthetic) is not bool: raise ValueError("Input scope")
+    ts=[r[0] for r in series["BTC"]]
+    if ts!=[r[0] for r in series["ETH"]] or len(ts)>MAX_ROWS: raise ValueError("Alignment")
+    step=p["interval_min"]*60
+    if any(b-a!=step for a,b in zip(ts,ts[1:])): raise ValueError("Gaps")
+    start=ts.index(p["start"]);split=ts.index(p["split"]);end=ts.index(p["end"]-step)+1
+    if start<WARMUP: raise ValueError("Warmup")
+    # Freeze the development selection before calculating forward features.
+    dev={s:series[s][:split] for s in SYMBOLS}
+    sig={s:build(dev[s]) for s in SYMBOLS};labels=regimes(dev["BTC"],p["interval_min"])
+    development=[];chosen={}
+    for item in catalog():
+        ident=item["id"];bot=item["bot"]
+        normal=simulate(dev,sig,{bot:ident},start,split,(10,5),labels)
+        stress=simulate(dev,sig,{bot:ident},start,split,(20,10),labels)
+        eligible=not normal["risk_halted"] and not stress["risk_halted"] and min(normal["ending_eur"],stress["ending_eur"])>INITIAL and stress["orders"]>=20
+        score=min(normal["return_pct"],stress["return_pct"])-max(normal["max_drawdown_pct"],stress["max_drawdown_pct"])
+        development.append({**item,"eligible":eligible,"score":score,"normal":compact(normal),"stress":compact(stress)})
+    for bot,_ in GROUPS:
+        eligible=[r for r in development if r["bot"]==bot and r["eligible"]]
+        if eligible: chosen[bot]=sorted(eligible,key=lambda r:(-r["score"],r["id"]))[0]["id"]
+    del sig,dev
+    full={s:series[s][:end] for s in SYMBOLS}
+    sig={s:build(full[s]) for s in SYMBOLS};labels=regimes(full["BTC"],p["interval_min"])
+    benchmark=simulate(full,sig,{"benchmark":"buy_hold"},split,end,(20,10),labels,hold=True)
+    forward=[]
+    for bot,ident in sorted(chosen.items()):
+        n=simulate(full,sig,{bot:ident},split,end,(10,5),labels)
+        z=simulate(full,sig,{bot:ident},split,end,(20,10),labels)
+        forward.append({"bot":bot,"id":ident,"normal":compact(n),"stress":compact(z),
+                        "gate":gate(n,z,benchmark,p["multiplicity_budget"])})
+    n=simulate(full,sig,chosen,split,end,(10,5),labels,capacity=10)
+    z=simulate(full,sig,chosen,split,end,(20,10),labels,capacity=10)
+    return {"engine":ENGINE,"source":"synthetic_fixture" if synthetic else "operator_reviewed_local_not_independently_verified",
+            "plan_id":approved_id,"plan":p,"development":development,"selected":chosen,
+            "forward_selected_only":forward,"benchmark_stress":compact(benchmark),
+            "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"])},
+            "reserved_fresh_holdout_verified":False,**FENCES,
+            "limitations":["Bar-open fill proxy; no depth, latency or actual fills.",
+                "Fixed entry budgets; marked exposure can move between opens. Halt is next-open, not a guaranteed stop.",
+                "HAC inference is approximate; fresh external timestamped plan, all prior trials and independent review required.",
+                "Offline shared cash ledger only. No runtime wallet, scheduler, RD-Agent or actual market acquisition."]}
