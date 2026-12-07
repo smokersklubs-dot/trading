@@ -1,0 +1,20 @@
+# V20 — first integrated persistent paper replay
+
+This implements a NEW isolated offline paper session, not a live feed driver and not a replacement for V15/V16. No broker code or order keys. Uses existing V20 catalog and causal flags: select one fixed rule from each of up to ten groups, compute on preceding completed bars, simulate at the next bar open, mark at close. BTC/EUR and ETH/EUR aligned. Synthetic demonstration only in public CI; source labels never imply actual markets. No strategy automatically promoted.
+
+## Run locally
+Python 3.12, standard library. Create a private directory outside the Git checkout, then:
+    mkdir -m 700 "$HOME/sklubs-paper-pilot"
+    python -m market_v20.paper_runtime --db "$HOME/sklubs-paper-pilot/demo.sqlite" --steps 33 demo
+    python -m market_v20.paper_runtime --db "$HOME/sklubs-paper-pilot/demo.sqlite" --steps 200 demo
+    python -m unittest discover -s tests_v20 -v
+
+The second invocation resumes the same session; completed sessions do not add orders. Demo uses fictional trend/reversal and two fixed policies, not selected winners. The ledger, cursor, journal and daily mark commit atomically in SQLite WAL FULL. Session ID binds config and exact complete aligned input series. Checkpoint hash and last journal bar check detect some corruption, not malicious tampering. Private file permissions on POSIX. Do not copy a live SQLite file without its WAL; safe backup/restore acceptance remains. Maximum 50k events per pilot; no unattended daemon or unlimited storage. Use a new private DB for a new immutable dataset. No automatic liquidation on archive end, because a next observed open is not available; marked positions remain unresolved.
+
+## Reviewed historical replay (not external live)
+The separate replay CLI accepts a private config JSON matching paper_runtime.config, its SHA256 via market_v18.alpha.digest, exact local BTC/ETH files with V20 review records and explicit --confirm-reviewed. Operator must review actual license, upstream provenance, source identity, fixed policies, window and costs before use. Source field operator_reviewed_local_replay is an assertion not independent validation. No real data acquired here. Local replay does NOT promote a strategy, and a prior exposed tournament period is not a new holdout. Keep real inputs and outputs outside public Git, no raw data/model transfer. No Kraken contact at present. Do not reuse the synthetic DB with real inputs. No historical acquisition inside this CLI.
+
+## Risk and accounting
+Fixed exploratory thresholds, not financial recommendations or approved real-market limits: 500 EUR entry per bot-symbol, prospective marked exposure 60% aggregate /30% per symbol, no borrowing, close/open drawdown halt 10%, UTC-day loss halt 3%, quarantine after three consecutive losing closed positions per bot. Marked prices can exceed entry caps after price changes; no guarantee of stop price. Halt remains latched; daily loss block resets on next UTC day unless global halt; all applicable exits at next available open. Sells before buys, same-symbol exit prevents same-bar reentry; multiple slots may hold one symbol, no netting. Decimal 50-digit arithmetic and quantity floor to 8 decimals, both fee and slippage explicit. Net realized includes entry/exit fees; unrealized includes entry cost but not hypothetical future exit fees. Spread/depth/latency/partial fills not modeled beyond fixed slippage; no claim of actual fills. No calibration of expected gain; report null. One transaction per bar, no exchange execution route.
+
+Daily report is historical bar-close marks, latest day may be partial; not actual daily service or scheduled delivery. Bot activity includes realized P&L, fees, trades and quarantine. Detailed journal is SQLite events, no HTTP API or frontend yet. Local replay limited to complete aligned bars and finite dataset; wall-clock staleness, streaming ingestion, asynchronous order lifecycle, independent qualification, UI, RD-Agent, deployment, full reporting and actual 24/7 still pending. All previous provider, AI, HFT and release gates remain.

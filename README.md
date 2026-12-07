@@ -2,7 +2,7 @@
 
 # SKLUBS QUANT OS — V20 consolidated source delivery
 
-**Start here for Claude Code:** [finalization handoff](docs/final-acceptance/HANDOFF.md) and [baseline status](docs/final-acceptance/BASELINE-STATUS.md).
+**Start here for Claude Code:** [finalization handoff](docs/final-acceptance/HANDOFF.md) [autonomous trader product specification and remaining gaps](docs/final-acceptance/AUTONOMOUS-TRADER-SPEC.md) and [baseline status](docs/final-acceptance/BASELINE-STATUS.md).
 
 Reference branch: `v20/claude-handoff`. All prior V1–V20/F01–F09 branch histories are included in the V20 baseline. This is a source delivery for a private research/paper-trading candidate, not an accepted production deployment or a profitable live trading system. The older version-specific instructions are historical; preserve their safeguards. The original source tree and branch heads are recorded in [source manifest](docs/final-acceptance/SOURCE-MANIFEST.json).
 
