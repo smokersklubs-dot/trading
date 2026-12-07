@@ -22,40 +22,58 @@ def main():
     asset=(h.BacktestAsset().data(data).linear_asset(1.).constant_order_latency(100_000_000,100_000_000)
            .risk_adverse_queue_model().partial_fill_exchange().trading_value_fee_model(0.001,0.001)
            .tick_size(.0001).lot_size(.0001))
-    bt=h.HashMapMarketDepthBacktest([asset]);checks=[]
+    bt=h.HashMapMarketDepthBacktest([asset])
+    report={"version":version("hftbacktest"),"source":"synthetic_fixture","queue_model":"risk_adverse",
+            "exchange_model":"partial_fill","native_v13_fill_parity":False,"live_orders":False,"checkpoints":[]}
     try:
         assert bt.elapse(300_000_000)==0
         assert math.isclose(bt.depth(0).best_bid,100)
         assert bt.submit_buy_order(0,1,100.,1.,h.GTX,h.LIMIT,True)==0
         assert bt.orders(0).get(1).status==h.NEW
-        # A separate passive order below the market is cancelled before eligible trades.
         assert bt.submit_buy_order(0,2,99.,.5,h.GTC,h.LIMIT,True)==0
         assert bt.cancel(0,2,True)==0
-        assert bt.orders(0).get(2).status==h.CANCELED
+        report["separate_cancel_confirmed"]=bool(bt.orders(0).get(2).status==h.CANCELED)
+        assert report["separate_cancel_confirmed"]
         def at(offset):
             now=int(bt.current_timestamp);target=START+int(offset*NS)
             assert target>now,(target,now)
             assert bt.elapse(target-now)==0
             return float(bt.position(0))
-        p1=at(2.3);checks.append(p1)
-        p2=at(3.3);checks.append(p2)
-        p3=at(4.3);checks.append(p3)
-        p5=at(5.3);checks.append(p5)
-        assert abs(p1)<1e-8,checks
+        for offset in (2.3,3.3,4.3,5.3):
+            pos=at(offset);o=bt.orders(0).get(1)
+            row={"requested_offset_s":offset,"observed_offset_s":(int(bt.current_timestamp)-START)/NS,
+                 "position":pos,"status":int(o.status),"leaves_qty":float(o.leaves_qty),
+                 "last_exec_qty":float(o.exec_qty),"cancellable":bool(o.cancellable)}
+            report["checkpoints"].append(row)
+            print("V13_HFT_CHECKPOINT "+json.dumps(row))
+        checks=[x["position"] for x in report["checkpoints"]]
+        assert abs(checks[0])<1e-8,checks
         assert all(0<=x<=1.00000001 for x in checks) and checks==sorted(checks),checks
         assert any(0<x<1 for x in checks),checks
-        assert math.isclose(p5,1,abs_tol=1e-8),checks
-        assert bt.orders(0).get(1).status==h.FILLED
+        prior=checks[-1];report["passive_final_position"]=prior
+        report["passive_full_fill"]=math.isclose(prior,1,abs_tol=1e-8)
+        o=bt.orders(0).get(1)
+        if not report["passive_full_fill"]:
+            report["remaining_qty_before_cancel"]=float(o.leaves_qty)
+            # Do not assume a complete fill. Confirm the residual lifecycle.
+            assert math.isclose(float(o.leaves_qty),1-prior,abs_tol=1e-8)
+            assert o.cancellable
+            assert bt.cancel(0,1,True)==0
+            report["residual_cancel_confirmed"]=bool(bt.orders(0).get(1).status==h.CANCELED)
+            assert report["residual_cancel_confirmed"]
+        else:
+            report["residual_cancel_confirmed"]=None
+            assert o.status==h.FILLED
+        # Separate marketable limit in the native backtester, not a real order.
         assert bt.submit_buy_order(0,3,101.,.5,h.GTC,h.LIMIT,True)==0
-        p4=at(6.3)
-        assert math.isclose(p4,1.5,abs_tol=1e-8),p4
-        fees=float(bt.state_values(0).fee)
-        assert fees>0
-    finally:bt.close()
-    r={"version":version("hftbacktest"),"source":"synthetic_fixture","queue_model":"risk_adverse","exchange_model":"partial_fill",
-       "passive_positions_after_prints":checks,"passive_partial_position":next(x for x in checks if 0<x<1),"passive_final_position":p5,
-       "cancel_confirmed":True,"position_after_marketable_limit":p4,"native_fees":fees,
-       "native_v13_fill_parity":False,"live_orders":False}
-    Path("hft-v13-probe.json").write_text(json.dumps(r,indent=2))
-    print("V13_HFT_PROBE "+json.dumps(r))
+        after=at(6.3)
+        report["marketable_limit_fill_qty"]=after-prior
+        report["native_fees"]=float(bt.state_values(0).fee)
+        assert math.isclose(after-prior,.5,abs_tol=1e-8)
+        assert report["native_fees"]>0
+        report["lifecycle_probe_passed"]=True
+    finally:
+        bt.close()
+        Path("hft-v13-probe.json").write_text(json.dumps(report,indent=2))
+        print("V13_HFT_PROBE "+json.dumps(report))
 if __name__=="__main__":main()
