@@ -15,3 +15,8 @@ backups/*
 *.pem
 *.key
 report*.json
+
+market-v8-test-report.json
+opportunity-v9-test-report.json
+v8-market-*.png
+v9-radar-*.png

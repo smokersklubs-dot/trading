@@ -1,3 +1,6 @@
+# V9 — current opportunity research candidate
+Read docs/V9-OPPORTUNITY-SCANNER.md, V8 and AGENTS.md. Treat all scanner candidates as historical research observations; never as orders or probabilities. Preserve causal replay, refusals and archival quality gates. No real data activation, self-approval, deployment or merge without explicit review. Check exact-head CI.
+
 # V8 — Market Data Center candidate
 Read docs/V8-MARKET-DATA.md, AGENTS.md and F09 instructions. Use v8/market-data-center. Data collector is separate and permission-gated; test only synthetic or loopback. Preserve F08/F09 security, no real orders, no cloud deployment without separate review. Never invent missing events, book depth or timestamps.
 

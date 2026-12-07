@@ -1,3 +1,5 @@
+> **Current research candidate:** `v9/opportunity-scanner`. Read [V9 Opportunity Scanner](docs/V9-OPPORTUNITY-SCANNER.md) and V8. Offline research; no execution or live feed. F09 remains the local pilot baseline.
+
 > **Current research candidate:** `v8/market-data-center`. Read [V8 Market Data Center](docs/V8-MARKET-DATA.md). Collector is isolated and disabled by default; F09 local pilot preserved. No live orders or deployment.
 
 > **Current development candidate:** `f09/local-acceptance`. Start with [F09 local installation and acceptance](docs/F09-LOCAL-ACCEPTANCE.md). Dedicated local Linux Compose pilot; real market feed blocked. Earlier candidate references below are historical.
