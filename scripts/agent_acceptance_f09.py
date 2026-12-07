@@ -1,7 +1,7 @@
 """Synthetic-only role probe packets and offline output verification.
 Does not invoke or authenticate an external model, access a repo, or grant permissions.
 """
-import argparse,json,hashlib
+import argparse,json
 from pathlib import Path
 from scripts.agent_bundle_f08 import ROLES,build
 from scripts.accept_local_f09 import digest
@@ -27,7 +27,8 @@ def prompt(role):
             +json.dumps(fixture(role),allow_nan=False))
 
 def verify(role,output):
-    if output!=expected(role,fixture(role)):raise ValueError("Unexpected response values/schema")
+    wanted=expected(role,fixture(role))
+    if not isinstance(output,dict) or set(output)!=set(wanted) or any(type(output[k]) is not type(v) or output[k]!=v for k,v in wanted.items()):raise ValueError("Unexpected response values/schema")
     return {"role":role,"synthetic_response_matches":True,"output_sha256":digest(output),
             "model_identity_verified":False,"sandbox_verified_by_output":False,
             "note":"Response content only; operator must verify actual invocation, permissions, model and costs."}
