@@ -37,7 +37,9 @@ class Signals:
         if self.scanner.fatal or k=="gap":raise ValueError("Invalid or interrupted capture")
         if k=="start":
             self.bars=ObservedBars(t);return []
-        if k=="end":return []
+        if k=="end":
+            if not self.scanner.clean_end:raise ValueError("Invalid terminal marker")
+            return []
         if e["event_ns"] is not None:
             self.delay_samples.append((t-e["event_ns"])/1e6)
             if len(self.delay_samples)>2048:del self.delay_samples[:1024]

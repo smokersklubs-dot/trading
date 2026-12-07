@@ -122,6 +122,7 @@ class Archive:
         h=digest(manifests)
         if row[2] is not None and row[2]!=h:raise ValueError("Manifest changed")
         with self.db:self.db.execute("UPDATE sessions SET manifest_hash=? WHERE id=?",(h,sid))
+        if sid in self.writers:self.writers.pop(sid).close()
         return {"session":sid,"events":row[0],"state":row[1],"manifest_sha256":h}
     def close(self):
         for w in self.writers.values():w.close()
