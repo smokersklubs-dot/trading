@@ -2,7 +2,7 @@
 
 No database access, HTTP paths, orders or control over the paper process.
 """
-import json,os,re,time,stat
+import json,os,re,time,stat,math
 from pathlib import Path
 from decimal import Decimal
 MAX_AGE=12
@@ -32,6 +32,9 @@ def read_status(root,now_ns=None):
             raise ValueError("Report identity")
         if r.get("status") not in ("running","completed","stopped","fault"):raise ValueError("Status")
         if any(r.get(k) is not False for k in ("market_feed_connected","live_orders","promotion_allowed")) or type(r.get("real_capital_eur")) is not int or r["real_capital_eur"]!=0:raise ValueError("Unsafe envelope")
+        if not isinstance(r.get("instance_id"),str) or not re.fullmatch(r"[a-f0-9]{32}",r["instance_id"]):raise ValueError("Process instance")
+        elapsed=r.get("process_elapsed_s")
+        if type(elapsed) not in (int,float) or not math.isfinite(elapsed) or elapsed<0:raise ValueError("Process elapsed")
         t=r["published_ns"]
         if not isinstance(t,str) or not re.fullmatch(r"[0-9]{1,20}",t):raise ValueError("Heartbeat")
         age=((time.time_ns() if now_ns is None else now_ns)-int(t))/1e9

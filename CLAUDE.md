@@ -9,3 +9,6 @@ The owner wants Claude Code to finish the existing project, not restart it or cr
 Follow .claude/skills/quant-validation, production-release and ai-research where relevant. Development agents may change code in the designated checkout; runtime research/proposal roles remain separately isolated and read-only with no credentials, wallet controls, raw restricted data, holdout outcomes or host Docker socket. Do not treat instructions alone as sandbox enforcement.
 
 Earlier instructions are retained as [historical Claude notes](docs/archive/PRE-HANDOFF-CLAUDE.md); their branch selection is superseded, their safeguards remain binding.
+
+## Local deployment and evidence
+Read docs/final-acceptance/V20-TARGET-ACCEPTANCE.md for the dedicated V20 installer, metadata-only data probe, and actual wall-clock endurance commands. Never infer target installation or real-data qualification from CI. No Kraken message, no real capital, no remote deployment without separate review.
