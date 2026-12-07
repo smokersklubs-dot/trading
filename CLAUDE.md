@@ -1,3 +1,6 @@
+# V10 — current scalping research candidate
+Read docs/V10-SCALPING-RESEARCH.md, V9, V8 and AGENTS.md. Keep independent counterfactuals separate from portfolio performance; no synthetic fill represented as actual, no unresolved trade fabricated. HftBacktest offline experiment only. No order routes, live feed, merge or deployment without separate gates. Verify exact-head CI.
+
 # V9 — current opportunity research candidate
 Read docs/V9-OPPORTUNITY-SCANNER.md, V8 and AGENTS.md. Treat all scanner candidates as historical research observations; never as orders or probabilities. Preserve causal replay, refusals and archival quality gates. No real data activation, self-approval, deployment or merge without explicit review. Check exact-head CI.
 

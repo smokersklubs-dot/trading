@@ -20,3 +20,9 @@ market-v8-test-report.json
 opportunity-v9-test-report.json
 v8-market-*.png
 v9-radar-*.png
+
+.hft-test/
+hft-v10-probe.json
+hft-v10-resolved.txt
+scalping-v10-test-report.json
+v10-scalping-*.png

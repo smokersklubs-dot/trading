@@ -1,3 +1,5 @@
+> **Current research candidate:** `v10/scalping-research`. Read [V10 Scalping Research Engine](docs/V10-SCALPING-RESEARCH.md). Offline counterfactuals only; no live feed or real orders.
+
 > **Current research candidate:** `v9/opportunity-scanner`. Read [V9 Opportunity Scanner](docs/V9-OPPORTUNITY-SCANNER.md) and V8. Offline research; no execution or live feed. F09 remains the local pilot baseline.
 
 > **Current research candidate:** `v8/market-data-center`. Read [V8 Market Data Center](docs/V8-MARKET-DATA.md). Collector is isolated and disabled by default; F09 local pilot preserved. No live orders or deployment.
