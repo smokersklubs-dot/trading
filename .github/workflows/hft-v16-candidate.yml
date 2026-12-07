@@ -1,0 +1,48 @@
+name: V16 native HFT research candidate
+on:
+  push:
+    branches: ['v16/**']
+    paths: ['scripts/patch_hft_v16.py','scripts/probe_hft_v16.py','.github/workflows/hft-v16-candidate.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+      - run: python -m venv .hft-candidate
+      - run: .hft-candidate/bin/python -m pip install 'maturin==1.10.2'
+      - uses: actions/checkout@v4
+        with:
+          repository: nkaz001/hftbacktest
+          ref: a244a14250b42d97fc305569c93c4117cd5e1dff
+          path: .hft-source
+          persist-credentials: false
+      - run: .hft-candidate/bin/python scripts/patch_hft_v16.py .hft-source
+      - run: git -C .hft-source diff > hft-v16-candidate.patch
+      - run: |
+          cd .hft-source
+          cargo generate-lockfile
+          ../.hft-candidate/bin/maturin build --locked --manifest-path py-hftbacktest/Cargo.toml --interpreter ../.hft-candidate/bin/python --out ../.hft-wheels
+      - run: .hft-candidate/bin/python -m pip install .hft-wheels/*.whl
+      - run: .hft-candidate/bin/python -m pip check
+      - run: .hft-candidate/bin/python -m pip freeze > hft-v16-resolved.txt
+      - run: .hft-candidate/bin/python -m scripts.probe_hft_v13
+      - run: .hft-candidate/bin/python -m scripts.probe_hft_v16
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v16-hft-candidate-evidence
+          path: |
+            hft-v16-candidate.patch
+            hft-v16-candidate.json
+            hft-v13-probe.json
+            hft-v16-resolved.txt
+            .hft-source/Cargo.lock
+          if-no-files-found: warn
