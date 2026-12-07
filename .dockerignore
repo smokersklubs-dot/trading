@@ -13,3 +13,8 @@ report*.json
 *.dump
 *.pem
 *.key
+
+.hft-test
+.research-test
+realtime-v15-report.json
+v15-paper-*.png
