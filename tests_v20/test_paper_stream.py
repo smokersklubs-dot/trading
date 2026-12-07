@@ -1,6 +1,6 @@
 import copy,json,sqlite3,tempfile,unittest
 from pathlib import Path
-from decimal import Decimal as D
+from decimal import Decimal as D, localcontext
 from market_v20.paper_stream import Stream,demo_config,fixture_events,stream_config,validate,MAX_QUOTE_AGE
 
 class StreamTests(unittest.TestCase):
@@ -15,7 +15,9 @@ class StreamTests(unittest.TestCase):
             self.apply(p,0,300);a=p.report();self.assertEqual(p.verify(),300)
             self.assertGreater(a["orders"],4)
             self.assertEqual(a["orders"],a["event_counts"]["paper_fill"])
-            self.assertEqual(D(a["net_pnl_eur"]),D(a["realized_eur"])+D(a["unrealized_eur"]))
+            with localcontext() as ctx:
+                ctx.prec=50
+                self.assertEqual(D(a["net_pnl_eur"]),D(a["realized_eur"])+D(a["unrealized_eur"]))
             self.assertGreaterEqual(D(a["cash_eur"]),0)
             self.assertFalse(a["live_orders"]);self.assertFalse(a["promotion_allowed"])
             self.assertFalse(a["fault"])
@@ -77,7 +79,9 @@ class StreamTests(unittest.TestCase):
             with self.assertRaises(sqlite3.IntegrityError):p.consume(self.events[0])
             self.assertEqual(a,p.report());p.db.execute("DROP TRIGGER fail_insert")
             self.apply(p,0,5)
-            p.db.execute("UPDATE observations SET output='[]' WHERE seq=1")
+            original=p.db.execute("SELECT output FROM observations WHERE seq=2").fetchone()[0]
+            self.assertTrue(json.loads(original))
+            p.db.execute("UPDATE observations SET output='[]' WHERE seq=2")
             with self.assertRaisesRegex(ValueError,"digest"):p.verify()
     def test_no_observations_and_fences(self):
         with Stream(self.root/"empty.db",self.c) as p:
