@@ -1,0 +1,53 @@
+# Optional isolated synthetic pilot; use with compose.v16.yaml, never alone.
+services:
+  terminal:
+    environment:
+      V20_REPORT_DIR: /data/v20-reports
+    volumes:
+      - paper20_reports:/data/v20-reports:ro
+  paper20-init:
+    build:
+      context: .
+      dockerfile: market_v20/Dockerfile
+    user: "0:0"
+    entrypoint: ["sh","-ec"]
+    command: ["chmod 0700 /state; chmod 0755 /reports; chown 10020:10020 /state /reports"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN,FOWNER]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    volumes:
+      - paper20_state:/state
+      - paper20_reports:/reports
+  paper-v20:
+    build:
+      context: .
+      dockerfile: market_v20/Dockerfile
+    command: ["--state","/state","--reports","/reports","--confirm-synthetic","--pace-ms","100"]
+    network_mode: none
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 1
+    restart: "on-failure:3"
+    volumes:
+      - paper20_state:/state
+      - paper20_reports:/reports
+    depends_on:
+      paper20-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD","python","-c","import json,time; r=json.load(open('/reports/latest.json')); assert r['source']=='synthetic_fixture' and r['status'] in ('running','completed') and 0<=time.time_ns()-int(r['published_ns'])<12000000000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  paper20_state:
+  paper20_reports:

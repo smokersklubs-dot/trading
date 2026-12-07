@@ -171,6 +171,8 @@ from quant_studio.reports_api import install_reports
 install_reports(app,auth)
 from quant_studio.trader_api import install_trader
 install_trader(app,auth)
+from quant_studio.paper_v20_api import install_paper_v20
+install_paper_v20(app,auth)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"

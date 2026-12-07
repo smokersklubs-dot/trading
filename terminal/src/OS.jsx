@@ -12,6 +12,7 @@ import ReleaseV16 from './ReleaseV16.jsx';
 import AlphaTournamentV20 from './AlphaTournamentV20.jsx';
 import ReportsV20 from './ReportsV20.jsx';
 import AutonomousTrader from './AutonomousTrader.jsx';
+import PaperV20 from './PaperV20.jsx';
 import {groups} from './SignalGraphite.jsx';
 import AIResearch from './AIResearch.jsx';
 import PaperDesk from './PaperDesk.jsx';
@@ -40,6 +41,7 @@ export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setE
  {tab==='Execution Analytics'&&<ExecutionV13 api={api}/>}
  {tab==='AI Research Center'&&<ResearchLabV14 api={api}/>}
  {tab==='Real-Time Paper Trading'&&<RealtimeV15 api={api}/>}
+ {tab==='Autonomous Trader V20'&&<PaperV20 api={api}/>}
  {tab==='Release Acceptance'&&<ReleaseV16 api={api}/>}
  {tab==='Alpha Tournament'&&<AlphaTournamentV20 api={api}/>}
  {tab==='Rapports'&&<ReportsV20 api={api}/>}
