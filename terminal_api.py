@@ -155,6 +155,8 @@ from quant_studio.scalping_v10_api import install_scalping_v10
 install_scalping_v10(app,auth)
 from quant_studio.day_v11_api import install_day_v11
 install_day_v11(app,auth)
+from quant_studio.multi_bot_api import install_multi_bot
+install_multi_bot(app,auth,connect)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"

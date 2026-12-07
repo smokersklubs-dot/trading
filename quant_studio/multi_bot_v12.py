@@ -53,7 +53,11 @@ def halt(s,rows,reason):
 def account(s,rows):
     cash=D(s["cash"]);r=reserved(s);value=exposure(s);eq=cash+value
     if cash<0 or r<0 or r>cash:raise ValueError("Shared wallet reservation invariant")
-    if len({b["symbol"] for b in active_positions(s)})!=len(active_positions(s)):raise ValueError("Duplicate market ownership")
+    owners=[b for b in s["bots"].values() if D(b["qty"]) or b["pending"]]
+    if len({b["symbol"] for b in owners})!=len(owners):raise ValueError("Duplicate market ownership")
+    for b in s["bots"].values():
+        if D(b["reserved"])<0 or (D(b["reserved"])>0)!=bool(b["pending"] and b["pending"]["side"]=="BUY"):raise ValueError("Reservation consistency")
+        if D(b["qty"])<0 or D(b["basis"])<0 or (D(b["qty"])==0 and D(b["basis"])!=0):raise ValueError("Position consistency")
     realized=sum((D(b["realized"]) for b in s["bots"].values()),D(0))
     latent=sum((marked(s,b)-D(b["basis"]) for b in s["bots"].values()),D(0))
     if abs(eq-(INITIAL+realized+latent))>D("1e-35"):raise ValueError("Accounting reconciliation")
@@ -66,7 +70,7 @@ def account(s,rows):
     return eq
 
 def book(t,symbol):
-    """Fictional 1s quote stream. Not actual market prices; intentional shock at tick 43."""
+    """Fictional 1s quote stream. Not actual market prices; intentional shock at tick 40."""
     scale=D(100 if symbol=="BTC/USD" else 10)
     factor=D("1")+D(t%12)*D(".0005")
     if 40<=t<48 and symbol=="BTC/USD":factor=D(".30")
@@ -168,7 +172,7 @@ def control(state,action,config=None,bot_id=None,count=None):
         if action=="create_bot":
             add_bot(s,config);emit(rows,s,"bot_created",s["bots"][config["id"]])
         elif action=="start":
-            if s["status"]!="ready" or not s["bots"]:raise ValueError("Create bots before starting")
+            if s["status"]!="ready" or not s["bots"] or s["global_halt"]:raise ValueError("Create bots before starting; no global halt")
             s["status"]="running";emit(rows,s,"started")
         elif action=="advance":
             if type(count) is not int or not 1<=count<=12:raise ValueError("Advance 1–12 ticks")
@@ -197,7 +201,7 @@ def view(state):
     with localcontext() as ctx:
         ctx.prec=50
         s["reserved"]=fmt(reserved(s));s["free_cash"]=fmt(D(s["cash"])-reserved(s))
-        s["marked_exposure"]=fmt(exposure(s));s["realized"]=fmt(sum((D(b["realized"]) for b in s["bots"].values()),D(0)))
+        s["marked_exposure"]=fmt(exposure(s));s["fees"]=fmt(sum((D(b["fees"]) for b in s["bots"].values()),D(0)));s["realized"]=fmt(sum((D(b["realized"]) for b in s["bots"].values()),D(0)))
         s["unrealized"]=fmt(sum((marked(s,b)-D(b["basis"]) for b in s["bots"].values()),D(0)))
         for b in s["bots"].values():b["marked_value"]=fmt(marked(s,b));b["unrealized"]=fmt(marked(s,b)-D(b["basis"]))
     return s
