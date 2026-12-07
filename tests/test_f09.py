@@ -33,3 +33,13 @@ class LocalAcceptanceTests(unittest.TestCase):
         self.assertNotEqual(digest({"a":1}),digest({"a":2}))
         self.assertIsNone(NoRedirect().redirect_request(None,None,None,None,None,None))
         with self.assertRaises(ValueError):require(False,"blocked")
+
+    def test_synthetic_agent_probe(self):
+        from scripts.agent_acceptance_f09 import fixture,expected,verify
+        from scripts.agent_bundle_f08 import ROLES
+        for role in ROLES:
+            answer=expected(role,fixture(role))
+            self.assertTrue(verify(role,answer)["synthetic_response_matches"])
+            self.assertFalse(verify(role,answer)["model_identity_verified"])
+            with self.assertRaises(ValueError):verify(role,answer|{"halt_count":True})
+            with self.assertRaises(ValueError):verify(role,answer|{"decision":"approved"})
