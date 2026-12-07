@@ -1,0 +1,63 @@
+name: V11 day trading research
+on:
+  push:
+    branches: ['v11/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: -r requirements-market-v8.lock'
+      - run: python -m unittest discover -s tests -p test_v11.py -v
+      - run: python -m unittest discover -s tests_v11 -v
+      - run: mkdir -p history/day-trading-v11 && chmod 755 history/day-trading-v11
+      - run: python -m scripts.benchmark_day_v11 history
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v11-synthetic-comparison
+          path: day-v11-test-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v11-browser-fixture
+          path: history/day-trading-v11/latest.json
+  browser:
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: v11-browser-fixture
+          path: history/day-trading-v11
+      - run: chmod 755 history/day-trading-v11 && chmod 644 history/day-trading-v11/latest.json
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: python tests/browser_v11.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v11-browser-captures
+          path: v11-day-*.png
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down -v

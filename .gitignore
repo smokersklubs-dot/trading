@@ -26,3 +26,6 @@ hft-v10-probe.json
 hft-v10-resolved.txt
 scalping-v10-test-report.json
 v10-scalping-*.png
+
+day-v11-test-report.json
+v11-day-*.png
