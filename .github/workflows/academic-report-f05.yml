@@ -1,7 +1,7 @@
 name: F05 academic comparison
 on:
   push:
-    branches: ['f05/**', 'f06/**', 'f07/**', 'f08/**']
+    branches: ['f05/**', 'f06/**', 'f07/**', 'f08/**', 'f09/**']
   workflow_dispatch:
 permissions:
   contents: read
