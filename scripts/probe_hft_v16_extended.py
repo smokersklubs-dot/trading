@@ -2,7 +2,7 @@
 import json,math
 from pathlib import Path
 import hftbacktest as h
-from hftbacktest.order import PARTIALLY_FILLED
+from hftbacktest.order import PARTIALLY_FILLED,IOC
 from market_v8.events import NS,Envelope
 from market_v8.book import crc
 from market_v10.hft_adapter import convert
@@ -45,7 +45,7 @@ def main():
     bt=engine(multilevel())
     try:
         assert bt.elapse(300_000_000)==0
-        assert bt.submit_buy_order(0,1,100.06,2.5,h.IOC,h.LIMIT,True)==0
+        assert bt.submit_buy_order(0,1,100.06,2.5,IOC,h.LIMIT,True)==0
         at(bt,1.3);actual=account(bt)
         report["tests"]["ioc_multilevel"]={"actual":actual,"expected":{"position":2.5,"balance":-250.12,"fees":.25012},"passed":equal(actual,2.5,-250.12,.25012)}
     finally:bt.close()

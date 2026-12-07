@@ -13,3 +13,5 @@ scripts/patch_hft_v16.py prepares a local source checkout at the exact 2.4.4 rev
 ## Re-entry gate
 
 A reviewed official release or independently reviewed patched source, pinned provenance and complete reproducible regression across order states, duplicate responses, accounting, fees, cancellations, queue and source semantics; licensed representative data; independent reviewer approval. Until then: quarantined. No live execution.
+
+Second candidate run 47839265175: original V13 lifecycle passed and strict accounting probe passed (position .4, then 1.0; balance -40 then -100; correct fees). Extended multi-level probe stopped at missing top-level IOC export; now import IOC from hftbacktest.order. The broader gate remains unresolved until it actually runs and reconciles. Published upstream review reports other multi-level/IOC and modify defects; do not activate the patched package.
