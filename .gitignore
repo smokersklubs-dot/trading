@@ -45,3 +45,12 @@ v14-research-*.png
 
 realtime-v15-report.json
 v15-paper-*.png
+
+.hft-candidate/
+.hft-source/
+.hft-wheels/
+hft-v16-*.json
+hft-v16-resolved.txt
+hft-v16-candidate.patch
+v16-staging-evidence.json
+v16-*.png

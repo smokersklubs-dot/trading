@@ -18,3 +18,9 @@ report*.json
 .research-test
 realtime-v15-report.json
 v15-paper-*.png
+
+.hft-candidate
+.hft-source
+.hft-wheels
+hft-v16-*
+v16-*.png

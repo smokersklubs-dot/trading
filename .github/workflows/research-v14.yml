@@ -1,7 +1,7 @@
 name: V14 autonomous research lab
 on:
   push:
-    branches: ['v14/**', 'v15/**']
+    branches: ['v14/**', 'v15/**', 'v16/**']
   workflow_dispatch:
 permissions:
   contents: read
