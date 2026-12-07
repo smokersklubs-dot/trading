@@ -2,13 +2,13 @@
 
 ## En une phrase
 
-SKLUBS QUANT OS est un **prototype de recherche solide et bien testé (254/254 tests Linux)**, mais **pas encore une plateforme opérationnelle** : il n'a jamais tourné sur des données de marché réelles, n'est pas déployé, et n'a pas d'endurance démontrée. **La rentabilité reste entièrement à démontrer.**
+SKLUBS QUANT OS est un **prototype de recherche solide et bien testé (285/285 tests Linux)**, mais **pas encore une plateforme opérationnelle** : il n'a jamais tourné sur des données de marché réelles, n'est pas déployé, et n'a pas d'endurance démontrée. **La rentabilité reste entièrement à démontrer.**
 
 | Indicateur | Valeur |
 |---|---|
 | Versions consolidées | V1–V20 + F01–F09 (déjà linéaires dans V20) |
 | Modèles / variantes / bots | 20 / 120 / 10 |
-| Tests | 254 OK sous Linux @ `bd10f00` |
+| Tests | 285 OK sous Linux @ `d08e7d4` ; robot papier `trader/` relié aux 120 variantes V20 (synthétique uniquement) |
 | Capital fictif | 10 000 € |
 | Capital réel engagé | 0 € |
 | Routes d'ordre réel | 0 |

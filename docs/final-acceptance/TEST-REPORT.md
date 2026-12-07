@@ -18,10 +18,11 @@ Environnement : WSL Ubuntu, Python 3.12, dépendances `requirements-v5.lock` + `
 | `tests_v17` | 10 | OK |
 | `tests_v18` | 7 | OK |
 | `tests_v19` | 6 | OK |
-| `tests_v20` (dont 4 nouveaux : métriques, courbe d'équité) | 16 | OK |
+| `tests_v20` (métriques, courbe d'équité, `paper_runtime` du propriétaire) | 24 | OK |
 | `tests_reporting` (nouveau) | 8 | OK |
-| `tests_terminal_v20` (nouveau : routes API lecture seule) | 9 | OK |
-| **Total** | **254** | **254 OK, 0 échec, 0 ignoré** |
+| `tests_terminal_v20` (routes API lecture seule + robot trader) | 11 | OK |
+| `tests_trader` (robot papier : comptabilité, reprise, lookahead, risque, décisions, apprentissage, rapports) | 21 | OK |
+| **Total** | **285** | **285 OK, 0 échec, 0 ignoré** (WSL Ubuntu, Python 3.12, @ `d08e7d4`) ; CI GitHub `tournament-v20` verte @ `4009e25` |
 
 Build terminal (`npm run build`) OK. `tests/browser_v16.py` étendu à 19 modules et aux deux écrans V20 : s'exécute contre la pile privée (CI), non relancé localement. Vérification visuelle locale des deux écrans (desktop 1280 px et mobile 375 px, sans débordement horizontal) sur un banc de test hors dépôt branché sur les routes réelles.
 
