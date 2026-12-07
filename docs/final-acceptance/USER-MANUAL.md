@@ -44,6 +44,23 @@ python -m reporting --snapshots ~/sklubs-private/ledger.jsonl --kind daily --day
 
 Produit `daily-2026-12-07.json` et `.md`. Statut `no_data`, `partial`, `stale` ou `complete`. Un champ « not available » signifie **donnée absente**, pas 0 €.
 
+## 4bis. Robot trader autonome (papier, machine privée)
+
+Capital fictif 10 000 €, capital réel 0 €, aucun ordre envoyé. Base et rapports **hors dépôt**.
+
+```bash
+# démonstration synthétique
+python -m trader run --db ~/sklubs/trader.db --synthetic demo-effect --reports-dir ~/sklubs/reports
+# données revues (coûts obligatoires)
+python -m trader run --db ~/sklubs/trader.db --btc BTC.csv --eth ETH.csv --review-btc r1.json --review-eth r2.json   --interval 1440 --fee-bps 26 --slippage-bps 5 --cost-reference "grille publique" --confirm-reviewed --follow 3600
+python -m trader status --db ~/sklubs/trader.db
+python -m trader kill --db ~/sklubs/trader.db          # arrêt d'urgence (aussi depuis le terminal)
+python -m trader resume --db ~/sklubs/trader.db --confirm
+python -m trader approve-learning --db ~/sklubs/trader.db
+```
+
+Terminal : définir `TRADER_DB` puis ouvrir l'onglet **Autonomous Trader**. Une session ne mélange jamais synthétique et données réelles.
+
 ## 5. Règles
 
 Ne jamais : commiter des données ou résultats réels ; réutiliser une période déjà lue comme holdout ; relever les limites de risque pour « faire trader » un bot ; présenter un backtest comme une preuve de rentabilité.

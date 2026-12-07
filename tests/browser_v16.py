@@ -21,9 +21,9 @@ with sync_playwright() as p:
     expect(page.get_by_text("Connecté · recherche uniquement")).to_be_visible(timeout=90000)
     page.get_by_role("link",name="Centre de contrôle",exact=True).click()
     nav=page.get_by_role("navigation",name="Modules de recherche")
-    expect(nav.get_by_role("button")).to_have_count(19)
+    expect(nav.get_by_role("button")).to_have_count(20)
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sg-primary').trim()")=="#A3E8B5"
-    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Paper Trading","Portfolio Engine","Replay Studio","Alpha Tournament","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Rapports","Security Center","Release Acceptance"]:
+    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Autonomous Trader","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Paper Trading","Portfolio Engine","Replay Studio","Alpha Tournament","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Rapports","Security Center","Release Acceptance"]:
         nav.get_by_role("button",name=label,exact=True).click()
         expect(nav.get_by_role("button",name=label,exact=True)).to_have_attribute("aria-pressed","true")
         page.wait_for_timeout(200)
@@ -32,6 +32,9 @@ with sync_playwright() as p:
     expect(page.locator(".sg-release").get_by_text("Isolé",exact=True)).to_be_visible()
     page.locator("#control-center").scroll_into_view_if_needed()
     page.screenshot(path="v16-release-desktop.png",animations="disabled")
+    nav.get_by_role("button",name="Autonomous Trader",exact=True).click()
+    expect(page.get_by_role("heading",name="Autonomous Trader",exact=True)).to_be_visible()
+    expect(page.get_by_text("Capital réel 0 € · aucun ordre réel")).to_be_visible()
     # V20 screens: offline tournament and reports, read-only, labelled synthetic in the demo.
     nav.get_by_role("button",name="Alpha Tournament",exact=True).click()
     expect(page.get_by_role("heading",name="Alpha Tournament",exact=True)).to_be_visible()
@@ -63,4 +66,4 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading",name="Connexion privée")).to_be_visible()
     assert not errors,errors
     browser.close()
-print("V16_BROWSER_OK landing, common tokens, 19 modules, V20 tournament and reports, five viewport sizes, release gates, logout")
+print("V16_BROWSER_OK landing, common tokens, 20 modules, autonomous trader, V20 tournament and reports, five viewport sizes, release gates, logout")

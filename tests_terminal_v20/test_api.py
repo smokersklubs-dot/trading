@@ -89,3 +89,34 @@ class ReportsApiTests(unittest.TestCase):
         os.environ.pop("REPORT_SNAPSHOTS")
 
 if __name__=="__main__":unittest.main()
+
+class TraderApiTests(unittest.TestCase):
+    def setUp(self):os.environ.pop("TRADER_DB",None)
+    def tearDown(self):os.environ.pop("TRADER_DB",None)
+    def mk(self):
+        from fastapi import FastAPI
+        from quant_studio.trader_api import install_trader
+        a=FastAPI();install_trader(a,auth);return a
+    def test_unconfigured_and_auth(self):
+        a=self.mk()
+        self.assertEqual(call(a,"/api/trader/status",False)[0],401)
+        s,b=call(a,"/api/trader/status");self.assertEqual(s,200);self.assertFalse(b["configured"]);self.assertFalse(b["execution_allowed"])
+        self.assertEqual(call(a,"/api/trader/journal")[0],404)
+    def test_session_routes_and_kill_only_stops(self):
+        from trader import config,market,store,engine
+        d=tempfile.mkdtemp();path=os.path.join(d,"t.db")
+        f=market.synthetic("demo-effect");st=store.Store(path);engine.Trader(st,f,config.build(f.source,1440)).run(40);st.close()
+        os.environ["TRADER_DB"]=path;a=self.mk()
+        s,b=call(a,"/api/trader/status");self.assertTrue(b["configured"]);self.assertEqual(b["session"]["source"],"synthetic_fixture")
+        json.dumps(b,allow_nan=False)
+        s,j=call(a,"/api/trader/journal");self.assertEqual(s,200);self.assertTrue(j["events"])
+        s,e=call(a,"/api/trader/equity");self.assertTrue(e["points"])
+        self.assertEqual(call(a,"/api/trader/report/1999-01-01")[0],404)
+        headers=[(b"x-test-auth",b"ok")]
+        out={}
+        async def receive():return {"type":"http.request","body":b"","more_body":False}
+        async def send(m):
+            if m["type"]=="http.response.start":out["status"]=m["status"]
+        asyncio.run(a({"type":"http","asgi":{"version":"3.0"},"http_version":"1.1","method":"POST","scheme":"http","path":"/api/trader/kill","raw_path":b"/api/trader/kill","query_string":b"","headers":headers,"client":("127.0.0.1",1),"server":("127.0.0.1",8000)},receive,send))
+        self.assertEqual(out["status"],200)
+        st=store.Store(path);self.assertEqual([k for _,k,_ in st.pending_controls()],["kill"]);st.close()

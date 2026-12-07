@@ -21,6 +21,10 @@ def window(kind,day):
         start=end-dt.timedelta(days=KINDS[kind])
     return int(start.timestamp()),int(end.timestamp())
 
+def _s(v):
+    """Plain decimal notation (never 0E-16 style exponents)."""
+    return format(v,"f")
+
 def _num(x,field):
     v=D(str(x))
     if not v.is_finite(): raise ValueError("Non-finite "+field)
@@ -59,14 +63,14 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
         out.update(bot_ranking=[],open_positions=[],disabled_bots=[],risks=[],refused_opportunities=None,orders=None,equity_series=[])
     else:
         initial=_num(last["initial_eur"],"initial");eq=_num(last["equity_eur"],"equity")
-        out["initial_eur"]=str(initial);out["current_equity_eur"]=str(eq);out["cash_eur"]=str(_num(last["cash_eur"],"cash"))
-        out["cumulative_pnl_eur"]=str(eq-initial)
+        out["initial_eur"]=_s(initial);out["current_equity_eur"]=_s(eq);out["cash_eur"]=_s(_num(last["cash_eur"],"cash"))
+        out["cumulative_pnl_eur"]=_s(eq-initial)
         # Observed snapshots only (baseline + window), for charts; nothing is interpolated.
-        out["equity_series"]=[{"ts":x["ts"],"equity_eur":str(_num(x["equity_eur"],"equity")),"fees_eur":str(_num(x["fees_eur"],"fees"))} for x in upto[-MAX_SERIES:]]
+        out["equity_series"]=[{"ts":x["ts"],"equity_eur":_s(_num(x["equity_eur"],"equity")),"fees_eur":_s(_num(x["fees_eur"],"fees"))} for x in upto[-MAX_SERIES:]]
         if base:
             b=base[-1]
-            out["period_pnl_eur"]=str(eq-_num(b["equity_eur"],"equity"))
-            out["period_fees_eur"]=str(_num(last["fees_eur"],"fees")-_num(b["fees_eur"],"fees"))
+            out["period_pnl_eur"]=_s(eq-_num(b["equity_eur"],"equity"))
+            out["period_fees_eur"]=_s(_num(last["fees_eur"],"fees")-_num(b["fees_eur"],"fees"))
         else:
             missing("period_pnl_eur","no baseline snapshot at or before window start")
             missing("period_fees_eur","no baseline snapshot at or before window start")
@@ -81,8 +85,8 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
         ranking=[]
         for ident,b in sorted(bots.items()):
             pnl=_num(b["pnl_eur"],"bot pnl")
-            row={"bot":ident,"status":b.get("status"),"cumulative_pnl_eur":str(pnl)}
-            row["period_pnl_eur"]=str(pnl-_num(before[ident]["pnl_eur"],"bot pnl")) if ident in before else None
+            row={"bot":ident,"status":b.get("status"),"cumulative_pnl_eur":_s(pnl)}
+            row["period_pnl_eur"]=_s(pnl-_num(before[ident]["pnl_eur"],"bot pnl")) if ident in before else None
             ranking.append(row)
         ranking.sort(key=lambda r:(r["period_pnl_eur"] is None,-D(r["period_pnl_eur"] or 0),r["bot"]))
         out["bot_ranking"]=ranking
@@ -99,7 +103,7 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
 
 def from_v12_view(view,ts,source="synthetic_fixture",events=()):
     """Adapter for quant_studio.multi_bot_v12.view(); keeps the source label."""
-    bots={i:{"status":b["status"],"pnl_eur":str(D(b["realized"])+D(b["unrealized"]))} for i,b in view["bots"].items()}
+    bots={i:{"status":b["status"],"pnl_eur":_s(D(b["realized"])+D(b["unrealized"]))} for i,b in view["bots"].items()}
     positions=[{"bot":i,"symbol":b["symbol"],"qty":b["qty"],"marked_value_eur":b["marked_value"]}
                for i,b in view["bots"].items() if D(b["qty"])>0]
     return {"ts":ts,"source":source,"initial_eur":"10000","equity_eur":view["equity"],"cash_eur":view["cash"],

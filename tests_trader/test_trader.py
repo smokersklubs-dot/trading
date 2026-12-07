@@ -1,0 +1,141 @@
+import os,tempfile,unittest
+from decimal import Decimal as D
+from market_v20.fixtures import known_effect,fixture
+from trader import config,market,store,engine,portfolio as pf,risk,news
+
+def feed(series=None,name="demo-effect"):
+    return market.Feed("synthetic_fixture",1440,series or (known_effect() if name=="demo-effect" else fixture()),"test")
+
+class Base(unittest.TestCase):
+    def setUp(self):self.dir=tempfile.mkdtemp()
+    def session(self,f=None,name="t",**cfg):
+        f=f or feed();st=store.Store(os.path.join(self.dir,name+".db"))
+        return st,engine.Trader(st,f,config.build(f.source,1440,cfg))
+    def fills(self,st):return [e for e in reversed(st.events(100000)) if e["kind"] in ("buy_fill","sell_fill")]
+
+class PortfolioTests(unittest.TestCase):
+    def test_exact_accounting_and_idempotent_orders(self):
+        p=pf.new("10000");pf.mark(p,{"BTC":100.0,"ETH":10.0})
+        b=pf.buy(p,"trend","BTC",100.0,D("500"),10,5,1)
+        self.assertIsNotNone(b);self.assertLessEqual(D(b["cost"]),D("500"))
+        self.assertIsNone(pf.buy(p,"trend","BTC",100.0,D("500"),10,5,1))   # same order id
+        pf.mark(p,{"BTC":120.0,"ETH":10.0})
+        s=pf.sell(p,"trend","BTC",120.0,10,5,2,"rule_exit")
+        self.assertIsNone(pf.sell(p,"trend","BTC",120.0,10,5,2,"rule_exit"))
+        self.assertEqual(D(p["cash"]),D("10000")+D(s["pnl"]));self.assertEqual(p["positions"],{})
+        self.assertEqual(D(p["realized"]),D(s["pnl"]));self.assertEqual(p["orders"],2)
+    def test_never_spends_more_than_cash(self):
+        p=pf.new("10000");pf.mark(p,{"BTC":100.0,"ETH":10.0})
+        b=pf.buy(p,"a","BTC",100.0,D("50000"),10,5,1)
+        self.assertGreaterEqual(D(p["cash"]),0);self.assertLessEqual(D(b["cost"]),D("10000"))
+    def test_reconciliation_detects_corruption(self):
+        p=pf.new("10000");pf.mark(p,{"BTC":100.0,"ETH":10.0});pf.buy(p,"a","BTC",100.0,D("500"),10,5,1)
+        p["cash"]=str(D(p["cash"])+1)
+        with self.assertRaises(ValueError):pf.mark(p,{"BTC":100.0,"ETH":10.0})
+
+class TraderTests(Base):
+    def test_end_to_end_reconciles_and_reports(self):
+        st,t=self.session();t.run()
+        v=engine.view(st)
+        self.assertEqual(D(v["equity_eur"]),D(v["initial_eur"])+D(v["realized_eur"])+D(v["unrealized_eur"]))
+        self.assertEqual(D(v["equity_eur"]),D(v["cash_eur"])+D(v["marked_exposure_eur"]))
+        self.assertEqual(v["orders"],v["stats"]["entries"]+v["stats"]["exits"])
+        self.assertGreater(v["orders"],0);self.assertFalse(v["execution_allowed"]);self.assertFalse(v["real_money"])
+        for s in st.snapshots():self.assertGreaterEqual(D(s["cash_eur"]),0);self.assertEqual(s["source"],"synthetic_fixture")
+        days=st.report_days(400);self.assertGreater(len(days),200)
+        r=st.report("daily",days[0]);self.assertNotEqual(r["data_status"],"no_data");self.assertEqual(r["missing"],[])
+        ids=[e["order_id"] for e in self.fills(st)];self.assertEqual(len(ids),len(set(ids)))
+        # every buy happens at the open AFTER the bar that produced the signal
+        for e in self.fills(st):
+            if e["kind"]=="buy_fill":self.assertLess(e["decision_basis_ts"],e["ts"])
+
+    def test_zero_selection_stays_in_cash(self):
+        st,t=self.session(feed(name="demo-mixed"));t.run()
+        v=engine.view(st)
+        if not v["selection"]:
+            self.assertEqual(v["orders"],0);self.assertEqual(D(v["equity_eur"]),D("10000"))
+        self.assertEqual(v["learning"]["mode"],"propose")
+
+    def test_restart_resumes_identically(self):
+        st1,t1=self.session(name="a");t1.run()
+        st2,t2=self.session(name="b");t2.run(100);st2.close()
+        st2=store.Store(os.path.join(self.dir,"b.db"));t2=engine.Trader(st2,feed())
+        self.assertFalse(t2.step(t2.state["cursor_index"]))          # already processed bar is a no-op
+        t2.run()
+        v1,v2=engine.view(st1),engine.view(st2)
+        for k in ("equity_eur","cash_eur","orders","realized_eur","selection","positions"):self.assertEqual(v1[k],v2[k],k)
+        self.assertEqual([e["order_id"] for e in self.fills(st1)],[e["order_id"] for e in self.fills(st2)])
+
+    def test_no_lookahead_future_bars_do_not_change_past_decisions(self):
+        a=known_effect();b=known_effect();k=250
+        for s in b:b[s]=b[s][:k]+[(r[0],r[1]*3,r[2]*3,r[3]*3,r[4]*3,r[5]) for r in b[s][k:]]
+        st1,t1=self.session(feed(a),name="a");t1.run()
+        st2,t2=self.session(feed(b),name="b");t2.run()
+        cut=a["BTC"][k][0]
+        f1=[e["order_id"] for e in self.fills(st1) if e["ts"]<=cut];f2=[e["order_id"] for e in self.fills(st2) if e["ts"]<=cut]
+        self.assertEqual(f1,f2);self.assertTrue(f1)
+
+    def test_kill_switch_flattens_and_blocks_then_resume(self):
+        st,t=self.session();t.run(30)
+        st.request("kill");t.run(1)
+        self.assertEqual(engine.view(st)["positions"],[]);self.assertTrue(t.state["kill"])
+        t.run(20)
+        self.assertEqual(engine.view(st)["positions"],[])
+        self.assertIn("operator_kill_switch",t.state["stats"]["refusals"])
+        st.request("resume");t.run()
+        self.assertFalse(t.state["kill"]);self.assertGreater(t.state["stats"]["entries"],0)
+
+    def test_drawdown_halt_latches(self):
+        s=known_effect();k=201                                         # fictional crash: closes halve from bar k
+        for x in s:s[x]=s[x][:k]+[(r[0],r[1]*.5 if i else r[1],r[2]*.5 if i else r[2],r[3]*.5,r[4]*.5,r[5]) for i,r in enumerate(s[x][k:])]
+        st,t=self.session(feed(s),drawdown_halt="0.02");t.run()
+        halts=[e for e in st.events(100000) if e["kind"]=="global_halt"]
+        self.assertEqual(len(halts),1);self.assertEqual(t.state["halt"],"global_drawdown")
+        after=[e for e in self.fills(st) if e["kind"]=="buy_fill" and e["ts"]>halts[0]["ts"]]
+        self.assertEqual(after,[]);self.assertEqual(engine.view(st)["positions"],[])
+
+    def test_gap_exits_and_waits_for_contiguous_history(self):
+        s=known_effect()
+        for k in s:s[k]=s[k][:200]+s[k][203:]                       # three missing days, never filled
+        st,t=self.session(feed(s));t.run()
+        gaps=[e for e in st.events(100000) if e["kind"]=="data_gap"];self.assertEqual(len(gaps),1)
+        self.assertEqual(gaps[0]["missing_seconds"],3*86400)
+        g=gaps[0]["ts"];n=13                                           # largest selected window 12 (+1)
+        early=[e for e in self.fills(st) if e["kind"]=="buy_fill" and g<=e["ts"]<g+n*86400]
+        self.assertEqual(early,[])
+
+    def test_news_block_refuses_entries(self):
+        f=feed();ts=[f.ts(i) for i in range(len(f))]
+        recs=[(t,("security_incident",),"fictional","fed") for t in ts]
+        st=store.Store(os.path.join(self.dir,"n.db"));t=engine.Trader(st,f,config.build(f.source,1440),recs);t.run(60)
+        self.assertEqual(t.state["stats"]["entries"],0);self.assertIn("news_risk:security_incident",t.state["stats"]["refusals"])
+        self.assertIsNone(news.block(None,["x"],24,0));self.assertIsNone(news.block(recs,["security_incident"],24,ts[0]-10))
+
+    def test_learning_propose_vs_auto_paper(self):
+        st,t=self.session(feed(name="demo-mixed"),name="p",learning_mode="propose",learning_every_days=10);t.run()
+        props=[e for e in st.events(100000) if e["kind"]=="learning_run"];self.assertTrue(props)
+        self.assertFalse([e for e in st.events(100000) if e["kind"]=="selection_applied"])
+        st2,t2=self.session(feed(),name="q",learning_mode="auto_paper",learning_every_days=10);t2.run()
+        runs=[e for e in st2.events(100000) if e["kind"]=="learning_run"];self.assertTrue(runs)
+        for e in runs:
+            if e["window"]:self.assertLess(e["window"][1],e["ts"]+1)        # trained only on closed past bars
+
+    def test_session_never_mixes_sources(self):
+        st,t=self.session();t.run(5);st.close()
+        st=store.Store(os.path.join(self.dir,"t.db"))
+        other=market.Feed("historical_replay",1440,known_effect(),"x")
+        with self.assertRaises(ValueError):engine.Trader(st,other)
+
+    def test_drift_disables_bot(self):
+        s={"portfolio":pf.new("10000"),"bots":{"trend":{"status":"active","realized":"0","closed":0,"wins":0,"losses":0,"consecutive_losses":0,"disabled_reason":None}}}
+        cfg=config.build("synthetic_fixture",1440,{"max_consecutive_losses":2});ev=[]
+        for _ in range(2):risk.after_trade(s,cfg,{"bot":"trend","pnl":"-1"},ev)
+        self.assertEqual(s["bots"]["trend"]["status"],"disabled");self.assertEqual(ev[-1]["reason"],"drift_consecutive_losses")
+
+    def test_config_requires_costs_for_reviewed_data(self):
+        with self.assertRaises(ValueError):config.build("historical_replay",1440)
+        with self.assertRaises(ValueError):config.build("synthetic_fixture",1440,{"initial_eur":"50000"})
+        c=config.build("historical_replay",60,{"fee_bps":26,"slippage_bps":5,"cost_reference":"operator fee schedule"})
+        self.assertEqual(c["interval_min"],60)
+
+if __name__=="__main__":unittest.main()
