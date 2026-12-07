@@ -1,7 +1,9 @@
 name: V16 private staging acceptance
 on:
   push:
-    branches: ['v16/**']
+    branches: ['v16/**','main']
+  pull_request:
+    branches: ['main']
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +30,7 @@ jobs:
       - run: docker compose -f compose.v16.yaml config --format json | python -m scripts.check_compose_v16
       - run: docker compose -f compose.v16.yaml up -d --build --wait --wait-timeout 240
       - run: python tests/acceptance_v16.py
+      - run: python -m tests.soak_short_ci
       - run: python tests/browser_v16.py
       - uses: actions/upload-artifact@v4
         if: always()
@@ -35,6 +38,7 @@ jobs:
           name: v16-staging-evidence
           path: |
             v16-staging-evidence.json
+            closure-soak-ci.jsonl
             v16-*.png
           if-no-files-found: warn
       - if: failure()

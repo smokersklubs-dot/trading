@@ -1,3 +1,5 @@
+> **Final consolidation candidate:** `v16/release-consolidation`. Read [remaining acceptance gates](docs/V16-RELEASE-CLOSURE.md) and [independent review packet](docs/V16-INDEPENDENT-REVIEW.md). No approved real feed, target deployment or main merge. Synthetic segment-tail pilot only; HFT quarantined.
+
 > **Current acceptance candidate:** `v16/quant-os-acceptance`. Start with [V16 audit](docs/V16-AUDIT.md), [Claude Code handoff](docs/V16-CLAUDE-FINAL-HANDOFF.md), [private staging](docs/V16-PRIVATE-STAGING.md), and [HFT quarantine](docs/V16-HFT-QUARANTINE.md). Synthetic-only. No approved release, real data connection or real orders.
 
 > **Current research candidate:** `v15/realtime-paper`. Read [V15 persistent synthetic paper](docs/V15-REALTIME-PAPER.md) and [private Coolify staging handoff](docs/V15-COOLIFY-HANDOFF.md). Acquisition-only long capture is separately rights-gated; no actual external feed connected. V13 native HFT discrepancy remains open.

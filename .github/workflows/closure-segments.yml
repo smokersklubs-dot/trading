@@ -1,7 +1,7 @@
 name: V16 segmented capture and paper bridge
 on:
   push:
-    branches: ['v16/release-consolidation']
+    branches: ['v16/release-consolidation','main']
   pull_request:
     branches: ['main']
     paths: ['market_v16/**','tests_closure/**','scripts/benchmark_segments_v16.py','market_v9/scanner.py']

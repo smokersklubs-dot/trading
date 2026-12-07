@@ -1,7 +1,9 @@
 name: V15 continuous paper pilot
 on:
   push:
-    branches: ['v15/**', 'v16/**']
+    branches: ['v15/**', 'v16/**','main']
+  pull_request:
+    branches: ['main']
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,7 +1,9 @@
 name: V12 multi-bot acceptance
 on:
   push:
-    branches: ['v12/**', 'v13/**', 'v14/**', 'v15/**', 'v16/**']
+    branches: ['v12/**', 'v13/**', 'v14/**', 'v15/**', 'v16/**','main']
+  pull_request:
+    branches: ['main']
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,5 +1,5 @@
 """Actual wall-clock private synthetic service acceptance, not market/strategy validation."""
-import argparse,base64,json,os,time,hashlib,shutil
+import argparse,base64,json,os,time,hashlib,shutil,re,stat
 from pathlib import Path
 from urllib.request import build_opener,ProxyHandler,HTTPRedirectHandler,Request
 from scripts.local_f09 import read_secrets,ROOT
@@ -62,8 +62,15 @@ def main():
     p.add_argument("--duration",choices=["24h","7d"],required=True)
     p.add_argument("--interval",type=int,default=30);p.add_argument("--output",required=True)
     p.add_argument("--confirm-synthetic",action="store_true")
+    p.add_argument("--password-file",help="Owner-only terminal password file, not a command-line secret")
     a=p.parse_args()
     if not a.confirm_synthetic or not 15<=a.interval<=60:p.error("Confirm synthetic service and 15–60s sample interval")
-    r=run(client(read_secrets(ROOT)["TERMINAL_PASSWORD"]),a.output,86400 if a.duration=="24h" else 7*86400,a.interval)
+    if a.password_file:
+        path=Path(a.password_file)
+        if path.is_symlink() or not path.is_file() or stat.S_IMODE(path.stat().st_mode)&0o077 or path.stat().st_size>256:raise ValueError("Unsafe password file")
+        password=path.read_text().strip()
+        if not re.fullmatch(r"[A-Za-z0-9._~-]{24,128}",password):raise ValueError("Invalid password")
+    else:password=read_secrets(ROOT)["TERMINAL_PASSWORD"]
+    r=run(client(password),a.output,86400 if a.duration=="24h" else 7*86400,a.interval)
     print(json.dumps(r,indent=2))
 if __name__=="__main__":main()

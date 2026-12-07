@@ -54,3 +54,6 @@ hft-v16-resolved.txt
 hft-v16-candidate.patch
 v16-staging-evidence.json
 v16-*.png
+
+closure-segments-report.json
+closure-soak-ci.jsonl

@@ -1,3 +1,6 @@
+# V16 FINAL CONSOLIDATION — current mandate
+Use v16/release-consolidation. Read docs/V16-RELEASE-CLOSURE.md and V16-INDEPENDENT-REVIEW.md before all older instructions. Preserve V15 synthetic fence and V16 HFT quarantine, segmented epoch/consumer contracts, exact-head evidence, and all independent review gates. No public deployment, actual data activation, self-approval, real orders or unreviewed main merge.
+
 # V16 — CURRENT HANDOFF (supersedes historical branch instructions)
 Read docs/V16-CLAUDE-FINAL-HANDOFF.md, V16-AUDIT.md, V16-HFT-QUARANTINE.md, V16-DATA-CAPACITY.md, V16-PRIVATE-STAGING.md and AGENTS.md. Use v16/quant-os-acceptance. Preserve native HFT quarantine and red diagnostics, synthetic-only V15, risk/authorization and database boundaries. No real orders, live activation, automatic promotion, unreviewed deployment or main merge. Report every remaining blocker and exact-head evidence.
 
