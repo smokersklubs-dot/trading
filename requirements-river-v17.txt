@@ -1,0 +1,2 @@
+# Offline ML only, independent of production runtime.
+river==0.23.0
