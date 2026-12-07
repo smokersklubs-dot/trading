@@ -6,7 +6,7 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
     errors=[];page.on("pageerror",lambda e: errors.append(str(e)))
     page.goto("http://127.0.0.1:8000",wait_until="networkidle")
-    expect(page.locator(".sg-hero h2")).to_contain_text("avant le risque")
+    expect(page.locator(".sg-hero-copy h2")).to_contain_text("avant le risque")
     expect(page.get_by_role("heading",name="Connexion privée")).to_be_visible()
     expect(page.locator(".sg-capabilities article")).to_have_count(6)
     page.screenshot(path="v16-landing-desktop.png",animations="disabled",full_page=True)

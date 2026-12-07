@@ -27,3 +27,6 @@ Baseline v15/realtime-paper 25d00edb3a7c50e8f592071c938d7971fe369b9a: 279 tracke
 
 ## Release decision
 No-go for public production, external feed activation, real trading, autonomous financial promotion, or declaring the whole project finished. Conditional candidate for a fresh private synthetic staging stack after exact-commit CI review. Actual VPS and provider authorization are operator-owned gates. Do not hide V13 or candidate native failures in the CI results.
+
+## Measured initial V16 staging evidence
+Run 47839646435 (code commit c145565c07c78af259950fe6c37e0b82d77b8128): dependency audits passed; 180.46s wall-clock soak, 37 samples, maximum published report age .62s, no native HFT package in runtime, paper network none, 32,402 events completed, exact restore of 66 files / 14,472,995 bytes to a disposable volume, identical state and 53 journal rows. Browser step failed on ambiguous .sg-hero h2 locator (login heading also matched); narrowed to .sg-hero-copy h2. Do not claim V16 browser or complete workflow passed until retested. F02/F04 legacy browser workflow 47839646322 passed. Main Python 168 tests passed at dcf3fd4 (47840243553). This does not certify target VPS.
