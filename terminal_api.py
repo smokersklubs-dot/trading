@@ -147,6 +147,8 @@ from quant_studio.paper_api import install_paper
 install_paper(app,auth,connect)
 from quant_studio.security_api import install_security
 install_security(app,auth,connect)
+from quant_studio.market_v8_api import install_market_v8
+install_market_v8(app,auth)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"

@@ -1,3 +1,6 @@
+# V8 — Market Data Center candidate
+Read docs/V8-MARKET-DATA.md, AGENTS.md and F09 instructions. Use v8/market-data-center. Data collector is separate and permission-gated; test only synthetic or loopback. Preserve F08/F09 security, no real orders, no cloud deployment without separate review. Never invent missing events, book depth or timestamps.
+
 # F09 — current installation candidate
 Use f09/local-acceptance. Read docs/F09-LOCAL-ACCEPTANCE.md and AGENTS.md first. Run doctor, prepare, start and acceptance only on the intended local machine; preserve volumes and secrets. Never represent CI as user-machine installation or synthetic agent response verification as actual model launch. External agent launch requires reviewed separate sandbox, approved identity and data, no bypass. No market feed, real orders, main merge or remote deploy without separate gates.
 

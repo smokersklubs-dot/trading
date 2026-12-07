@@ -1,3 +1,5 @@
+> **Current research candidate:** `v8/market-data-center`. Read [V8 Market Data Center](docs/V8-MARKET-DATA.md). Collector is isolated and disabled by default; F09 local pilot preserved. No live orders or deployment.
+
 > **Current development candidate:** `f09/local-acceptance`. Start with [F09 local installation and acceptance](docs/F09-LOCAL-ACCEPTANCE.md). Dedicated local Linux Compose pilot; real market feed blocked. Earlier candidate references below are historical.
 
 > **Current development candidate:** `f08/security-reliability`. Read [F08 security and reliability](docs/F08-SECURITY.md) before installation or upgrade. New separated DB role secrets required; no main merge or live feed.
