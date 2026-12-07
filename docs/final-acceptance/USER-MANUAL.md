@@ -1,0 +1,49 @@
+# Manuel d'utilisation
+
+> Tout est **fictif** : 10 000 € virtuels, aucun argent réel, aucun levier, aucun ordre envoyé à une plateforme. Les écrans indiquent toujours si une donnée est synthétique, historique ou simulée.
+
+## 1. Démarrer
+
+Voir DEPLOYMENT.md §1, puis ouvrir http://127.0.0.1:8000 (utilisateur `research`).
+
+## 2. Terminal
+
+| Section | Usage |
+|---|---|
+| Marché | Graphique d'un jeu de données (démo synthétique ou historique importé) |
+| Stratégies | Construire une règle d'entrée/sortie déclarative, lancer un backtest ou un walk-forward |
+| Résultats / Classement | Rendement, drawdown, frais, comparaison buy-and-hold ; classement **descriptif** |
+| Journal | 50 dernières recherches enregistrées |
+| Centre de contrôle | Paper Desk, Warehouse, IA, Scanner, Scalping, Day trading, Bots, Exécution, Recherche, Temps réel (synthétique), Sécurité |
+
+## 3. Alpha Tournament (CLI, machine privée)
+
+```
+# 1. Préparer les données autorisées (hors dépôt)
+python -m market_v20.prepare_kraken --mode archive --interval 1440 \
+  --from-day 2022-01-01 --end-day 2026-10-01 --btc-file ~/raw/XBTEUR_1440.csv --eth-file ~/raw/ETHEUR_1440.csv \
+  --permission-file ~/sklubs-private/kraken-permission.pdf --output-dir ~/sklubs-private/inputs-1d --confirm-authorized
+
+# 2. Figer le plan (imprime son identifiant)
+python -m market_v20 plan --review-btc ~/sklubs-private/inputs-1d/BTC.json --review-eth ~/sklubs-private/inputs-1d/ETH.json \
+  --interval 1440 --start <epoch 2022-03-01> --split <epoch 2025-01-01> --end <epoch 2026-10-01> --prior-trials 120 \
+  --fee-bps 80 --slippage-bps 5 --cost-reference "Kraken Pro grille publique 2026-12-07" --output ~/sklubs-private/plan-1d.json
+
+# 3. Exécuter (après relecture du plan)
+python -m market_v20 run --plan ~/sklubs-private/plan-1d.json --approved-id <id> \
+  --btc ~/sklubs-private/inputs-1d/BTC.csv --eth ~/sklubs-private/inputs-1d/ETH.csv --output ~/sklubs-private/result-1d.json --confirm-reviewed
+```
+
+Lire le résultat : `development` (120 variantes), `selected` (≤ 1 par bot), `forward_selected_only` (descriptif), `ensemble.gate.status` (`rejected` ou `independent_review_required` — jamais « approuvé »), `metrics` (Sharpe, Sortino, profit factor, taux de réussite, espérance). **Chaque nouvelle campagne augmente `--prior-trials`.**
+
+## 4. Rapports
+
+```
+python -m reporting --snapshots ~/sklubs-private/ledger.jsonl --kind daily --day 2026-12-07 --output ~/sklubs-private/reports
+```
+
+Produit `daily-2026-12-07.json` et `.md`. Statut `no_data`, `partial`, `stale` ou `complete`. Un champ « not available » signifie **donnée absente**, pas 0 €.
+
+## 5. Règles
+
+Ne jamais : commiter des données ou résultats réels ; réutiliser une période déjà lue comme holdout ; relever les limites de risque pour « faire trader » un bot ; présenter un backtest comme une preuve de rentabilité.
