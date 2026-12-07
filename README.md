@@ -1,3 +1,5 @@
+> **Current development candidate:** `f09/local-acceptance`. Start with [F09 local installation and acceptance](docs/F09-LOCAL-ACCEPTANCE.md). Dedicated local Linux Compose pilot; real market feed blocked. Earlier candidate references below are historical.
+
 > **Current development candidate:** `f08/security-reliability`. Read [F08 security and reliability](docs/F08-SECURITY.md) before installation or upgrade. New separated DB role secrets required; no main merge or live feed.
 
 > **Current development candidate:** `f07/paper-trading`. Read [F07 Paper Trading](docs/F07-PAPER-TRADING.md) and F03 local setup. Paper Desk is a persisted synthetic event replay; actual market feed blocked. No live trading or production approval.
