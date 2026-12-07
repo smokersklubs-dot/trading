@@ -1,3 +1,6 @@
+# V15 — current persistent paper pilot
+Read docs/V15-REALTIME-PAPER.md, docs/V15-COOLIFY-HANDOFF.md, V14/V13 and AGENTS.md. Use v15/realtime-paper. Preserve archive identity, transaction/restart semantics, isolated synthetic-only runner, real-capture separation and risk rules. Never stitch interrupted sessions, infer NTP sync, promote rejected policies or represent synthetic replay as live. No real orders, feed activation, remote deployment or main merge without separate review. Verify exact-head CI.
+
 # V14 — current autonomous research candidate
 Read docs/V14-AUTONOMOUS-RESEARCH.md, docs/V14-AGENT-HANDOFF.md, V13/V12/V11/V10/V9/V8 and AGENTS.md. Use v14/autonomous-research. Optuna can vary only declared filters; preserve execution and risk configuration. Never inspect reserved D for tuning, reuse exposed data as untouched holdout, auto-approve, launch orders or claim native HFT parity. Actual agent launch and deployment require separate review. Verify exact-head CI.
 

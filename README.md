@@ -1,3 +1,5 @@
+> **Current research candidate:** `v15/realtime-paper`. Read [V15 persistent synthetic paper](docs/V15-REALTIME-PAPER.md) and [private Coolify staging handoff](docs/V15-COOLIFY-HANDOFF.md). Acquisition-only long capture is separately rights-gated; no actual external feed connected. V13 native HFT discrepancy remains open.
+
 > **Current research candidate:** `v14/autonomous-research`. Read [V14 Autonomous Research Lab](docs/V14-AUTONOMOUS-RESEARCH.md). Synthetic-only bounded Optuna experiments, no automated promotion. V13 native HFT accounting discrepancy remains unresolved.
 
 > **Current research candidate:** `v13/execution-simulator`. Read [V13 Execution Simulator Pro](docs/V13-EXECUTION-SIMULATOR.md). Computed offline signals and independent shared-wallet execution profiles only; no live orders or feed.

@@ -1,0 +1,18 @@
+# V15 private staging / Coolify handoff
+
+The checked-in optional Compose overlay is for synthetic replay only. No deployment has been executed on the user's VPS. Do not expose terminal, PostgreSQL, state volume or paper runner publicly. Coolify Compose reference: https://coolify.io/docs/applications/builds/docker-compose ; environment variables: https://coolify.io/docs/applications/configuration/environment-variables . Review the current Coolify generated Compose and storage paths rather than assuming a second file or profile is automatically applied.
+
+## First local acceptance (new separate pilot)
+Clone v15/realtime-paper at reviewed exact commit; use a fresh isolated project and F09 secret preparation, never reuse or overwrite production volumes. Follow F09 doctor and prepare. Set project identity consistently for all Compose commands and use the explicit .env file. Example for a NEW pilot only:
+    python3 -m scripts.local_f09 doctor
+    python3 -m scripts.local_f09 prepare
+    sudo install -d -o 10015 -g 10015 -m 755 history/realtime-v15
+    docker compose --env-file .env -p sklubs-v15-pilot -f compose.yaml -f compose.v15.yaml --profile paper-v15 up -d --build --wait terminal paper-v15
+    docker compose --env-file .env -p sklubs-v15-pilot -f compose.yaml -f compose.v15.yaml --profile paper-v15 ps
+Terminal stays bound to 127.0.0.1:8000. Access locally or an independently approved SSH tunnel/VPN. Use the terminal login. Existing F09 stack may already occupy port 8000; stop/resolve explicitly, never overwrite. To stop preserve volumes: same command prefix + stop; never down -v outside disposable CI.
+
+## Coolify candidate preparation
+Use an isolated staging environment and dedicated storage/credentials, not existing CRM/production databases. Pin approved commit and review image/package provenance. Coolify supports Git Compose definitions and included Compose files; the local overlay needs explicit merging/profile activation in the rendered Compose (or reviewed generated single definition) before deployment. Review path resolution, bind mount preservation, migration dependency behavior, named-volume ownership/retention and actual network_mode:none. Do not attach a domain or proxy to paper-v15. No broker key, data-provider permission or DB secret in paper runner. Use existing F08 DB role separation for other components; independently review host allowlist, private VPN/SSH/SSO/MFA, TLS/proxy and rate limiting before any remote exposure. Merely deploying to Coolify does not prove security. Existing terminal TrustedHost restrictions are intentionally unchanged.
+
+## Acceptance and operations
+Check real service status and authenticated report age, identify stale report after stop, ensure resume on same volume with preserved session/manifest, verify state and ledger, inspect CPU/memory/disk consumption and logs. Review generated Compose for automatic restart, migration one-shot behavior, health probes, and network isolation. Pilot only. For state backup stop runner cleanly; copy the entire private volume (including capture WAL/Parquet, SQLite checkpoint and sidecar files) consistently with encryption and restricted access, checksum manifest, and restore to a **different disposable volume**, never overwrite existing state. Do not copy a running SQLite database as a standalone file. Separate PostgreSQL backup/restore process remains F08/F09. No backup/restore drill on actual VPS yet. Record version and data identity before any rollback; old code cannot resume newer state unless explicitly compatible. Do not auto-restart an invalid or faulted session into active trading. No live capture/real orders.
