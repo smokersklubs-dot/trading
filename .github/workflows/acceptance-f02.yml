@@ -1,7 +1,7 @@
 name: F02 acceptance
 on:
   push:
-    branches: ['f02/**', 'f03/**', 'f04/**', 'f05/**', 'f06/**', 'f07/**', 'f08/**', 'main']
+    branches: ['f02/**', 'f03/**', 'f04/**', 'f05/**', 'f06/**', 'f07/**', 'f08/**', 'f09/**', 'main']
   pull_request:
     branches: ['main']
   workflow_dispatch:
