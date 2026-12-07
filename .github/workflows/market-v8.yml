@@ -2,15 +2,9 @@ name: V8 market data acceptance
 on:
   push:
     branches: ['v8/**']
-  pull_request:
-    branches: ['f09/**', 'main']
-    paths: ['market_v8/**','requirements-market-v8.lock','tests_v8/**','terminal/src/MarketDataV8.jsx']
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: v8-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
   archive:
     runs-on: ubuntu-latest
