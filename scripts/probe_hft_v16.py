@@ -2,6 +2,7 @@
 import json,math
 from pathlib import Path
 import hftbacktest as h
+from hftbacktest.order import PARTIALLY_FILLED
 from market_v8.events import NS
 from market_v10.hft_adapter import convert
 from scripts.probe_hft_v13 import fixture,START
@@ -30,7 +31,7 @@ def main():
         assert bt.orders(0).get(2).status==h.CANCELED
         at(2.3);check(0,0,0)
         at(3.3);check(.4,-40,.04)
-        assert bt.orders(0).get(1).status==h.PARTIALLY_FILLED
+        assert bt.orders(0).get(1).status==PARTIALLY_FILLED
         at(4.3);check(1,-100,.1)
         assert bt.orders(0).get(1).status==h.FILLED
         assert abs(float(bt.orders(0).get(1).leaves_qty))<1e-8

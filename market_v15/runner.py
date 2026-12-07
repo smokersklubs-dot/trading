@@ -26,7 +26,7 @@ def checkpoint_hash(sid,manifest,cursor,revision,status,wallet):
 
 class Runner:
     def __init__(self,root):
-        self.root=safe_root(root);self.root.chmod(0o700);self.lock=None;self.db=None
+        self.root=safe_root(root);self.root.chmod(0o700);self.lock=None;self.db=None;self.poisoned=False
         try:
             fd=os.open(self.root/".runner.lock",os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
             self.lock=os.fdopen(fd,"w");fcntl.flock(self.lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -96,15 +96,21 @@ class Runner:
         self.cursor,self.revision,self.status=cursor,rev,status
         self.r.rows.clear();self.r.curve.clear()
     def advance(self,limit):
+        if self.poisoned:raise RuntimeError("Checkpoint write failed; close and reopen before retry")
         if self.status in ("completed","fault"):return
         if type(limit) is not int or not 1<=limit<=1024:raise ValueError("Invalid batch")
         start=self.cursor;prior=json.loads(canonical(pack(self.r)));end=min(start+limit,len(self.events))
         try:
             for e in self.events[start:end]:process(self.r,self.signals,e)
         except (ValueError,TypeError,KeyError,ArithmeticError):
-            self.r=unpack(prior);freeze(self.r,"invalid_observation");self.commit(start,"fault")
+            self.r=unpack(prior);freeze(self.r,"invalid_observation")
+            try:self.commit(start,"fault")
+            except Exception:
+                self.poisoned=True;raise
             self.signals=self.rebuild(start);return
-        self.commit(end,"completed" if end==len(self.events) else "running")
+        try:self.commit(end,"completed" if end==len(self.events) else "running")
+        except Exception:
+            self.poisoned=True;raise
     def report(self):
         with localcontext() as ctx:
             ctx.prec=50;s=self.r.s
