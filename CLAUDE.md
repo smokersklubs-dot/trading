@@ -1,3 +1,6 @@
+# F09 — current installation candidate
+Use f09/local-acceptance. Read docs/F09-LOCAL-ACCEPTANCE.md and AGENTS.md first. Run doctor, prepare, start and acceptance only on the intended local machine; preserve volumes and secrets. Never represent CI as user-machine installation or synthetic agent response verification as actual model launch. External agent launch requires reviewed separate sandbox, approved identity and data, no bypass. No market feed, real orders, main merge or remote deploy without separate gates.
+
 # F08 — current security candidate
 Use f08/security-reliability. Read docs/F08-SECURITY.md and AGENTS.md. New runtime database roles and offline sanitized agent packet isolation; actual external CLI not executed. Verify exact-head CI, independent security review and privacy before main consolidation. Never bypass data rights, enable real orders, or deploy remotely without approval.
 
