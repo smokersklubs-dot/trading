@@ -1,0 +1,36 @@
+name: V20 incremental observed paper
+on:
+  push:
+    branches: ['v20/**']
+    paths:
+      - 'market_v20/**'
+      - 'market_v18/**'
+      - 'tests_v20/**'
+      - '.github/workflows/observed-paper-v20.yml'
+permissions:
+  contents: read
+jobs:
+  observed-paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests_v20 -v
+      - run: |
+          python -m market_v20.paper_stream --db "$RUNNER_TEMP/observed-paper.db" --steps 133 demo > first.json
+          python -m market_v20.paper_stream --db "$RUNNER_TEMP/observed-paper.db" --steps 300 demo > v20-observed-paper-evidence.json
+          python -m market_v20.paper_stream --db "$RUNNER_TEMP/observed-paper.db" verify > verified.json
+          python - <<'PY'
+          import json
+          r=json.load(open("v20-observed-paper-evidence.json"))
+          assert r==json.load(open("verified.json"))
+          assert r["observations"]==300 and r["orders"]>4 and not r["fault"] and not r["live_orders"]
+          print(json.dumps({k:r[k] for k in ("source","mode","observations","orders","event_counts","halted","live_orders","promotion_allowed")}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v20-observed-paper-synthetic-evidence
+          path: v20-observed-paper-evidence.json
