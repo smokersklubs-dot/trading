@@ -15,9 +15,9 @@ Les suites ci-dessous ont été exécutées sur les changements de cette branche
 | `tests_reporting` | 8 | Réconciliation des rapports et traitement des informations manquantes |
 | `tests_v18` | 7 | Catalogue et protocole de recherche existants |
 | `tests_v19` | 6 | Backtest existant, causalité, coûts et contrôles de données |
-| `tests_v20` | 51 | Tournoi, métriques, références papier et lanceur consolidé |
+| `tests_v20` | 52 | Tournoi, métriques, références papier et lanceur consolidé |
 
-**Total : 159 tests réussis, aucun échec.**
+**Total : 160 tests réussis, aucun échec.**
 
 Commandes reproductibles :
 
@@ -71,6 +71,12 @@ Le workflow `paper-cockpit-v20.yml` distingue deux jobs :
 |---|---|
 | `cockpit` | Référence historique `paper_service`, sélection explicite du profil V20 ; aucun `trader` concurrent |
 | `trader` | Pile canonique, session unique, heartbeat, un redémarrage, navigateur desktop/mobile, authentification et kill enregistré |
+
+La première CI du robot (`82140f6`) a détecté un refus de démarrage sur projet
+Docker neuf : `compose ps --format json` renvoyait une sortie vide. Le lanceur
+accepte désormais explicitement le vide, le tableau JSON, l’objet unique et le
+JSON par ligne, tout en refusant les données illisibles. Un test de régression
+couvre ces formes et conserve le refus des références actives.
 
 Docker n’est pas disponible dans l’environnement local de cette intervention.
 Les résultats GitHub Actions doivent être lus sur le commit livré ; la présence

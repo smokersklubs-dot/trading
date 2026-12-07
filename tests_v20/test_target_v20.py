@@ -117,11 +117,24 @@ class TargetTests(unittest.TestCase):
         self.assertEqual(result["running"],["terminal","trader"])
         self.assertEqual(compose.call_args_list[1].args,("/tmp/private-pilot","up","--build","-d","--wait","--wait-timeout","240",*DEFAULT_SERVICES))
     def test_launcher_refuses_unreadable_container_states_before_start(self):
-        for records in ({},[{"Service":"paper-v20"}],[{"Service":False,"State":"running"}]):
+        for records in ({},[{"Service":"paper-v20"}],[{"Service":False,"State":"running"}],
+                        [{"Service":"paper-v20 ","State":"running"}],[{"Service":"","State":"running"}],
+                        [{"Service":"paper-v20","State":""}]):
             with self.subTest(records=records),patch.object(local_v20,"prepare"),patch.object(local_v20,"check"),patch.object(local_v20,"compose",return_value=json.dumps(records)) as compose:
                 with self.assertRaisesRegex(ValueError,"Cannot verify container states"):
                     local_v20.start("/tmp/private-pilot")
                 self.assertEqual(compose.call_count,1)
+    def test_compose_ps_accepts_empty_project_array_object_and_json_lines(self):
+        one={"Service":"trader","State":"running"}
+        two={"Service":"paper-v20","State":"paused"}
+        for raw,expected in (("",[]),(" \n",[]),("[]",[]),(json.dumps(one),[one]),
+                             (json.dumps([one,two]),[one,two]),(json.dumps(one)+"\n"+json.dumps(two),[one,two])):
+            with self.subTest(raw=raw),patch.object(local_v20,"compose",return_value=raw):
+                self.assertEqual(local_v20.service_states("/tmp/private-pilot"),expected)
+        for raw in ("invalid json",json.dumps(one)+"\nnot-json",json.dumps(one)+"\n{}"):
+            with self.subTest(raw=raw),patch.object(local_v20,"compose",return_value=raw):
+                with self.assertRaisesRegex(ValueError,"Cannot verify container states"):
+                    local_v20.service_states("/tmp/private-pilot")
     def test_launcher_checks_every_profile_without_starting_it(self):
         with patch.object(local_v20,"read_secrets"),patch.object(local_v20,"compose",return_value=json.dumps(sample_config())) as compose:
             self.assertEqual(local_v20.check("/tmp/private-pilot")["runtime_engine"],"trader")

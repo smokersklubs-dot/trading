@@ -1,4 +1,4 @@
-> **Complément de consolidation (2026-12-07) :** 159 tests du périmètre robot/API/reporting/V18–V20 passent sur la branche `fix/trader-unified-paper`. Voir [UNIFIED-PAPER-VALIDATION.md](UNIFIED-PAPER-VALIDATION.md) pour les commandes, les pannes injectées et le statut des gates Docker/CI. Les résultats ci-dessous restent historiques et rattachés à leurs commits.
+> **Complément de consolidation (2026-12-07) :** 160 tests du périmètre robot/API/reporting/V18–V20 passent sur la branche `fix/trader-unified-paper`. Voir [UNIFIED-PAPER-VALIDATION.md](UNIFIED-PAPER-VALIDATION.md) pour les commandes, les pannes injectées et le statut des gates Docker/CI. Les résultats ci-dessous restent historiques et rattachés à leurs commits.
 
 # Rapport de tests
 

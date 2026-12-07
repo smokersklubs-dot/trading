@@ -29,9 +29,21 @@ def check(root):
     return verify(json.loads(compose(root,"--profile","*","config","--format","json")))
 def service_states(root):
     # Include inactive profiles and temporarily paused/restarting containers.
-    records=json.loads(compose(root,"--profile","*","ps","--all","--format","json"))
+    raw=compose(root,"--profile","*","ps","--all","--format","json").strip()
+    # Compose versions emit an array, one object per line, or no output for a
+    # fresh project. Nonzero command exits are still raised by compose/run.
+    try:
+        if not raw:records=[]
+        else:
+            try:records=json.loads(raw)
+            except json.JSONDecodeError:records=[json.loads(line) for line in raw.splitlines() if line.strip()]
+            if isinstance(records,dict):records=[records]
+    except json.JSONDecodeError as exc:
+        raise ValueError("Cannot verify container states") from exc
     if not isinstance(records,list) or any(not isinstance(r,dict) or not isinstance(r.get("Service"),str)
-                                          or not isinstance(r.get("State"),str) for r in records):
+                                          or not r["Service"] or r["Service"]!=r["Service"].strip()
+                                          or not isinstance(r.get("State"),str) or not r["State"]
+                                          or r["State"]!=r["State"].strip() for r in records):
         raise ValueError("Cannot verify container states")
     return records
 def running_services(root):
