@@ -79,16 +79,18 @@ def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=Fals
     peak=prev=INITIAL; dd=0.; halted=False; max_exposure=0.; min_cash=INITIAL
     day_equity=INITIAL; daily=[]; counts=defaultdict(int); sums=defaultdict(float)
     by_bot=defaultdict(lambda:{"orders":0,"fees_eur":0.,"slippage_eur":0.})
+    basis={k:0. for k in slots}; trade_pnls=[]
     def trade(k,price,buy):
         nonlocal cash,fees,slippage,orders
         if buy:
             spend=min(budget,cash)
             if spend<=1e-8: return
             fill=price*(1+slip); q=spend/(fill*(1+fee))
-            f=q*fill*fee; sl=q*(fill-price); cash-=spend;qty[k]=q
+            f=q*fill*fee; sl=q*(fill-price); cash-=spend;qty[k]=q;basis[k]=spend
         else:
             q=qty[k];fill=price*(1-slip);f=q*fill*fee;sl=q*(price-fill)
             cash+=q*fill-f;qty[k]=0.
+            trade_pnls.append(q*fill-f-basis[k]);basis[k]=0.
         fees+=f;slippage+=sl;orders+=1
         b=by_bot[k[0]];b["orders"]+=1;b["fees_eur"]+=f;b["slippage_eur"]+=sl
     for i in range(start,end):
@@ -118,8 +120,30 @@ def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=Fals
     return {"ending_eur":prev,"return_pct":100*(prev/INITIAL-1),"max_drawdown_pct":100*dd,
             "fees_eur":fees,"slippage_eur":slippage,"orders":orders,"risk_halted":halted,
             "min_cash_eur":min_cash,"max_marked_exposure_pct":100*max_exposure,
-            "daily_returns":daily,"bot_activity":dict(by_bot),
+            "daily_returns":daily,"bot_activity":dict(by_bot),"metrics":performance(daily,trade_pnls),
             "regimes":{k:{"bars":v,"mean_bar_return_bps":10000*sums[k]/v} for k,v in counts.items()}}
+
+def performance(daily,trade_pnls):
+    """Round-trip and daily-return statistics. Undefined values are None, never 0 or inf.
+    Crypto trades every calendar day, so daily ratios are annualized with sqrt(365)."""
+    n=len(trade_pnls)
+    wins=[x for x in trade_pnls if x>0];losses=[x for x in trade_pnls if x<0]
+    gross_win=sum(wins);gross_loss=-sum(losses)
+    out={"closed_trades":n,"winning_trades":len(wins),"losing_trades":len(losses),
+         "flat_trades":n-len(wins)-len(losses),"net_trade_pnl_eur":sum(trade_pnls),
+         "gross_profit_eur":gross_win,"gross_loss_eur":gross_loss,
+         "win_rate_pct":100*len(wins)/n if n else None,
+         "profit_factor":gross_win/gross_loss if gross_loss>0 else None,
+         "expectancy_eur":sum(trade_pnls)/n if n else None,
+         "average_win_eur":gross_win/len(wins) if wins else None,
+         "average_loss_eur":-gross_loss/len(losses) if losses else None,
+         "sharpe_annualized":None,"sortino_annualized":None,"daily_observations":len(daily)}
+    if n and len(daily)>=2:
+        mean=st.mean(daily);sd=st.pstdev(daily)
+        downside=math.sqrt(sum(min(0.,x)**2 for x in daily)/len(daily))
+        if sd>1e-12: out["sharpe_annualized"]=mean/sd*math.sqrt(365)
+        if downside>1e-12: out["sortino_annualized"]=mean/downside*math.sqrt(365)
+    return out
 
 def hac_p(values,lag):
     # Approximate asymptotic one-sided HAC mean test, not exact inference.
