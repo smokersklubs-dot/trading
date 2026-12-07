@@ -165,6 +165,10 @@ from quant_studio.realtime_v15_api import install_realtime_v15
 install_realtime_v15(app,auth)
 from quant_studio.release_v16 import install_release
 install_release(app,auth)
+from quant_studio.tournament_v20_api import install_tournament_v20
+install_tournament_v20(app,auth)
+from quant_studio.reports_api import install_reports
+install_reports(app,auth)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"

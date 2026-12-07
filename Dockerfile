@@ -11,6 +11,10 @@ COPY requirements-v5.lock ./
 RUN pip install --no-cache-dir -r requirements-v5.lock && pip check && useradd --create-home --uid 10001 terminal
 COPY paper_engine.py terminal_api.py warehouse_f05.py kraken_f06.py research_f06.py ./
 COPY quant_studio/ ./quant_studio/
+# Read-only V20 results and reports: pure-stdlib modules only (no acquisition/network helper).
+COPY market_v18/__init__.py market_v18/alpha.py ./market_v18/
+COPY market_v20/__init__.py market_v20/rules.py market_v20/data.py market_v20/tournament.py market_v20/fixtures.py ./market_v20/
+COPY reporting/__init__.py reporting/report.py ./reporting/
 COPY --from=frontend /build/dist ./terminal/dist
 USER terminal
 EXPOSE 8000

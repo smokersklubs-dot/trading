@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from market_v18.alpha import digest
 from market_v20.tournament import run
-from tests_v20.test_tournament import fixture,spec,known_effect
+from market_v20.fixtures import fixture,spec,known_effect
 def main():
     result={}
     for name,f in (("mixed_fixture",fixture),("engineered_effect_fixture",known_effect)):
