@@ -34,7 +34,7 @@ def analyze(paths,authorized=False):
     markets.sort(key=lambda x:x["symbol"]);inputs.sort(key=lambda x:x["symbol"])
     rows.sort(key=lambda x:(int(x["observed_ns"]),x["symbol"],x["strategy"]))
     config={"engine":ENGINE,"periods":list(PERIODS),"required_bars":{str(k):v for k,v in REQUIRED.items()},
-      "strategies":list(STRATEGIES),"scalp_scanner":SCANNER_ENGINE,"scalp_config":SCAN_CONFIG,"profile":PROFILE,
+      "strategies":list(STRATEGIES),"scalp_scanner":SCANNER_ENGINE,"scalp_config":SCANNER_CONFIG,"profile":PROFILE,
       "hold_seconds":HOLD,"risk":RISK,"initial":str(INITIAL),"wait_ns":WAIT_NS,"evaluation":"first_fully_warmed_minute_per_market"}
     request={"engine":ENGINE,"config":config,"inputs":inputs,"as_of_ns":"offline_full_capture"}
     ident=digest(request)

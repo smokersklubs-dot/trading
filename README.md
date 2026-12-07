@@ -1,3 +1,5 @@
+> **Current research candidate:** `v11/day-trading`. Read [V11 Day Trading Engine](docs/V11-DAY-TRADING.md). Offline, independent sequential virtual portfolios only; no live feed or real orders.
+
 > **Current research candidate:** `v10/scalping-research`. Read [V10 Scalping Research Engine](docs/V10-SCALPING-RESEARCH.md). Offline counterfactuals only; no live feed or real orders.
 
 > **Current research candidate:** `v9/opportunity-scanner`. Read [V9 Opportunity Scanner](docs/V9-OPPORTUNITY-SCANNER.md) and V8. Offline research; no execution or live feed. F09 remains the local pilot baseline.

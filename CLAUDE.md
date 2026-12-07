@@ -1,3 +1,6 @@
+# V11 — current intraday research candidate
+Read docs/V11-DAY-TRADING.md, V10, V9, V8 and AGENTS.md. Use v11/day-trading. Compare separate sequential portfolios only on common observed intervals, keep unresolved exposure and all losses, no synthetic results presented as real. No actual feed activation, order routes, merge or deployment without separate gates. Verify exact-head CI.
+
 # V10 — current scalping research candidate
 Read docs/V10-SCALPING-RESEARCH.md, V9, V8 and AGENTS.md. Keep independent counterfactuals separate from portfolio performance; no synthetic fill represented as actual, no unresolved trade fabricated. HftBacktest offline experiment only. No order routes, live feed, merge or deployment without separate gates. Verify exact-head CI.
 
