@@ -22,6 +22,13 @@ class ReportTests(unittest.TestCase):
         self.assertIn("not available",markdown(r))
         self.assertNotIn("| 0 |",markdown(r))
 
+    def test_equity_series_is_observed_snapshots_only(self):
+        snaps=[snap(DAY0,"10000"),snap(DAY0+3600,"9990","1"),snap(DAY0+90000,"9000","2")]
+        r=build(snaps,"daily","2026-12-07")
+        self.assertEqual([x["ts"] for x in r["equity_series"]],[DAY0,DAY0+3600])
+        self.assertEqual(r["equity_series"][-1],{"ts":DAY0+3600,"equity_eur":"9990","fees_eur":"1"})
+        self.assertEqual(build([],"daily","2026-12-07")["equity_series"],[])
+
     def test_missing_baseline(self):
         r=build([snap(DAY0+3600,"10050")],"daily","2026-12-07",now=DAY0+4000)
         self.assertIsNone(r["period_pnl_eur"]);self.assertEqual(r["cumulative_pnl_eur"],"50")

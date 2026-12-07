@@ -21,9 +21,9 @@ with sync_playwright() as p:
     expect(page.get_by_text("Connecté · recherche uniquement")).to_be_visible(timeout=90000)
     page.get_by_role("link",name="Centre de contrôle",exact=True).click()
     nav=page.get_by_role("navigation",name="Modules de recherche")
-    expect(nav.get_by_role("button")).to_have_count(17)
+    expect(nav.get_by_role("button")).to_have_count(19)
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sg-primary').trim()")=="#A3E8B5"
-    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Paper Trading","Portfolio Engine","Replay Studio","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Security Center","Release Acceptance"]:
+    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Paper Trading","Portfolio Engine","Replay Studio","Alpha Tournament","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Rapports","Security Center","Release Acceptance"]:
         nav.get_by_role("button",name=label,exact=True).click()
         expect(nav.get_by_role("button",name=label,exact=True)).to_have_attribute("aria-pressed","true")
         page.wait_for_timeout(200)
@@ -32,6 +32,25 @@ with sync_playwright() as p:
     expect(page.locator(".sg-release").get_by_text("Isolé",exact=True)).to_be_visible()
     page.locator("#control-center").scroll_into_view_if_needed()
     page.screenshot(path="v16-release-desktop.png",animations="disabled")
+    # V20 screens: offline tournament and reports, read-only, labelled synthetic in the demo.
+    nav.get_by_role("button",name="Alpha Tournament",exact=True).click()
+    expect(page.get_by_role("heading",name="Alpha Tournament",exact=True)).to_be_visible()
+    expect(page.locator(".qm-pill",has_text="Synthétique")).to_be_visible(timeout=30000)
+    expect(page.locator(".qm-pill",has_text="Non connecté au runtime")).to_be_visible()
+    expect(page.get_by_role("img",name="Équité de l’ensemble",exact=False)).to_be_visible()
+    page.get_by_role("button",name="Éligibles",exact=True).click()
+    expect(page.locator(".qm-table tbody tr")).to_have_count(12)
+    page.screenshot(path="v20-tournament-desktop.png",animations="disabled",full_page=True)
+    nav.get_by_role("button",name="Rapports",exact=True).click()
+    expect(page.get_by_role("heading",name="Rapports",exact=True)).to_be_visible()
+    expect(page.locator(".qm-pill",has_text="Statut : partiel")).to_be_visible(timeout=30000)
+    page.get_by_role("button",name="Hebdomadaire",exact=True).click()
+    expect(page.get_by_text("non disponible").first).to_be_visible()
+    page.screenshot(path="v20-reports-desktop.png",animations="disabled",full_page=True)
+    for width,height in [(768,1024),(390,844)]:
+        page.set_viewport_size({"width":width,"height":height})
+        page.wait_for_function("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
+    page.set_viewport_size({"width":1440,"height":900})
     nav.get_by_role("button",name="Real-Time Paper Trading",exact=True).click()
     expect(page.locator(".realtime-v15").get_by_text("Replay terminé",exact=False)).to_be_visible(timeout=90000)
     page.locator(".realtime-v15").scroll_into_view_if_needed()
@@ -44,4 +63,4 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading",name="Connexion privée")).to_be_visible()
     assert not errors,errors
     browser.close()
-print("V16_BROWSER_OK landing, common tokens, 17 modules, five viewport sizes, release gates, logout")
+print("V16_BROWSER_OK landing, common tokens, 19 modules, V20 tournament and reports, five viewport sizes, release gates, logout")

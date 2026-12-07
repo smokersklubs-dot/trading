@@ -4,6 +4,7 @@ from decimal import Decimal as D
 
 KINDS={"daily":1,"weekly":7,"monthly":None}
 SOURCES={"synthetic_fixture","historical_replay","real_time_paper"}
+MAX_SERIES=500
 STALE_SECONDS=2*3600
 FENCES={"execution_allowed":False,"real_money":False,"leverage":False}
 
@@ -55,11 +56,13 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
         out["data_status"]="no_data"
         for f in ("initial_eur","current_equity_eur","period_pnl_eur","cumulative_pnl_eur","period_fees_eur","cash_eur"):
             missing(f,"no snapshot at or before window end")
-        out.update(bot_ranking=[],open_positions=[],disabled_bots=[],risks=[],refused_opportunities=None,orders=None)
+        out.update(bot_ranking=[],open_positions=[],disabled_bots=[],risks=[],refused_opportunities=None,orders=None,equity_series=[])
     else:
         initial=_num(last["initial_eur"],"initial");eq=_num(last["equity_eur"],"equity")
         out["initial_eur"]=str(initial);out["current_equity_eur"]=str(eq);out["cash_eur"]=str(_num(last["cash_eur"],"cash"))
         out["cumulative_pnl_eur"]=str(eq-initial)
+        # Observed snapshots only (baseline + window), for charts; nothing is interpolated.
+        out["equity_series"]=[{"ts":x["ts"],"equity_eur":str(_num(x["equity_eur"],"equity")),"fees_eur":str(_num(x["fees_eur"],"fees"))} for x in upto[-MAX_SERIES:]]
         if base:
             b=base[-1]
             out["period_pnl_eur"]=str(eq-_num(b["equity_eur"],"equity"))

@@ -46,6 +46,16 @@ def checked(r):
         if not isinstance(r.get(k),list): raise ValueError("Result shape")
     return r
 
+def curve(c):
+    """Optional chart series; absent or malformed curves become None (older result files)."""
+    if not isinstance(c,dict): return None
+    out={}
+    for k in ("ensemble","benchmark"):
+        v=c.get(k)
+        if not isinstance(v,list) or not 1<len(v)<=500 or not all(isinstance(x,(int,float)) and not isinstance(x,bool) and x==x and abs(x)!=float("inf") for x in v): return None
+        out[k]=[round(float(x),2) for x in v]
+    return {"basis":str(c.get("basis",""))[:64],**out}
+
 def summary(ident,label,r):
     p=r["plan"]
     def perf(x):
@@ -65,6 +75,7 @@ def summary(ident,label,r):
         "forward":[{"bot":x["bot"],"id":x["id"],"normal":perf(x["normal"]),"stress":perf(x["stress"]),"gate":gate(x["gate"])} for x in r["forward_selected_only"]],
         "ensemble":{"normal":perf(r["ensemble"]["normal"]),"stress":perf(r["ensemble"]["stress"]),"gate":gate(r["ensemble"]["gate"])} if r.get("ensemble") else None,
         "benchmark_stress":perf(r["benchmark_stress"]) if r.get("benchmark_stress") else None,
+        "equity_curve_stress":curve(r.get("equity_curve_stress")),
         "reserved_fresh_holdout_verified":r.get("reserved_fresh_holdout_verified") is True,
         "limitations":r.get("limitations",[]),**FENCES}
 

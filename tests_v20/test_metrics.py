@@ -1,5 +1,5 @@
 import math,unittest
-from market_v20.tournament import simulate,regimes,performance,SYMBOLS,DAY,INITIAL
+from market_v20.tournament import simulate,regimes,performance,equity_curve,SYMBOLS,DAY,INITIAL
 
 def rows(closes):
     # Fictional fixture: open of bar i equals close of bar i-1.
@@ -42,5 +42,13 @@ class MetricTests(unittest.TestCase):
         self.assertAlmostEqual(p["sortino_annualized"],mean/down*math.sqrt(365))
         self.assertIsNone(performance([.01]*200,[1.,2.])["profit_factor"])  # no losses: undefined, not infinite
         self.assertIsNone(performance([.01]*200,[1.])["sharpe_annualized"])  # zero variance
+
+    def test_equity_curve_rebuilds_daily_compounding(self):
+        self.assertEqual(equity_curve([]),[INITIAL])
+        self.assertAlmostEqual(equity_curve([.1,-.5])[-1],INITIAL*1.1*.5)
+        c=equity_curve([.001]*500,points=120)
+        self.assertLessEqual(len(c),121);self.assertEqual(c[0],INITIAL)
+        self.assertAlmostEqual(c[-1],INITIAL*1.001**500,places=6)
+
 
 if __name__=="__main__":unittest.main()

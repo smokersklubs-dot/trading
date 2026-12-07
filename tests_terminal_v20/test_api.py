@@ -38,6 +38,15 @@ class TournamentApiTests(unittest.TestCase):
         self.assertFalse(r["promotion_allowed"]);self.assertFalse(r["live_orders"])
         self.assertIn("sharpe_annualized",r["forward"][0]["stress"])
         json.dumps(r,allow_nan=False)  # no NaN/inf can reach the browser
+    def test_demo_curve_matches_ensemble_ending(self):
+        from quant_studio.tournament_v20_api import curve
+        s,r=call(app(),"/api/tournament-v20/results/demo-effect");c=r["equity_curve_stress"]
+        self.assertEqual(c["ensemble"][0],10000.0)
+        self.assertAlmostEqual(c["ensemble"][-1],10000*(1+r["ensemble"]["stress"]["return_pct"]/100),delta=0.02)
+        self.assertAlmostEqual(c["benchmark"][-1],10000*(1+r["benchmark_stress"]["return_pct"]/100),delta=0.02)
+        self.assertIsNone(curve(None));self.assertIsNone(curve({"ensemble":[1.0],"benchmark":[1.0,2.0]}))
+        self.assertIsNone(curve({"ensemble":[1.0,float("nan")],"benchmark":[1.0,2.0]}))
+
     def test_unknown_and_traversal_ids(self):
         a=app()
         for ident in ("nope","private-..","..%2F..%2Fetc","private-x"):

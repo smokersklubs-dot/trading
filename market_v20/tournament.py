@@ -172,6 +172,15 @@ def gate(normal,stress,benchmark,budget):
     return {"adjusted_p_approx":p,"hac_p":ps,"reasons":reasons,
             "status":"rejected" if reasons else "independent_review_required",**FENCES}
 
+def equity_curve(daily,points=120):
+    """End-of-day equity rebuilt from the engine's own daily returns, evenly thinned for charts.
+    Display only: never an input to selection or gates."""
+    eq=[INITIAL]
+    for x in daily: eq.append(eq[-1]*(1+x))
+    if len(eq)<=points+1: return eq
+    idx=sorted({round(i*(len(eq)-1)/points) for i in range(points+1)})
+    return [eq[i] for i in idx]
+
 def compact(r):
     return {k:v for k,v in r.items() if k!="daily_returns"}
 
@@ -218,6 +227,7 @@ def run(plan,approved_id,series,synthetic=False):
             "plan_id":approved_id,"plan":p,"development":development,"selected":chosen,
             "forward_selected_only":forward,"forward_ranking_descriptive_only":True,"benchmark_stress":compact(benchmark),"benchmark_normal":compact(benchmark_normal),
             "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"])},
+            "equity_curve_stress":{"basis":"end_of_day_from_daily_returns","ensemble":equity_curve(z["daily_returns"]),"benchmark":equity_curve(benchmark["daily_returns"])},
             "reserved_fresh_holdout_verified":False,**FENCES,
             "limitations":["Bar-open fill proxy; no depth, latency or actual fills.",
                 "Fixed entry budgets; marked exposure can move between opens. Halt is next-open, not a guaranteed stop.",
