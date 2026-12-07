@@ -59,6 +59,10 @@ python -m trader resume --db ~/sklubs/trader.db --confirm
 python -m trader approve-learning --db ~/sklubs/trader.db
 ```
 
+Chaque décision (achat, vente, conserver, abstention) est journalisée avec son motif, le régime de marché, la volatilité, la preuve in-sample de la variante, le montant et la perte maximale ; le gain attendu reste « non calibré ». `python -m trader journal --db … --decisions` les affiche ; `python -m trader report --db … --kind weekly|monthly` affiche les rapports hebdomadaires et mensuels.
+
+Protections automatiques : arrêt d'urgence, arrêt à 10 % de drawdown, perte journalière 3 %, quarantaine d'un bot après 3 pertes, plafonds 60 % / 30 % par actif, 45 % cumulés si BTC et ETH sont corrélés (≥ 0,8), refus si la volatilité récente dépasse 2,5× sa référence, refus si la variante a perdu dans le régime actuel, refus après un trou de données ou une news de sécurité, journalisation d'un flux en retard en mode `--follow`.
+
 Terminal : définir `TRADER_DB` puis ouvrir l'onglet **Autonomous Trader**. Une session ne mélange jamais synthétique et données réelles.
 
 ## 5. Règles

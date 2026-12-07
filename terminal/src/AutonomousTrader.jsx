@@ -3,8 +3,10 @@ import './quant-motion.css';
 import {useProgress,num,fr,eur,pct,timeUtc,dateUtc,linePath,niceRange} from './quantMotion.js';
 
 const SOURCE={synthetic_fixture:'Synthétique',historical_replay:'Relecture historique revue'};
+const REGIME={bull:'Haussier',bear:'Baissier',range:'Range',high_volatility:'Volatilité élevée',crash_proxy:'Krach (proxy)'};
+const INTENT={buy:'Achat',sell:'Vente',hold:'Conserver',abstain:'Abstention'};
 const STATUS={active:'actif',paused:'en pause',disabled:'désactivé (dérive)'};
-const KIND={buy_fill:'Achat fictif',sell_fill:'Vente fictive',refused:'Refus',global_halt:'Arrêt global',kill_switch:'Arrêt d’urgence',data_gap:'Trou de données',learning_run:'Apprentissage',selection_applied:'Sélection appliquée',bot_disabled:'Bot désactivé',risk_block:'Blocage risque',resumed:'Reprise opérateur',initial_selection:'Sélection initiale',session_started:'Session démarrée'};
+const KIND={buy_fill:'Achat fictif',sell_fill:'Vente fictive',refused:'Refus',global_halt:'Arrêt global',kill_switch:'Arrêt d’urgence',data_gap:'Trou de données',feed_stale:'Flux en retard',feed_resumed:'Flux repris',decision:'Décision',learning_run:'Apprentissage',selection_applied:'Sélection appliquée',bot_disabled:'Bot désactivé',risk_block:'Blocage risque',resumed:'Reprise opérateur',initial_selection:'Sélection initiale',session_started:'Session démarrée'};
 
 function Equity({points,id}){
  if(!points||points.length<2)return <p className="qm-empty">Pas encore assez d’instantanés pour tracer l’équité.</p>;
@@ -32,14 +34,15 @@ function describe(e){
 }
 
 export default function AutonomousTrader({api,auth}){
- const [data,setData]=useState(null),[curve,setCurve]=useState(null),[journal,setJournal]=useState([]),[error,setError]=useState(''),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);
- async function load(){try{const s=await api('/api/trader/status');setData(s);if(s.configured){const [c,j]=await Promise.all([api('/api/trader/equity'),api('/api/trader/journal?limit=60')]);setCurve(c.points);setJournal(j.events)}setError('')}catch(e){setError(e.message)}}
+ const [decisions,setDecisions]=useState([]),[data,setData]=useState(null),[curve,setCurve]=useState(null),[journal,setJournal]=useState([]),[error,setError]=useState(''),[msg,setMsg]=useState(''),[busy,setBusy]=useState(false);
+ async function load(){try{const s=await api('/api/trader/status');setData(s);if(s.configured){const [c,j,d]=await Promise.all([api('/api/trader/equity'),api('/api/trader/journal?limit=60'),api('/api/trader/journal?limit=200&decisions=true')]);setCurve(c.points);setJournal(j.events);setDecisions(d.events.filter(e=>e.kind==='decision'&&e.intent!=='abstain').slice(0,12))}setError('')}catch(e){setError(e.message)}}
  useEffect(()=>{load();const id=setInterval(load,15000);return()=>clearInterval(id)},[]);
  const v=data?.session,t=useProgress(v?v.cursor_ts:'none',1400);
  async function kill(){if(!window.confirm('Arrêt d’urgence : toutes les positions fictives seront clôturées à la prochaine ouverture et aucune entrée ne sera acceptée. La reprise se fait uniquement en ligne de commande. Confirmer ?'))return;
   setBusy(true);try{await api('/api/trader/kill',auth,{});setMsg('Arrêt d’urgence enregistré : appliqué à la prochaine bougie traitée.');await load()}catch(e){setError(e.message)}finally{setBusy(false)}}
  const pnl=v?num(v.equity_eur)-num(v.initial_eur):null;
  const expo=v&&num(v.equity_eur)?num(v.marked_exposure_eur)/num(v.equity_eur)*100:null;
+ const active=v?v.bots.filter(b=>b.variant&&b.status==='active').length:0,mk=v?.market;
  const refusals=v?Object.entries(v.stats.refusals||{}).sort((a,b)=>b[1]-a[1]):[];
  return <section className="qm" aria-labelledby="qm-trader-title">
   <div className="qm-head qm-rise"><div>
@@ -60,14 +63,20 @@ export default function AutonomousTrader({api,auth}){
       ['Ordres fictifs',String(Math.round(v.orders*t)),'qm-big'],['Drawdown max.',fr(num(v.max_drawdown_pct)*t,2)+' %','qm-big'],['Frais + glissement',eur((num(v.fees_eur)+num(v.slippage_eur))*t),'qm-big']]
      .map(([l,val,c],i)=><article key={l} className="qm-card qm-rise" style={{animationDelay:(.05+i*.05).toFixed(2)+'s'}}><small>{l}</small><span className={c}>{val}</span></article>)}
    </div>
+   <div className="qm-tiles qm-rise" style={{animationDelay:'.3s',margin:'14px 0'}}>
+    <div className={'qm-tile'+(v.feed?.stale?' is-bad':'')}><small>Flux marché</small><strong style={{fontSize:14}}>{v.feed?.connected_live?'Connecté':'Non connecté'}</strong><small>{v.feed?.mode==='synthetic_fixture'?'fixture synthétique':v.feed?.mode==='local_reviewed_files'?'fichiers locaux revus':v.feed?.mode}{v.feed?.stale?' · en retard':''}</small></div>
+    <div className="qm-tile"><small>Bots actifs</small><strong>{active}/10</strong><small>{active?'variantes qualifiées en développement':'aucune variante qualifiée : liquidités'}</small></div>
+    <div className="qm-tile"><small>Régime (BTC, barres clôturées)</small><strong style={{fontSize:14}}>{mk?.regime?(REGIME[mk.regime]||mk.regime):'non disponible'}</strong><small>corrélation BTC/ETH {mk?.correlation==null?'n/d':fr(mk.correlation,2)}</small></div>
+    <div className="qm-tile"><small>Volatilité récente / référence</small><strong style={{fontSize:14}}>{mk?.vol_ratio?`BTC ${mk.vol_ratio.BTC==null?'n/d':fr(mk.vol_ratio.BTC,2)} · ETH ${mk.vol_ratio.ETH==null?'n/d':fr(mk.vol_ratio.ETH,2)}`:'non disponible'}</strong><small>refus au-delà de {v.limits.vol_spike_ratio??'—'}×{mk?.news_block?` · news : ${mk.news_block}`:''}</small></div>
+   </div>
    <div className="qm-panel qm-rise" style={{animationDelay:'.35s'}}>
     <div className="qm-panel-head"><div className="qm-stack"><h4>Équité du portefeuille partagé</h4><small>Dernière bougie traitée : {timeUtc(v.cursor_ts)} UTC · intervalle {v.interval_min>=1440?'1 j':v.interval_min+' min'} · {v.label}</small></div></div>
     <Equity points={curve} id={v.cursor_ts}/>
    </div>
    <div className="qm-panel qm-rise" style={{animationDelay:'.45s'}}><h4>Superviseur — 10 groupes de bots</h4>
-    <div className="scroll"><table className="qm-table"><thead><tr><th>Bot</th><th>Variante</th><th>Statut</th><th>Positions</th><th>Réalisé</th><th>Latent</th><th>Trades</th><th>Pertes consécutives</th></tr></thead>
+    <div className="scroll"><table className="qm-table"><thead><tr><th>Bot</th><th>Variante</th><th>Statut</th><th>Positions</th><th>Réalisé</th><th>Latent</th><th>Trades</th><th>Pertes consécutives</th><th title="Fenêtre de développement passée, pas une prévision">Preuve in-sample</th></tr></thead>
      <tbody>{v.bots.map(b=><tr key={b.bot}><td>{b.bot}</td><td className="qm-mono">{b.variant||'— (liquidités)'}</td><td><span className={'qm-badge '+(b.status==='active'?'ok':b.status==='disabled'?'bad':'wait')}>{STATUS[b.status]||b.status}</span>{b.disabled_reason&&<small> {b.disabled_reason}</small>}</td>
-      <td>{b.positions.join(', ')||'—'}</td><td style={{color:num(b.realized_eur)<0?'var(--sg-negative)':num(b.realized_eur)>0?'var(--sg-positive)':undefined}}>{eur(num(b.realized_eur))}</td><td>{eur(num(b.unrealized_eur))}</td><td>{b.closed} ({b.wins} G / {b.losses} P)</td><td>{b.consecutive_losses}</td></tr>)}</tbody></table></div>
+      <td>{b.positions.join(', ')||'—'}</td><td style={{color:num(b.realized_eur)<0?'var(--sg-negative)':num(b.realized_eur)>0?'var(--sg-positive)':undefined}}>{eur(num(b.realized_eur))}</td><td>{eur(num(b.unrealized_eur))}</td><td>{b.closed} ({b.wins} G / {b.losses} P)</td><td>{b.consecutive_losses}</td><td>{b.evidence?`${b.evidence.closed_trades} trades · ${b.evidence.net_per_trade_pct==null?'n/d':pct(b.evidence.net_per_trade_pct,2)}/trade · DD ${fr(b.evidence.max_drawdown_pct,1)} %`:'—'}</td></tr>)}</tbody></table></div>
    </div>
    <div className="qm-two">
     <div className="qm-panel qm-rise" style={{animationDelay:'.55s'}}><h4>Risque et décisions</h4>
@@ -85,6 +94,13 @@ export default function AutonomousTrader({api,auth}){
      {v.learning.proposal?<div className="qm-warn"><strong>Proposition en attente de validation opérateur</strong><ul>{Object.entries(v.learning.proposal.selected).map(([b,id])=><li key={b}>{b} → <span className="qm-mono">{id}</span></li>)}{!Object.keys(v.learning.proposal.selected).length&&<li>Aucune variante éligible : tout en liquidités</li>}</ul><p className="qm-mono">python -m trader approve-learning --db … · reject-learning</p></div>
       :<small>Aucune proposition en attente. Ré-sélection sur fenêtre glissante passée uniquement, coûts normaux et doublés.</small>}
     </div>
+   </div>
+   <div className="qm-panel qm-rise" style={{animationDelay:'.63s'}}><h4>Pourquoi le robot agit</h4>
+    <small>Gain attendu : non calibré (aucune prévision affichée). Les chiffres in-sample viennent de la fenêtre d’apprentissage passée.</small>
+    {!decisions.length&&<p className="qm-empty">Aucune décision d’achat ou de vente récente : le robot s’abstient.</p>}
+    <div className="scroll"><table className="qm-table"><thead><tr><th>Bougie</th><th>Intention</th><th>Bot · actif</th><th>Motif</th><th>Régime</th><th>In-sample / trade</th><th>Montant · perte max.</th></tr></thead>
+     <tbody>{decisions.map((e,i)=><tr key={i}><td className="qm-mono">{timeUtc(e.ts)}</td><td><span className={'qm-badge '+(e.intent==='buy'?'ok':e.intent==='sell'?'no':'wait')}>{INTENT[e.intent]||e.intent}</span></td><td>{e.bot} · {e.symbol}</td><td>{e.reason}</td>
+      <td>{e.context?.regime?(REGIME[e.context.regime]||e.context.regime):'n/d'}</td><td>{e.context?.in_sample_net_per_trade_pct==null?'n/d':pct(e.context.in_sample_net_per_trade_pct,2)}</td><td>{e.size_eur?`${eur(num(e.size_eur))} · ${eur(num(e.max_loss_eur))}`:'—'}</td></tr>)}</tbody></table></div>
    </div>
    <div className="qm-panel qm-rise" style={{animationDelay:'.66s'}}><h4>Journal des décisions</h4>
     {!journal.length&&<p className="qm-empty">Journal vide.</p>}

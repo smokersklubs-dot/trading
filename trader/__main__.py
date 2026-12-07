@@ -61,9 +61,16 @@ def main(argv=None):
         overrides={k:v for k,v in (("fee_bps",a.fee_bps),("slippage_bps",a.slippage_bps),("cost_reference",a.cost_reference),("learning_mode",a.learning_mode)) if v is not None}
         cfg=None if st.load()[1] else config.build(f.source,f.interval_min,overrides)
         records=news.load_journal(private(a.news_journal,True)) if a.news_journal else None
-        t=engine.Trader(st,f,cfg,records)
+        t=engine.Trader(st,f,cfg,records);stale=False
         while True:
             n=t.run(a.max_bars);write_reports(st,a.reports_dir)
+            if a.follow and not a.synthetic:
+                # Watchdog: no new closed bar for 2 intervals -> journal it; entries cannot happen without new bars.
+                step=t.feed.step;late=int(time.time())-(t.state["cursor_ts"]+step)
+                if n==0 and late>2*step and not stale:
+                    stale=True;st.note([{"ts":int(time.time()),"kind":"feed_stale","late_seconds":late,"reason":"no_new_closed_bar"}])
+                elif n>0 and stale:
+                    stale=False;st.note([{"ts":int(time.time()),"kind":"feed_resumed","reason":"new_closed_bar"}])
             v=engine.view(st)
             print(json.dumps({"processed_bars":n,"equity_eur":v["equity_eur"],"orders":v["orders"],"halt":v["halt"],"kill":v["kill"],"cursor_ts":v["cursor_ts"]}))
             if not a.follow:break

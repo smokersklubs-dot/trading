@@ -46,6 +46,10 @@ class Store:
             if snapshot:self.db.execute("INSERT OR REPLACE INTO snapshots(ts,body) VALUES(?,?)",(snapshot["ts"],json.dumps(snapshot,allow_nan=False)))
             for kind,day,body in reports:
                 self.db.execute("INSERT OR REPLACE INTO reports(kind,day,body) VALUES(?,?,?)",(kind,day,json.dumps(body,allow_nan=False)))
+    def note(self,events):
+        """Append operational events (e.g. feed staleness) without touching the trading state."""
+        with self.db:self.db.executemany("INSERT INTO events(ts,kind,body) VALUES(?,?,?)",
+                                         [(e["ts"],e["kind"],json.dumps(e,allow_nan=False)) for e in events])
     def request(self,kind,arg=None):
         if kind not in CONTROLS:raise ValueError("Unknown control")
         with self.db:self.db.execute("INSERT INTO controls(kind,arg,at) VALUES(?,?,?)",(kind,arg,int(time.time())))

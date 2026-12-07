@@ -20,8 +20,10 @@ def evaluate_close(state,cfg,events,day):
     if start>0 and 1-eq/start>=D(cfg["daily_loss_limit"]) and not state["daily_block"]:
         state["daily_block"]=True;events.append({"kind":"risk_block","reason":"daily_loss_limit"})
 
-def entry_refusal(state,cfg,bot,symbol,news_block,data_ok):
-    """Return a reason string to refuse a new entry, or None to allow it."""
+def entry_refusal(state,cfg,bot,symbol,news_block,data_ok,market=None):
+    """Return a reason string to refuse a new entry, or None to allow it.
+    `market` carries closed-bar context: vol_ratio per symbol, BTC/ETH correlation, regime, evidence."""
+    m=market or {}
     p=state["portfolio"];b=state["bots"][bot]
     if state["kill"]:return "operator_kill_switch"
     if state["halt"]:return "global_halted"
@@ -29,6 +31,9 @@ def entry_refusal(state,cfg,bot,symbol,news_block,data_ok):
     if not data_ok:return "data_gap_or_stale"
     if state["daily_block"]:return "daily_loss_limit"
     if news_block:return "news_risk:"+news_block
+    vr=(m.get("vol_ratio") or {}).get(symbol)
+    if vr is not None and vr>float(cfg["vol_spike_ratio"]):return "excessive_volatility"
+    if cfg["regime_filter"] and m.get("regime_unfavourable"):return "regime_unfavourable"
     eq=pf.equity(p);budget=eq*D(cfg["slot_fraction"])
     if budget<=0:return "no_budget"
     if budget>D(p["cash"]):return "insufficient_cash"
@@ -36,6 +41,9 @@ def entry_refusal(state,cfg,bot,symbol,news_block,data_ok):
     post=eq-budget*D(cfg["fee_bps"]+cfg["slippage_bps"])/10000
     if pf.marked(p)+budget>post*D(cfg["max_exposure"]):return "max_exposure"
     if pf.symbol_value(p,symbol)+budget>post*D(cfg["symbol_cap"]):return "symbol_cap"
+    c=m.get("correlation")
+    if c is not None and c>=float(cfg["correlation_threshold"]) and pf.marked(p)+budget>post*D(cfg["correlated_exposure_cap"]):
+        return "correlated_exposure"
     return None
 
 def must_exit(state,bot):

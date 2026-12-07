@@ -1,7 +1,7 @@
 import os,tempfile,unittest
 from decimal import Decimal as D
 from market_v20.fixtures import known_effect,fixture
-from trader import config,market,store,engine,portfolio as pf,risk,news
+from trader import config,market,store,engine,portfolio as pf,risk,news,decision as dm
 
 def feed(series=None,name="demo-effect"):
     return market.Feed("synthetic_fixture",1440,series or (known_effect() if name=="demo-effect" else fixture()),"test")
@@ -150,6 +150,38 @@ class TraderTests(Base):
         import datetime as dt
         self.assertTrue(all(dt.date.fromisoformat(d).isoweekday()==7 for d in w))
         self.assertEqual(st.report("monthly",m[-1])["kind"],"monthly")
+
+    def test_decision_context_reads_closed_bars_only(self):
+        a=known_effect();i=200
+        r=dm.regime(a["BTC"],i,1440,500);v=dm.vol_ratio(a["BTC"],i,500);c=dm.correlation(a["BTC"],a["ETH"],i,500)
+        for k in range(i,len(a["BTC"])):
+            for x in ("BTC","ETH"):a[x][k]=tuple([a[x][k][0]]+[y*5 for y in a[x][k][1:5]]+[a[x][k][5]])
+        self.assertEqual((r,v,c),(dm.regime(a["BTC"],i,1440,500),dm.vol_ratio(a["BTC"],i,500),dm.correlation(a["BTC"],a["ETH"],i,500)))
+        self.assertIsNone(dm.vol_ratio(a["BTC"],i,50));self.assertIsNone(dm.regime(a["BTC"],i,1440,10))
+
+    def test_volatility_correlation_and_regime_refusals(self):
+        cfg=config.build("synthetic_fixture",1440)
+        s={"portfolio":pf.new("10000"),"kill":False,"halt":None,"daily_block":False,
+           "bots":{"trend":{"status":"active"}}}
+        self.assertIsNone(risk.entry_refusal(s,cfg,"trend","BTC",None,True,{}))
+        self.assertEqual(risk.entry_refusal(s,cfg,"trend","BTC",None,True,{"vol_ratio":{"BTC":3.0}}),"excessive_volatility")
+        self.assertEqual(risk.entry_refusal(s,cfg,"trend","BTC",None,True,{"regime_unfavourable":True}),"regime_unfavourable")
+        p=s["portfolio"];p["positions"]["x:ETH"]={"bot":"x","symbol":"ETH","qty":"42","basis":"4200"};p["marks"]={"ETH":"100","BTC":"100"};p["cash"]="5800"
+        self.assertEqual(risk.entry_refusal(s,cfg,"trend","BTC",None,True,{"correlation":0.9}),"correlated_exposure")
+        self.assertIsNone(risk.entry_refusal(s,cfg,"trend","BTC",None,True,{"correlation":0.5}))
+        ev={"regime_bars":{"bear":40,"bull":10},"regime_bar_bps":{"bear":-3.0,"bull":-9.0}}
+        self.assertTrue(dm.regime_unfavourable(ev,"bear",30));self.assertFalse(dm.regime_unfavourable(ev,"bull",30))
+        self.assertFalse(dm.regime_unfavourable(ev,"range",30));self.assertFalse(dm.regime_unfavourable(None,"bear",30))
+
+    def test_view_exposes_evidence_market_and_unconnected_feed(self):
+        st,t=self.session();t.run(60);v=engine.view(st)
+        self.assertFalse(v["feed"]["connected_live"]);self.assertEqual(v["feed"]["mode"],"synthetic_fixture")
+        self.assertIn("regime",v["market"])
+        for b in v["bots"]:
+            if b["variant"]:self.assertEqual(b["evidence"]["basis"],"in_sample_development_window")
+        buys=[e for e in st.events(10**6,kinds=("decision",)) if e["intent"]=="buy"]
+        self.assertTrue(buys)
+        for e in buys:self.assertEqual(e["size_eur"],e["max_loss_eur"]);self.assertIn("next open",e["exit_plan"])
 
     def test_session_never_mixes_sources(self):
         st,t=self.session();t.run(5);st.close()

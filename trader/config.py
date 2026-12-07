@@ -13,6 +13,11 @@ DEFAULTS={
  "daily_loss_limit":"0.03", # entries refused for the rest of the UTC day
  "bot_loss_limit":"0.02",   # bot cumulative realized loss / initial -> bot disabled (human reactivation)
  "max_consecutive_losses":3,# drift detection -> bot disabled (owner LIMITS: quarantine after 3)
+ "vol_spike_ratio":"2.5",   # recent/baseline realised volatility above this -> no new entry
+ "correlation_threshold":"0.80", # BTC/ETH return correlation at or above this -> combined cap below
+ "correlated_exposure_cap":"0.45",
+ "regime_filter":True,      # refuse entries in a regime where the variant lost in-sample
+ "regime_min_bars":30,
  "warmup_days":120,         # history used for the initial selection, never traded
  "learning_window_days":180,
  "learning_every_days":30,

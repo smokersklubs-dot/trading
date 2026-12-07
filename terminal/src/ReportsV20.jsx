@@ -25,7 +25,7 @@ function SeriesChart({series,t,id}){
   <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{height:H}} role="img" aria-label={`Équité de ${fr(eq[0])} à ${fr(eq.at(-1))} euros sur ${series.length} instantanés`}>
    <defs><linearGradient id="qm-rep-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={down?'#FF9298':'#75D8AA'} stopOpacity=".18"/><stop offset="1" stopColor={down?'#FF9298':'#75D8AA'} stopOpacity="0"/></linearGradient></defs>
    {ticks.map(v=><line key={v} x1="0" x2={W} y1={y(v)} y2={y(v)} stroke="#16222A" vectorEffect="non-scaling-stroke"/>)}
-   {fees.map((f,i)=>f==null?null:<rect key={i} x={Math.min(W-30,Math.max(0,xs[i]-15))} width="30" y={H-f/maxFee*90*t} height={f/maxFee*90*t} rx="4" fill="var(--sg-warning)" opacity=".7"/>)}
+   {fees.map((f,i)=>f==null||!(f>0)?null:<rect key={i} x={Math.min(W-30,Math.max(0,xs[i]-15))} width="30" y={H-f/maxFee*90*t} height={f/maxFee*90*t} rx="4" fill="var(--sg-warning)" opacity=".7"/>)}
    <path className="qm-fade" d={path+` L${xs.at(-1)} ${H} L0 ${H} Z`} fill="url(#qm-rep-grad)"/>
    <path className="qm-draw" d={path} fill="none" stroke={stroke} strokeWidth="2.4" vectorEffect="non-scaling-stroke"/>
   </svg>

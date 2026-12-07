@@ -8,6 +8,7 @@ paper mode when learning_mode == "auto_paper" (journaled either way).
 """
 from market_v20.rules import catalog,build,GROUPS,WARMUP
 from market_v20.tournament import simulate,regimes,SYMBOLS,INITIAL
+from .decision import evidence
 
 def select(series,end,cfg):
     """Choose at most one variant per bot from bars [end-window, end). Never reads bar `end`."""
@@ -27,10 +28,13 @@ def select(series,end,cfg):
         z=simulate(window,sig,{item["bot"]:item["id"]},WARMUP,n,stress,labels)
         ok=not a["risk_halted"] and not z["risk_halted"] and min(a["ending_eur"],z["ending_eur"])>INITIAL and z["orders"]>=cfg["min_dev_orders"]
         score=min(a["return_pct"],z["return_pct"])-max(a["max_drawdown_pct"],z["max_drawdown_pct"])
-        rows.append({"id":item["id"],"bot":item["bot"],"eligible":ok,"score":round(score,6),"stress_return_pct":round(z["return_pct"],6),"stress_orders":z["orders"]})
+        rows.append({"id":item["id"],"bot":item["bot"],"eligible":ok,"score":round(score,6),"stress_return_pct":round(z["return_pct"],6),"stress_orders":z["orders"],"_ev":(a,z)})
     chosen={}
     for bot,_ in GROUPS:
         el=sorted((r for r in rows if r["bot"]==bot and r["eligible"]),key=lambda r:(-r["score"],r["id"]))
         if el:chosen[bot]=el[0]["id"]
-    return {"selected":chosen,"evaluated":len(rows),"eligible":sum(r["eligible"] for r in rows),
+    win=[window["BTC"][WARMUP][0],window["BTC"][-1][0]]
+    ev={r["bot"]:evidence(*r["_ev"],win) for r in rows if chosen.get(r["bot"])==r["id"]}
+    for r in rows:r.pop("_ev")
+    return {"selected":chosen,"evidence":ev,"evaluated":len(rows),"eligible":sum(r["eligible"] for r in rows),
             "window":[window["BTC"][WARMUP][0],window["BTC"][-1][0]],"top":sorted(rows,key=lambda r:-r["score"])[:10],"reason":None}

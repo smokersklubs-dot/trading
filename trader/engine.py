@@ -9,7 +9,7 @@ from decimal import Decimal as D
 from market_v20.rules import catalog,flags,GROUPS,NAMES,WARMUP
 from market_v20.tournament import SYMBOLS
 from reporting.report import build as build_report
-from . import ENGINE,FENCES,portfolio as pf,risk,learning,news as newsmod
+from . import ENGINE,FENCES,portfolio as pf,risk,learning,news as newsmod,decision as dm
 from .market import contiguous_tail
 
 VARIANTS={c["id"]:c for c in catalog()}
@@ -65,7 +65,7 @@ class Trader:
         self.state={"engine":ENGINE,"source":f.source,"interval_min":f.interval_min,"created_at":int(time.time()),
             "cursor_index":start-1,"cursor_ts":f.ts(start-1),"portfolio":pf.new(cfg["initial_eur"]),
             "peak":cfg["initial_eur"],"max_drawdown_pct":"0","day":None,"day_start_equity":cfg["initial_eur"],
-            "daily_block":False,"halt":None,"kill":False,"selection":dict(sel["selected"]),
+            "daily_block":False,"halt":None,"kill":False,"selection":dict(sel["selected"]),"evidence":sel.get("evidence",{}),"market":None,
             "bots":{b:{"status":"active","realized":"0","closed":0,"wins":0,"losses":0,"consecutive_losses":0,"disabled_reason":None} for b in BOTS},
             "learning":{"last_ts":f.ts(start-1),"proposal":None,"runs":1,"applied":1},
             "stats":{"bars":0,"entries":0,"exits":0,"refusals":{},"abstentions":0,"gaps":0},
@@ -89,7 +89,7 @@ class Trader:
             elif kind in ("approve_learning","reject_learning"):
                 prop=s["learning"]["proposal"]
                 if not prop:events.append({"kind":"control_ignored","control":kind,"reason":"no_pending_proposal"});continue
-                if kind=="approve_learning":self._apply_selection(prop["selected"],"operator_approved",events)
+                if kind=="approve_learning":self._apply_selection(prop["selected"],"operator_approved",events,prop.get("evidence"))
                 else:events.append({"kind":"learning_rejected","proposal_ts":prop["ts"]})
                 s["learning"]["proposal"]=None
             elif kind in ("reactivate_bot","pause_bot"):
@@ -100,8 +100,9 @@ class Trader:
                 events.append({"kind":kind,"bot":arg})
         self.store.mark_controls(done)
 
-    def _apply_selection(self,selected,how,events):
+    def _apply_selection(self,selected,how,events,evidence=None):
         old=self.state["selection"];self.state["selection"]=dict(selected);self.state["learning"]["applied"]+=1
+        self.state["evidence"]=dict(evidence or {})
         events.append({"kind":"selection_applied","how":how,"previous":old,"selected":selected})
 
     # ---- one bar ----------------------------------------------------------------------
@@ -116,12 +117,29 @@ class Trader:
         tail=contiguous_tail(f.series["BTC"],i,step)
         nb=newsmod.block(self.news,cfg["news_block_topics"],cfg["news_block_hours"],ts)
         fee,slip=cfg["fee_bps"],cfg["slippage_bps"]
-        exits=[];entries=[];basis=f.ts(i-1)
+        ok=not gap
+        mk={"ts":ts,"regime":dm.regime(f.series["BTC"],i,f.interval_min,tail) if ok else None,
+            "vol_ratio":{x:(dm.vol_ratio(f.series[x],i,tail) if ok else None) for x in SYMBOLS},
+            "correlation":dm.correlation(f.series["BTC"],f.series["ETH"],i,tail) if ok else None}
+        s["market"]={"ts":ts,"regime":mk["regime"],"correlation":None if mk["correlation"] is None else round(mk["correlation"],4),
+                     "vol_ratio":{x:None if v is None else round(v,4) for x,v in mk["vol_ratio"].items()},"news_block":nb}
+        exits=[];entries=[];basis=f.ts(i-1);evid=s.setdefault("evidence",{})
+        def why_now(bot,intent):
+            e=evid.get(bot) or {}
+            return {"regime":mk["regime"],"regime_bar_bps":(e.get("regime_bar_bps") or {}).get(mk["regime"]),
+                    "in_sample_net_per_trade_pct":e.get("net_per_trade_pct"),"in_sample_win_rate_pct":e.get("win_rate_pct"),
+                    "in_sample_average_loss_pct":e.get("average_loss_pct")}
         def decide(bot,sym,ident,fl,held,intent,reason):
             # Normalised intent (never an order): every selected slot is journaled, abstentions included.
-            events.append({"kind":"decision","bot":bot,"symbol":sym,"variant":ident,"signal":fl,"held":held,
+            ev={"kind":"decision","bot":bot,"symbol":sym,"variant":ident,"signal":fl,"held":held,
                 "intent":intent,"reason":reason,"decision_basis_ts":basis,"fill_at":"next_open",
-                "cost_bps":[fee,slip],"expected_net_return":None,"forecast_status":"not_calibrated"})
+                "cost_bps":[fee,slip],"expected_net_return":None,"forecast_status":"not_calibrated",
+                "context":{**why_now(bot,intent),"volatility_ratio":None if mk["vol_ratio"][sym] is None else round(mk["vol_ratio"][sym],4)}}
+            if intent=="buy":
+                size=pf.equity(p)*D(cfg["slot_fraction"])
+                ev.update(size_eur=pf.fmt(size.quantize(D("0.01"))),max_loss_eur=pf.fmt(size.quantize(D("0.01"))),
+                          exit_plan="rule keep-bit off, kill, halt or bot disabled -> sell at next open (no guaranteed stop price)")
+            events.append(ev)
         for bot in BOTS:
             ident=s["selection"].get(bot);n=VARIANTS[ident]["window_bars"] if ident else None
             for sym in SYMBOLS:
@@ -145,7 +163,8 @@ class Trader:
                 s["stats"]["exits"]+=1;risk.after_trade(s,cfg,fill,events)
                 events.append({"kind":"sell_fill",**fill,"variant":ident,"signal":fl})
         for bot,sym,ident,fl in entries:
-            why=risk.entry_refusal(s,cfg,bot,sym,nb,not gap) or ("symbol_exit_same_bar" if sym in sold else None)
+            mkb={**mk,"regime_unfavourable":dm.regime_unfavourable(evid.get(bot),mk["regime"],cfg["regime_min_bars"])}
+            why=risk.entry_refusal(s,cfg,bot,sym,nb,not gap,mkb) or ("symbol_exit_same_bar" if sym in sold else None)
             if why:
                 s["stats"]["refusals"][why]=s["stats"]["refusals"].get(why,0)+1
                 events.append({"kind":"refused","bot":bot,"symbol":sym,"variant":ident,"reason":why});continue
@@ -159,10 +178,11 @@ class Trader:
         # Learning: trailing window ending at this closed bar; effective from the next bar.
         if ts-s["learning"]["last_ts"]>=cfg["learning_every_days"]*DAY:
             sel=learning.select(f.series,i+1,cfg);s["learning"]["last_ts"]=ts;s["learning"]["runs"]+=1
-            prop={"ts":ts,"selected":sel["selected"],"eligible":sel.get("eligible"),"evaluated":sel["evaluated"],"window":sel["window"],"reason":sel["reason"],"top":sel.get("top",[])[:5]}
-            events.append({"kind":"learning_run",**{k:v for k,v in prop.items() if k!="top"},"mode":cfg["learning_mode"],"changes":sel["selected"]!=s["selection"]})
-            if sel["selected"]!=s["selection"]:
-                if cfg["learning_mode"]=="auto_paper":self._apply_selection(sel["selected"],"auto_paper",events)
+            prop={"ts":ts,"selected":sel["selected"],"evidence":sel.get("evidence",{}),"eligible":sel.get("eligible"),"evaluated":sel["evaluated"],"window":sel["window"],"reason":sel["reason"],"top":sel.get("top",[])[:5]}
+            events.append({"kind":"learning_run",**{k:v for k,v in prop.items() if k not in ("top","evidence")},"mode":cfg["learning_mode"],"changes":sel["selected"]!=s["selection"]})
+            if sel["selected"]==s["selection"]:s["evidence"]=sel.get("evidence",{})   # same variants, refreshed evidence
+            else:
+                if cfg["learning_mode"]=="auto_paper":self._apply_selection(sel["selected"],"auto_paper",events,sel.get("evidence"))
                 else:s["learning"]["proposal"]=prop
         s["cursor_index"]=i;s["cursor_ts"]=ts;s["stats"]["bars"]+=1
         if "history_sha" in s:s["history_sha"]=chain(s["history_sha"],f,i)
@@ -206,6 +226,14 @@ class Trader:
                   "news":newsmod.summary(self.news,self.cfg["news_block_topics"],self.cfg["news_block_hours"],s["cursor_ts"])}
         return build_report(snaps,kind,day,now=s["cursor_ts"]+self.feed.step,services=services,research=research)
 
+def feed_status(s,feed,store):
+    """No live market connection exists in this engine: say exactly what feeds it."""
+    close=s["cursor_ts"]+s["interval_min"]*60
+    stale=store.events(1,kinds=("feed_stale","feed_resumed"))
+    return {"connected_live":False,"mode":{"synthetic_fixture":"synthetic_fixture","historical_replay":"local_reviewed_files"}.get(s["source"],s["source"]),
+            "last_bar_close_ts":close,"stale":bool(stale and stale[0]["kind"]=="feed_stale"),
+            "note":"Bars come from local files or a fixture; no exchange connection, no download."}
+
 def view(store):
     """Read-only status for the terminal/API. Never mutates the session."""
     cursor,s=store.load()
@@ -220,13 +248,14 @@ def view(store):
             bots.append({"bot":b,"status":info["status"],"variant":s["selection"].get(b),"realized_eur":info["realized"],
                          "unrealized_eur":pf.fmt(latent),"closed":info["closed"],"wins":info["wins"],"losses":info["losses"],
                          "consecutive_losses":info["consecutive_losses"],"disabled_reason":info["disabled_reason"],
-                         "positions":[v["symbol"] for v in pos]})
+                         "positions":[v["symbol"] for v in pos],"evidence":(s.get("evidence") or {}).get(b)})
         return {"engine":s["engine"],"source":s["source"],"label":feed.get("label"),"interval_min":s["interval_min"],
             "cursor_ts":s["cursor_ts"],"initial_eur":p["initial"],"equity_eur":pf.fmt(eq),"cash_eur":p["cash"],
             "marked_exposure_eur":pf.fmt(pf.marked(p)),"realized_eur":p["realized"],"unrealized_eur":pf.fmt(pf.unrealized(p)),
             "fees_eur":p["fees"],"slippage_eur":p["slippage"],"orders":p["orders"],"max_drawdown_pct":s["max_drawdown_pct"],
             "halt":s["halt"],"kill":s["kill"],"daily_block":s["daily_block"],"selection":s["selection"],"bots":bots,
-            "positions":list(p["positions"].values()),"marks":p["marks"],"stats":s["stats"],
+            "positions":list(p["positions"].values()),"marks":p["marks"],"stats":s["stats"],"market":s.get("market"),
+            "feed":feed_status(s,feed,store),
             "learning":{"mode":cfg["learning_mode"],"runs":s["learning"]["runs"],"applied":s["learning"]["applied"],"proposal":s["learning"]["proposal"]},
-            "limits":{k:cfg[k] for k in ("slot_fraction","max_exposure","symbol_cap","drawdown_halt","daily_loss_limit","bot_loss_limit","max_consecutive_losses","fee_bps","slippage_bps","cost_reference")},
+            "limits":{k:cfg.get(k) for k in ("slot_fraction","max_exposure","symbol_cap","drawdown_halt","daily_loss_limit","bot_loss_limit","max_consecutive_losses","vol_spike_ratio","correlation_threshold","correlated_exposure_cap","regime_filter","fee_bps","slippage_bps","cost_reference")},
             **FENCES}
