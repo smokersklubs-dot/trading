@@ -28,7 +28,7 @@ def timestamp_ns(s):
     return value
 
 def check(e):
-    if set(e)!={"schema","source","symbol","session","seq","kind","event_ns","recv_ns","payload"} or e["schema"]!=1:
+    if set(e)!={"schema","source","symbol","session","seq","kind","event_ns","recv_ns","payload"} or type(e["schema"]) is not int or e["schema"]!=1:
         raise ValueError("Invalid envelope")
     if e["source"] not in SOURCES or e["symbol"] not in SYMBOLS or e["kind"] not in KINDS:raise ValueError("Invalid event identity")
     if not isinstance(e["session"],str) or str(uuid.UUID(e["session"]))!=e["session"]:raise ValueError("Invalid session")

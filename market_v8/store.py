@@ -9,6 +9,8 @@ MAX_CHUNKS=512
 MAX_EVENT_BYTES=65536
 MAX_CHUNK_BYTES=64*1024*1024
 MAX_CAPTURE_BYTES=512*1024*1024
+MAX_LOGICAL=64*1024*1024
+MAX_EVENTS=50000
 MIN_FREE=256*1024*1024
 
 def sha(path):
@@ -36,7 +38,7 @@ class Writer:
         self.root=safe_root(root)
         if str(uuid.UUID(session))!=session:raise ValueError("Invalid session")
         self.path=self.root/session;self.path.mkdir(mode=0o700)
-        self.session=session;self.last=0;self.bytes=0;self.chunks=0;self.identity=None
+        self.session=session;self.last=0;self.bytes=0;self.chunks=0;self.identity=None;self.logical_bytes=0
         self.con=db()
         self.con.execute("CREATE TABLE events(seq BIGINT, source VARCHAR, symbol VARCHAR, kind VARCHAR, event_ns BIGINT, recv_ns BIGINT, envelope VARCHAR)")
     def close(self):self.con.close()
@@ -51,13 +53,16 @@ class Writer:
             ident=key;raw=canonical(e)
             if len(raw)>MAX_EVENT_BYTES:raise ValueError("Event too large")
             rows.append((e["seq"],e["source"],e["symbol"],e["kind"],e["event_ns"],e["recv_ns"],raw.decode()))
+        logical=sum(len(r[6].encode()) for r in rows)
+        if expected>MAX_EVENTS or self.logical_bytes+logical>MAX_LOGICAL:raise ValueError('Logical archive budget')
         if shutil.disk_usage(self.path).free<MIN_FREE:raise ValueError("Disk reserve reached")
         temp=Path(tempfile.mkdtemp(prefix=".pending-",dir=self.path))
         try:
             p=temp/"events.parquet";self.con.execute("DELETE FROM events")
             self.con.executemany("INSERT INTO events VALUES (?,?,?,?,?,?,?)",rows)
-            # Fixed local path, parameterized SQL (no user-supplied SQL).
-            self.con.execute("COPY (SELECT * FROM events ORDER BY seq) TO ? (FORMAT PARQUET, COMPRESSION ZSTD)",[str(p)])
+            # Quote a locally generated filesystem path; no HTTP-supplied SQL.
+            filename=str(p).replace("'","''")
+            self.con.execute("COPY (SELECT * FROM events ORDER BY seq) TO '"+filename+"' (FORMAT PARQUET, COMPRESSION ZSTD)")
             size=p.stat().st_size
             if size>MAX_CHUNK_BYTES or self.bytes+size>MAX_CAPTURE_BYTES:raise ValueError("Capture byte budget")
             flush_file(p)
@@ -67,7 +72,7 @@ class Writer:
             dest=self.path/f"{self.last+1:020d}"
             if dest.exists():raise ValueError("Immutable chunk collision")
             os.rename(temp,dest);fsync_dir(self.path)
-            self.last=expected;self.identity=ident;self.bytes+=size;self.chunks+=1
+            self.last=expected;self.identity=ident;self.bytes+=size;self.chunks+=1;self.logical_bytes+=logical
             return m
         finally:
             if temp.exists():shutil.rmtree(temp)
@@ -78,7 +83,7 @@ def verify(path):
     dirs=sorted(path.iterdir())
     if not dirs or len(dirs)>MAX_CHUNKS or any(x.is_symlink() or not re.fullmatch(r"[0-9]{20}",x.name) or not x.is_dir() for x in dirs):
         raise ValueError("Uncommitted or invalid chunk directory")
-    events=[];manifests=[];total=0
+    events=[];manifests=[];total=0;logical=0
     con=db()
     try:
         for d in dirs:
@@ -90,6 +95,8 @@ def verify(path):
             rows=con.execute("SELECT seq,source,symbol,kind,event_ns,recv_ns,envelope FROM read_parquet(?) ORDER BY seq LIMIT 1025",[str(p)]).fetchall()
             if len(rows)!=m["rows"] or hashlib.sha256(b"\n".join(r[6].encode() for r in rows)).hexdigest()!=m["logical_sha256"]:raise ValueError("Logical integrity failure")
             for r in rows:
+                logical+=len(r[6].encode())
+                if len(events)>=MAX_EVENTS or logical>MAX_LOGICAL or len(r[6].encode())>MAX_EVENT_BYTES:raise ValueError("Logical archive budget")
                 e=check(json.loads(r[6]))
                 if tuple(e[k] for k in ("seq","source","symbol","kind","event_ns","recv_ns"))!=r[:6] or e["seq"]!=len(events)+1 or e["session"]!=m["session"] or (e["source"],e["symbol"])!=(m["source"],m["symbol"]):raise ValueError("Column/envelope mismatch")
                 if events and ((e["source"],e["symbol"])!=(events[0]["source"],events[0]["symbol"]) or e["recv_ns"]<events[-1]["recv_ns"]):raise ValueError("Capture identity or clock mismatch")

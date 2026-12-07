@@ -72,10 +72,10 @@ def summarize(path):
     for e in events:
         try:book.apply(e)
         except ValueError:invalid+=1
-        if book.valid:
+        if book.valid and e["kind"].startswith("book_"):
             last_book={"bids":book.levels("bids"),"asks":book.levels("asks"),"observed_ns":str(e["recv_ns"])}
     counts=Counter(e["kind"] for e in events)
-    clean=first["kind"]=="start" and last["kind"]=="end" and not counts["gap"] and invalid==0 and book.verified>0
+    clean=first["kind"]=="start" and last["kind"]=="end" and counts["start"]==counts["end"]==1 and not counts["gap"] and invalid==0 and book.verified>0
     bars={}
     if clean:
         try:bars=aggregate(events)
@@ -98,7 +98,10 @@ def publish(root,report):
     dest=root/("status-"+report["symbol"].replace("/","-")+".json")
     fd,name=tempfile.mkstemp(prefix=".status-",dir=root)
     try:
-        with os.fdopen(fd,"wb") as f:f.write(canonical(report));f.flush();os.fsync(f.fileno())
+        with os.fdopen(fd,"wb") as f:
+            # Summary is intended for the existing local read-only terminal mount.
+            # Raw session directories remain mode 0700.
+            os.fchmod(f.fileno(),0o644);f.write(canonical(report));f.flush();os.fsync(f.fileno())
         os.replace(name,dest);fsync_dir(root)
     finally:
         if os.path.exists(name):os.unlink(name)
