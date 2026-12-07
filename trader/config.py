@@ -8,11 +8,11 @@ DEFAULTS={
  "cost_reference":None,
  "slot_fraction":"0.05",    # entry budget per (bot, symbol) as a share of equity (10 bots x 2 symbols)
  "max_exposure":"0.60",     # total marked exposure / equity
- "symbol_cap":"0.35",       # marked exposure per symbol / equity
+ "symbol_cap":"0.30",       # marked exposure per symbol / equity (owner LIMITS, market_v20.paper_runtime)
  "drawdown_halt":"0.10",    # global, latched; exits at next open (not a guaranteed stop price)
  "daily_loss_limit":"0.03", # entries refused for the rest of the UTC day
  "bot_loss_limit":"0.02",   # bot cumulative realized loss / initial -> bot disabled (human reactivation)
- "max_consecutive_losses":5,# drift detection -> bot disabled
+ "max_consecutive_losses":3,# drift detection -> bot disabled (owner LIMITS: quarantine after 3)
  "warmup_days":120,         # history used for the initial selection, never traded
  "learning_window_days":180,
  "learning_every_days":30,

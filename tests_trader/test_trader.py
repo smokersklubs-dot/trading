@@ -120,6 +120,37 @@ class TraderTests(Base):
         for e in runs:
             if e["window"]:self.assertLess(e["window"][1],e["ts"]+1)        # trained only on closed past bars
 
+    def test_decisions_journaled_and_no_same_bar_reentry(self):
+        st,t=self.session();t.run()
+        ev=list(reversed(st.events(10**7)))
+        dec=[e for e in ev if e["kind"]=="decision"]
+        self.assertTrue(dec)
+        self.assertEqual({e["intent"] for e in dec}-{"buy","sell","hold","abstain"},set())
+        for e in dec:
+            self.assertLess(e["decision_basis_ts"],e["ts"]);self.assertIsNone(e["expected_net_return"])
+            self.assertEqual(e["forecast_status"],"not_calibrated")
+        buys=sum(1 for e in ev if e["kind"]=="buy_fill");intents=sum(1 for e in dec if e["intent"]=="buy")
+        refused=sum(1 for e in ev if e["kind"]=="refused");self.assertEqual(intents,buys+refused)
+        by_ts={}
+        for e in ev:
+            if e["kind"] in ("buy_fill","sell_fill"):by_ts.setdefault((e["ts"],e["symbol"]),set()).add(e["kind"])
+        self.assertFalse([k for k,v in by_ts.items() if v=={"buy_fill","sell_fill"}])
+
+    def test_changed_processed_history_is_refused(self):
+        st,t=self.session();t.run(40);cut=t.state["cursor_index"];st.close()
+        b=known_effect();b["ETH"][cut-3]=tuple(list(b["ETH"][cut-3][:4])+[b["ETH"][cut-3][4]*1.01,b["ETH"][cut-3][5]])
+        with self.assertRaises(ValueError):engine.Trader(store.Store(os.path.join(self.dir,"t.db")),feed(b))
+        b=known_effect();b["ETH"][cut+5]=tuple(list(b["ETH"][cut+5][:4])+[b["ETH"][cut+5][4]*1.01,b["ETH"][cut+5][5]])
+        engine.Trader(store.Store(os.path.join(self.dir,"t.db")),feed(b))   # future bars may still arrive/change
+
+    def test_weekly_and_monthly_reports(self):
+        st,t=self.session();t.run()
+        w=st.report_days(400,"weekly");m=st.report_days(400,"monthly")
+        self.assertTrue(w);self.assertTrue(m)
+        import datetime as dt
+        self.assertTrue(all(dt.date.fromisoformat(d).isoweekday()==7 for d in w))
+        self.assertEqual(st.report("monthly",m[-1])["kind"],"monthly")
+
     def test_session_never_mixes_sources(self):
         st,t=self.session();t.run(5);st.close()
         st=store.Store(os.path.join(self.dir,"t.db"))

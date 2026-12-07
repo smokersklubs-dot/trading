@@ -4,7 +4,7 @@ Timing (same convention as the V20 tournament, no lookahead):
   processing bar i = decisions from bars <= i-1 (closed), fills at bar i OPEN,
   mark-to-market and risk at bar i CLOSE. A halt raised at a close exits at the next open.
 """
-import datetime as dt,time
+import datetime as dt,time,hashlib,json
 from decimal import Decimal as D
 from market_v20.rules import catalog,flags,GROUPS,NAMES,WARMUP
 from market_v20.tournament import SYMBOLS
@@ -18,6 +18,25 @@ BOTS=tuple(b for b,_ in GROUPS)
 DAY=86400
 
 def utc_day(ts):return dt.datetime.fromtimestamp(ts,dt.timezone.utc).date().isoformat()
+
+def chain(prev,feed,i):
+    """Hash chain over every observed bar (both symbols) the session has used."""
+    row=json.dumps([feed.ts(i)]+[list(feed.series[s][i]) for s in SYMBOLS],separators=(",",":"))
+    return hashlib.sha256((prev+row).encode()).hexdigest()
+
+def history_sha(feed,upto_ts):
+    h=""
+    for i in range(len(feed)):
+        if feed.ts(i)>upto_ts:break
+        h=chain(h,feed,i)
+    return h
+
+def period_ends(day):
+    """Weekly report on Sundays (ISO week end), monthly report on the last day of the month."""
+    d=dt.date.fromisoformat(day);out=[]
+    if d.isoweekday()==7:out.append("weekly")
+    if (d+dt.timedelta(days=1)).day==1:out.append("monthly")
+    return out
 
 class Trader:
     def __init__(self,store,feed,cfg=None,news_records=None):
@@ -33,6 +52,8 @@ class Trader:
             meta=store.meta("feed")
             if meta["source"]!=feed.source or meta["interval_min"]!=feed.interval_min:
                 raise ValueError("This session was created with another data source/interval; never mixed")
+            if "history_sha" in state and history_sha(feed,state["cursor_ts"])!=state["history_sha"]:
+                raise ValueError("Bars already processed by this session have changed: refusing to continue (use a new session)")
 
     # ---- session start: initial selection on warm-up history (never traded) -------------
     def _init(self):
@@ -47,7 +68,8 @@ class Trader:
             "daily_block":False,"halt":None,"kill":False,"selection":dict(sel["selected"]),
             "bots":{b:{"status":"active","realized":"0","closed":0,"wins":0,"losses":0,"consecutive_losses":0,"disabled_reason":None} for b in BOTS},
             "learning":{"last_ts":f.ts(start-1),"proposal":None,"runs":1,"applied":1},
-            "stats":{"bars":0,"entries":0,"exits":0,"refusals":{},"abstentions":0,"gaps":0}}
+            "stats":{"bars":0,"entries":0,"exits":0,"refusals":{},"abstentions":0,"gaps":0},
+            "history_sha":history_sha(f,f.ts(start-1))}
         last=f.series["BTC"][start-1];self.state["portfolio"]["marks"]={s:pf.fmt(pf.dec(f.series[s][start-1][4])) for s in SYMBOLS}
         ev=[{"ts":last[0],"kind":"session_started","source":f.source,"interval_min":f.interval_min,"label":f.label,**FENCES},
             {"ts":last[0],"kind":"initial_selection","selected":sel["selected"],"eligible":sel.get("eligible"),"evaluated":sel["evaluated"],"window":sel["window"],"reason":sel["reason"]}]
@@ -94,7 +116,12 @@ class Trader:
         tail=contiguous_tail(f.series["BTC"],i,step)
         nb=newsmod.block(self.news,cfg["news_block_topics"],cfg["news_block_hours"],ts)
         fee,slip=cfg["fee_bps"],cfg["slippage_bps"]
-        exits=[];entries=[]
+        exits=[];entries=[];basis=f.ts(i-1)
+        def decide(bot,sym,ident,fl,held,intent,reason):
+            # Normalised intent (never an order): every selected slot is journaled, abstentions included.
+            events.append({"kind":"decision","bot":bot,"symbol":sym,"variant":ident,"signal":fl,"held":held,
+                "intent":intent,"reason":reason,"decision_basis_ts":basis,"fill_at":"next_open",
+                "cost_bps":[fee,slip],"expected_net_return":None,"forecast_status":"not_calibrated"})
         for bot in BOTS:
             ident=s["selection"].get(bot);n=VARIANTS[ident]["window_bars"] if ident else None
             for sym in SYMBOLS:
@@ -105,15 +132,20 @@ class Trader:
                     reason=("risk_exit" if risk.must_exit(s,bot) else "no_selected_variant" if not ident
                             else "data_gap_exit" if fl is None else None if fl&2 else "rule_exit")
                     if reason:exits.append((bot,sym,reason,ident,fl))
-                elif ident and fl is not None and fl&1:entries.append((bot,sym,ident,fl))
-                else:s["stats"]["abstentions"]+=1
+                    decide(bot,sym,ident,fl,True,"sell" if reason else "hold",reason or "rule_keep")
+                elif ident and fl is not None and fl&1:entries.append((bot,sym,ident,fl));decide(bot,sym,ident,fl,False,"buy","rule_entry")
+                else:
+                    s["stats"]["abstentions"]+=1
+                    if ident:decide(bot,sym,ident,fl,False,"abstain","data_gap_or_short_history" if fl is None else "no_entry_signal")
+        sold=set()
         for bot,sym,reason,ident,fl in exits:
             fill=pf.sell(p,bot,sym,f.series[sym][i][1],fee,slip,ts,reason)
             if fill:
+                sold.add(sym)
                 s["stats"]["exits"]+=1;risk.after_trade(s,cfg,fill,events)
                 events.append({"kind":"sell_fill",**fill,"variant":ident,"signal":fl})
         for bot,sym,ident,fl in entries:
-            why=risk.entry_refusal(s,cfg,bot,sym,nb,not gap)
+            why=risk.entry_refusal(s,cfg,bot,sym,nb,not gap) or ("symbol_exit_same_bar" if sym in sold else None)
             if why:
                 s["stats"]["refusals"][why]=s["stats"]["refusals"].get(why,0)+1
                 events.append({"kind":"refused","bot":bot,"symbol":sym,"variant":ident,"reason":why});continue
@@ -133,11 +165,12 @@ class Trader:
                 if cfg["learning_mode"]=="auto_paper":self._apply_selection(sel["selected"],"auto_paper",events)
                 else:s["learning"]["proposal"]=prop
         s["cursor_index"]=i;s["cursor_ts"]=ts;s["stats"]["bars"]+=1
+        if "history_sha" in s:s["history_sha"]=chain(s["history_sha"],f,i)
         for e in events:e.setdefault("ts",ts)
         last_of_day=i==len(f)-1 or utc_day(f.ts(i+1)+step-1)!=day
         # Snapshots are stamped at the bar CLOSE so a bar belongs to the day it closes in.
         snap=self._snapshot(close_ts,events) if (f.interval_min>=60 or close_ts%3600==0 or events or last_of_day) else None
-        reports=[("daily",day,self._daily(day,snap))] if last_of_day else []
+        reports=[(k,day,self._daily(day,snap,k)) for k in ["daily"]+period_ends(day)] if last_of_day else []
         self.store.commit(ts,s,events,snap,reports)
         return True
 
@@ -161,16 +194,17 @@ class Trader:
         return {"ts":ts,"source":s["source"],"initial_eur":p["initial"],"equity_eur":pf.fmt(pf.equity(p)),"cash_eur":p["cash"],
                 "fees_eur":p["fees"],"bots":bots,"positions":pos,"events":ev}
 
-    def _daily(self,day,snap):
+    def _daily(self,day,snap,kind="daily"):
         start=int(dt.datetime.fromisoformat(day).replace(tzinfo=dt.timezone.utc).timestamp())
-        snaps=[x for x in self.store.snapshots(since=start-4*DAY)]
+        back={"daily":4,"weekly":10,"monthly":35}[kind]
+        snaps=[x for x in self.store.snapshots(since=start-back*DAY)]
         if snap and (not snaps or snaps[-1]["ts"]<snap["ts"]):snaps.append(snap)
         s=self.state
         services={"trader":"processed_bar","engine":ENGINE,"last_bar_ts":s["cursor_ts"],"halt":s["halt"],"kill":s["kill"]}
         research={"learning_runs":s["learning"]["runs"],"selections_applied":s["learning"]["applied"],
                   "pending_proposal":bool(s["learning"]["proposal"]),"selection":s["selection"],
                   "news":newsmod.summary(self.news,self.cfg["news_block_topics"],self.cfg["news_block_hours"],s["cursor_ts"])}
-        return build_report(snaps,"daily",day,now=s["cursor_ts"]+self.feed.step,services=services,research=research)
+        return build_report(snaps,kind,day,now=s["cursor_ts"]+self.feed.step,services=services,research=research)
 
 def view(store):
     """Read-only status for the terminal/API. Never mutates the session."""

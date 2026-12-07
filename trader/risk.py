@@ -32,8 +32,10 @@ def entry_refusal(state,cfg,bot,symbol,news_block,data_ok):
     eq=pf.equity(p);budget=eq*D(cfg["slot_fraction"])
     if budget<=0:return "no_budget"
     if budget>D(p["cash"]):return "insufficient_cash"
-    if pf.marked(p)+budget>eq*D(cfg["max_exposure"]):return "max_exposure"
-    if pf.symbol_value(p,symbol)+budget>eq*D(cfg["symbol_cap"]):return "symbol_cap"
+    # Caps are checked against post-cost equity (fees and slippage reduce equity on entry).
+    post=eq-budget*D(cfg["fee_bps"]+cfg["slippage_bps"])/10000
+    if pf.marked(p)+budget>post*D(cfg["max_exposure"]):return "max_exposure"
+    if pf.symbol_value(p,symbol)+budget>post*D(cfg["symbol_cap"]):return "symbol_cap"
     return None
 
 def must_exit(state,bot):

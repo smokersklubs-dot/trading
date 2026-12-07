@@ -24,9 +24,10 @@ def install_trader(app,auth):
         finally:st.close()
         return {"configured":True,"session":v,**FENCES}
     @router.get("/journal")
-    def journal(limit:int=Query(100,ge=1,le=500)):
+    def journal(limit:int=Query(100,ge=1,le=500),decisions:bool=False):
+        # Per-slot decision intents are journaled every bar; hidden unless asked for.
         st=_open()
-        try:return {"events":st.events(limit)}
+        try:return {"events":st.events(limit) if decisions else st.events(limit,exclude=("decision",))}
         finally:st.close()
     @router.get("/equity")
     def equity():

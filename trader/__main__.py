@@ -32,9 +32,10 @@ def feed_from(a):
 def write_reports(st,out):
     if not out:return
     d=private(out);d.mkdir(parents=True,exist_ok=True)
-    for day in st.report_days(400):
-        f=d/f"daily-{day}.md"
-        if not f.exists():f.write_text(markdown(st.report("daily",day)),encoding="utf-8")
+    for kind in ("daily","weekly","monthly"):
+        for day in st.report_days(400,kind):
+            f=d/f"{kind}-{day}.md"
+            if not f.exists():f.write_text(markdown(st.report(kind,day)),encoding="utf-8")
 
 def main(argv=None):
     ap=argparse.ArgumentParser(prog="python -m trader")
@@ -47,11 +48,11 @@ def main(argv=None):
     r.add_argument("--confirm-reviewed",action="store_true")
     for name in ("status","journal","kill","resume","approve-learning","reject-learning"):
         c=sub.add_parser(name);c.add_argument("--db",required=True)
-        if name=="journal":c.add_argument("--limit",type=int,default=30)
+        if name=="journal":c.add_argument("--limit",type=int,default=30);c.add_argument("--decisions",action="store_true")
         if name=="resume":c.add_argument("--confirm",action="store_true")
     for name in ("reactivate-bot","pause-bot"):
         c=sub.add_parser(name);c.add_argument("--db",required=True);c.add_argument("bot")
-    c=sub.add_parser("report");c.add_argument("--db",required=True);c.add_argument("--day")
+    c=sub.add_parser("report");c.add_argument("--db",required=True);c.add_argument("--day");c.add_argument("--kind",choices=("daily","weekly","monthly"),default="daily")
     a=ap.parse_args(argv)
     db=private(a.db,a.cmd!="run")
     if a.cmd=="run":
@@ -75,11 +76,11 @@ def main(argv=None):
         st=store.Store(db,readonly=True)
         if a.cmd=="status":print(json.dumps(engine.view(st),indent=2))
         elif a.cmd=="journal":
-            for e in reversed(st.events(a.limit)):print(json.dumps(e))
+            for e in reversed(st.events(a.limit) if a.decisions else st.events(a.limit,exclude=("decision",))):print(json.dumps(e))
         else:
-            day=a.day or (st.report_days(1) or [None])[0]
-            rep=st.report("daily",day) if day else None
-            print(markdown(rep) if rep else "No daily report yet (not available, not zero).")
+            day=a.day or (st.report_days(1,a.kind) or [None])[0]
+            rep=st.report(a.kind,day) if day else None
+            print(markdown(rep) if rep else f"No {a.kind} report yet (not available, not zero).")
         return 0
     st=store.Store(db)
     if a.cmd=="resume" and not a.confirm:raise SystemExit("resume clears the halt/kill latch and resets the drawdown peak: add --confirm")

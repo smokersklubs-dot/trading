@@ -54,13 +54,15 @@ class Store:
     def mark_controls(self,seqs):
         if seqs:
             with self.db:self.db.executemany("UPDATE controls SET applied=1 WHERE seq=?",[(s,) for s in seqs])
-    def events(self,limit=200,kinds=None):
-        q="SELECT body FROM events"+(" WHERE kind IN (%s)"%",".join("?"*len(kinds)) if kinds else "")+" ORDER BY seq DESC LIMIT ?"
-        return [json.loads(r[0]) for r in self.db.execute(q,(*(kinds or ()),limit))]
+    def events(self,limit=200,kinds=None,exclude=None):
+        if kinds:w=" WHERE kind IN (%s)"%",".join("?"*len(kinds));args=tuple(kinds)
+        elif exclude:w=" WHERE kind NOT IN (%s)"%",".join("?"*len(exclude));args=tuple(exclude)
+        else:w="";args=()
+        return [json.loads(r[0]) for r in self.db.execute("SELECT body FROM events"+w+" ORDER BY seq DESC LIMIT ?",(*args,limit))]
     def snapshots(self,since=None):
         q="SELECT body FROM snapshots"+(" WHERE ts>=?" if since is not None else "")+" ORDER BY ts"
         return [json.loads(r[0]) for r in self.db.execute(q,(since,) if since is not None else ())]
     def report(self,kind,day):
         r=self.db.execute("SELECT body FROM reports WHERE kind=? AND day=?",(kind,day)).fetchone();return json.loads(r[0]) if r else None
-    def report_days(self,limit=60):
-        return [r[0] for r in self.db.execute("SELECT day FROM reports WHERE kind='daily' ORDER BY day DESC LIMIT ?",(limit,))]
+    def report_days(self,limit=60,kind="daily"):
+        return [r[0] for r in self.db.execute("SELECT day FROM reports WHERE kind=? ORDER BY day DESC LIMIT ?",(kind,limit))]
