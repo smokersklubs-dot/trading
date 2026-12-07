@@ -299,7 +299,8 @@ class Stream:
             self.db.execute("UPDATE checkpoint SET state=?,sha=? WHERE singleton=1",(canonical(next_s),digest(next_s)))
             self.db.commit();return "faulted" if next_s["fault"] else "accepted"
         except BaseException: self.db.rollback();raise
-    def report(self):
+    def report(self,recent_limit=0):
+        if type(recent_limit) is not int or not 0<=recent_limit<=40: raise ValueError("Recent journal limit")
         self.db.execute("BEGIN")
         try:
             s=self._state()
@@ -322,6 +323,15 @@ class Stream:
                    "marks_stale":bool(s["fault"]),"max_drawdown_fraction":s["max_drawdown"],
                    "bot_ranking_descriptive":bots,"daily_marks":list(s["days"].values()),"event_counts":s["counts"],
                    "journal_head":s["journal_head"],"note":"Synthetic observed quotes only; not a wall-clock or actual market service. No automatic promotion.",**FENCES}
+            if recent_limit:
+                rows=[]
+                for seq,raw in self.db.execute("SELECT seq,output FROM observations ORDER BY seq DESC LIMIT 80"):
+                    for ordinal,event in reversed(list(enumerate(json.loads(raw)))):
+                        if event["kind"] not in ("decision","intent","paper_fill","refusal","risk_halt","quarantine","fault"): continue
+                        rows.append({"id":f"{seq}:{ordinal}",**event})
+                        if len(rows)>=recent_limit:break
+                    if len(rows)>=recent_limit:break
+                r["recent"]=rows
             self.db.commit();return r
         except BaseException:self.db.rollback();raise
     def verify(self):

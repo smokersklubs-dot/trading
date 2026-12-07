@@ -9,6 +9,7 @@ import ExecutionV13 from './ExecutionV13.jsx';
 import ResearchLabV14 from './ResearchLabV14.jsx';
 import RealtimeV15 from './RealtimeV15.jsx';
 import ReleaseV16 from './ReleaseV16.jsx';
+import PaperV20 from './PaperV20.jsx';
 import {groups} from './SignalGraphite.jsx';
 import AIResearch from './AIResearch.jsx';
 import PaperDesk from './PaperDesk.jsx';
@@ -37,6 +38,7 @@ export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setE
  {tab==='Execution Analytics'&&<ExecutionV13 api={api}/>}
  {tab==='AI Research Center'&&<ResearchLabV14 api={api}/>}
  {tab==='Real-Time Paper Trading'&&<RealtimeV15 api={api}/>}
+ {tab==='Autonomous Trader V20'&&<PaperV20 api={api}/>}
  {tab==='Release Acceptance'&&<ReleaseV16 api={api}/>}
  {tab==='Strategy Marketplace'&&<><div className="line"><input placeholder="Nom de stratégie" aria-label="Nom de stratégie" value={name} onChange={e=>N(e.target.value)}/><button disabled={busy||!name.trim()} onClick={()=>perform(async()=>{await api('/api/os/library',auth,{name,dataset,entry,exit});D(await api('/api/os/library'));N('')})}>Enregistrer les blocs actuels</button></div>{Array.isArray(data?.saved)&&Array.isArray(data?.factory)&&<div className="grid"><section><h3>Bibliothèque privée</h3>{data.saved.map(s=><p key={s.id}>{s.name} <button onClick={()=>load(s.definition)}>Charger</button></p>)}</section><section><h3>Factory · 24 hypothèses</h3>{data.factory.map(s=><p key={s.id}>{s.id} <button onClick={()=>load(s)}>Charger</button></p>)}</section></div>}</>}
  {tab==='Experiment Manager'&&<><p>Soumettre les blocs actuels à une validation walk-forward. Le worker doit être lancé par l'opérateur. Fenêtres : {train} / {test} bougies.</p><button disabled={busy||!dataset} onClick={()=>perform(async()=>{await api('/api/os/jobs',auth,{id:crypto.randomUUID(),dataset,entry,exit,train,test});D(await api('/api/os/jobs'))})}>Mettre en file</button>{Array.isArray(data)&&<div className="scroll"><table><thead><tr><th>Job</th><th>Dataset</th><th>État</th><th>Actions</th></tr></thead><tbody>{data.map(x=><tr key={x.id}><td>{x.id.slice(0,8)}</td><td>{x.dataset}</td><td>{x.status}</td><td><button disabled={busy} onClick={()=>perform(async()=>J(await api('/api/os/jobs/'+x.id)))}>Détails</button>{x.status==='queued'&&<button disabled={busy} onClick={()=>perform(async()=>{await api('/api/os/jobs/'+x.id+'/cancel',auth,{});D(await api('/api/os/jobs'))})}>Annuler</button>}</td></tr>)}</tbody></table></div>}{job&&<p>État : {job.status} · Fenêtres évaluées : {job.result?.result?.evaluated_folds??'—'} · Rendement moyen : {fmt(job.result?.result?.mean_test_return_pct)} % {job.error}</p>}</>}

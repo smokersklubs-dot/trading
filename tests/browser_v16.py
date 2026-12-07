@@ -21,9 +21,9 @@ with sync_playwright() as p:
     expect(page.get_by_text("Connecté · recherche uniquement")).to_be_visible(timeout=90000)
     page.get_by_role("link",name="Centre de contrôle",exact=True).click()
     nav=page.get_by_role("navigation",name="Modules de recherche")
-    expect(nav.get_by_role("button")).to_have_count(17)
+    expect(nav.get_by_role("button")).to_have_count(18)
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sg-primary').trim()")=="#A3E8B5"
-    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Paper Trading","Portfolio Engine","Replay Studio","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Security Center","Release Acceptance"]:
+    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Autonomous Trader V20","Paper Trading","Portfolio Engine","Replay Studio","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Security Center","Release Acceptance"]:
         nav.get_by_role("button",name=label,exact=True).click()
         expect(nav.get_by_role("button",name=label,exact=True)).to_have_attribute("aria-pressed","true")
         page.wait_for_timeout(200)
@@ -44,4 +44,4 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading",name="Connexion privée")).to_be_visible()
     assert not errors,errors
     browser.close()
-print("V16_BROWSER_OK landing, common tokens, 17 modules, five viewport sizes, release gates, logout")
+print("V16_BROWSER_OK landing, common tokens, 18 modules, five viewport sizes, release gates, logout")

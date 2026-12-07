@@ -19,7 +19,7 @@ export function LandingV16({children}){
 }
 export const groups=[
  {name:'01 / MARKET INTELLIGENCE',tabs:['Data Warehouse','Market Data Center','Opportunity Radar','Scalping Terminal','Day Trading Terminal']},
- {name:'02 / BOT & EXECUTION',tabs:['Bot Control Center','Execution Analytics','Real-Time Paper Trading','Paper Trading','Portfolio Engine','Replay Studio']},
+ {name:'02 / BOT & EXECUTION',tabs:['Bot Control Center','Execution Analytics','Real-Time Paper Trading','Autonomous Trader V20','Paper Trading','Portfolio Engine','Replay Studio']},
  {name:'03 / STRATEGY RESEARCH',tabs:['Strategy Marketplace','Experiment Manager','AI Research Center','AI Supervisor']},
  {name:'04 / CONTROL',tabs:['Security Center','Release Acceptance']}
 ];

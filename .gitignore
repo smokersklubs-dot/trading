@@ -68,3 +68,7 @@ v20-synthetic-tournament.json
 .private/
 *.sqlite-wal
 *.sqlite-shm
+
+v20-cockpit-*.png
+v20-observed-paper-evidence.json
+v20-paper-evidence.json
