@@ -16,6 +16,7 @@ jobs:
       - run: python -m unittest discover -s tests_v18 -v
       - run: python -m unittest discover -s tests_v19 -v
       - run: python -m unittest discover -s tests_v20 -v
+      - run: python -m unittest discover -s tests_reporting -v
       - run: python -m scripts.benchmark_tournament_v20
       - uses: actions/upload-artifact@v4
         with:
