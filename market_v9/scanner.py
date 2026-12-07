@@ -51,7 +51,7 @@ class Scanner:
             self.start=t;return None
         if kind in ("gap","end"):
             self.terminal=True
-            self.clean_end=kind=="end" and e["payload"]["reason"]=="completed" and not self.fatal
+            self.clean_end=kind=="end" and e["payload"]["reason"]=="completed" and not self.fatal and self.book.verified>0
             self.book.invalidate()
             return self.record(e,"refused",["capture_gap" if kind=="gap" else "capture_closed"]+([self.fatal] if self.fatal else []))
         if self.fatal:return None # first failure is journaled; session cannot recover without new snapshot/session.
@@ -163,6 +163,7 @@ def rank_at(results,cutoff):
             row=next((x for x in reversed(r["rows"]) if int(x["observed_ns"])<=cutoff),None)
             if not row or cutoff-int(row["observed_ns"])>2*NS:reason="stale_observation"
             elif row["status"]!="candidate":reason="latest_observation_refused"
+            elif row["metrics"]["book_age_ms"]+(cutoff-int(row["observed_ns"]))/1e6>2000:reason="stale_observation"
             else:ranked.append(row)
         if reason:excluded.append({"symbol":r["symbol"],"reason":reason})
     return {"as_of_ns":str(cutoff),"ranked":sorted(ranked,key=lambda x:(-x["score"],x["symbol"])),"excluded":excluded}

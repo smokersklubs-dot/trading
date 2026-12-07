@@ -1,7 +1,7 @@
 name: V8 market data acceptance
 on:
   push:
-    branches: ['v8/**']
+    branches: ['v8/**', 'v9/**']
   workflow_dispatch:
 permissions:
   contents: read

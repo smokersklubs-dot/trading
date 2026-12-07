@@ -45,6 +45,8 @@ def analyze(paths,cutoff=None,authorized=False):
              "markets":markets,"observations":len(rows),"candidate_observations":sum(x["status"]=="candidate" for x in rows),
              "refused_observations":sum(x["status"]=="refused" for x in rows),
              "ranking":ranking,"recent":rows[-20:],
+             "recent_candidates":[x for x in rows if x["status"]=="candidate"][-20:],
+             "recent_refused":[x for x in rows if x["status"]=="refused"][-20:],
              "note":"Historical sampled observations only. Score is heuristic intensity, not profit probability. No execution. Incomplete archives excluded from ranking. No proof of exchange completeness."}
     return ident,summary,rows
 
@@ -74,6 +76,9 @@ def persist(root,ident,summary,rows):
         dest=root/ident
         if dest.exists():
             if verify_run(dest)!=summary:raise ValueError("Existing run collision")
+            wanted=hashlib.sha256()
+            for row in rows:wanted.update(canonical(row)+b"\n")
+            if sha(dest/"decisions.jsonl")!=wanted.hexdigest():raise ValueError("Existing journal differs from deterministic replay")
         else:
             if len([p for p in root.iterdir() if p.is_dir()])>=MAX_RUNS:raise ValueError("Journal retention review required")
             size=0

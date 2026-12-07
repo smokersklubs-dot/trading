@@ -13,6 +13,13 @@ def catalog(root):
             raise ValueError("Invalid report")
         if any(r.get(k) is not False for k in ("live_orders","live_connected","execution_allowed")):raise ValueError("Unsafe report")
         if not isinstance(r.get("markets"),list) or not 1<=len(r["markets"])<=2 or not isinstance(r.get("recent"),list) or len(r["recent"])>20 or not isinstance(r.get("ranking"),dict):raise ValueError("Invalid report shape")
+        if not isinstance(r.get("id"),str) or len(r["id"])!=64:raise ValueError("Invalid run id")
+        for k in ("recent","recent_candidates","recent_refused"):
+            rows=r.get(k)
+            if not isinstance(rows,list) or len(rows)>20:raise ValueError("Invalid journal excerpt")
+            for x in rows:
+                if not isinstance(x,dict) or x.get("execution_allowed") is not False or x.get("status") not in ("candidate","refused") or not isinstance(x.get("reasons"),list) or not isinstance(x.get("flags"),list):raise ValueError("Invalid journal row")
+        if not isinstance(r["ranking"].get("ranked"),list) or len(r["ranking"]["ranked"])>2 or not isinstance(r["ranking"].get("excluded"),list):raise ValueError("Invalid ranking")
         return r
     except (OSError,ValueError,TypeError):
         return None

@@ -3,6 +3,7 @@ from decimal import Decimal as D
 from market_v8.events import Envelope,NS
 from market_v8.book import crc
 from market_v8.store import Writer
+from market_v8.pipeline import check_root_budget
 
 START=1700000100*NS
 def scenario(symbol,mode="rebound",end=True,session=None):
@@ -41,7 +42,7 @@ def archive_demo(root):
     paths=[]
     for symbol,mode in (("BTC/USD","rebound"),("ETH/USD","fall")):
         events=scenario(symbol,mode)
-        w=Writer(root,events[0]["session"])
+        w=Writer(check_root_budget(root),events[0]["session"])
         try:w.append(events)
         finally:w.close()
         paths.append(w.path)
