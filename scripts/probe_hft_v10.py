@@ -1,4 +1,4 @@
-"""Actual HftBacktest offline depth parity and simulated order smoke.
+"""Actual HftBacktest offline depth parity; no order submission.
 Run only in disposable isolated test environment; no keys or network at runtime.
 """
 import json,math
