@@ -3,10 +3,11 @@ import Warehouse from './Warehouse.jsx';
 import MarketDataV8 from './MarketDataV8.jsx';
 import OpportunityV9 from './OpportunityV9.jsx';
 import ScalpingV10 from './ScalpingV10.jsx';
+import DayTradingV11 from './DayTradingV11.jsx';
 import AIResearch from './AIResearch.jsx';
 import PaperDesk from './PaperDesk.jsx';
 import SecurityCenter from './SecurityCenter.jsx';
-const tabs=['Data Warehouse','Market Data Center','Opportunity Radar','Scalping Terminal','Strategy Marketplace','Experiment Manager','AI Supervisor','Portfolio Engine','Replay Studio','Paper Trading','Security Center'];
+const tabs=['Data Warehouse','Market Data Center','Opportunity Radar','Scalping Terminal','Day Trading Terminal','Strategy Marketplace','Experiment Manager','AI Supervisor','Portfolio Engine','Replay Studio','Paper Trading','Security Center'];
 export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setEntry,setExit}){
  const [tab,T]=useState(tabs[0]),[data,D]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[name,N]=useState(''),[frame,F]=useState(0),[job,J]=useState(null);
  async function perform(fn){B(true);E('');try{await fn()}catch(e){E(e.message)}finally{B(false)}}
@@ -21,6 +22,7 @@ export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setE
  {tab==='Market Data Center'&&<MarketDataV8 api={api}/>}
  {tab==='Opportunity Radar'&&<OpportunityV9 api={api}/>}
  {tab==='Scalping Terminal'&&<ScalpingV10 api={api}/>}
+ {tab==='Day Trading Terminal'&&<DayTradingV11 api={api}/>}
  {tab==='Strategy Marketplace'&&<><div className="line"><input placeholder="Nom de stratégie" aria-label="Nom de stratégie" value={name} onChange={e=>N(e.target.value)}/><button disabled={busy||!name.trim()} onClick={()=>perform(async()=>{await api('/api/os/library',auth,{name,dataset,entry,exit});D(await api('/api/os/library'));N('')})}>Enregistrer les blocs actuels</button></div>{data&&<div className="grid"><section><h3>Bibliothèque privée</h3>{data.saved.map(s=><p key={s.id}>{s.name} <button onClick={()=>load(s.definition)}>Charger</button></p>)}</section><section><h3>Factory · 24 hypothèses</h3>{data.factory.map(s=><p key={s.id}>{s.id} <button onClick={()=>load(s)}>Charger</button></p>)}</section></div>}</>}
  {tab==='Experiment Manager'&&<><p>Soumettre les blocs actuels à une validation walk-forward. Le worker doit être lancé par l'opérateur. Fenêtres : {train} / {test} bougies.</p><button disabled={busy||!dataset} onClick={()=>perform(async()=>{await api('/api/os/jobs',auth,{id:crypto.randomUUID(),dataset,entry,exit,train,test});D(await api('/api/os/jobs'))})}>Mettre en file</button>{Array.isArray(data)&&<div className="scroll"><table><thead><tr><th>Job</th><th>Dataset</th><th>État</th><th>Actions</th></tr></thead><tbody>{data.map(x=><tr key={x.id}><td>{x.id.slice(0,8)}</td><td>{x.dataset}</td><td>{x.status}</td><td><button disabled={busy} onClick={()=>perform(async()=>J(await api('/api/os/jobs/'+x.id)))}>Détails</button>{x.status==='queued'&&<button disabled={busy} onClick={()=>perform(async()=>{await api('/api/os/jobs/'+x.id+'/cancel',auth,{});D(await api('/api/os/jobs'))})}>Annuler</button>}</td></tr>)}</tbody></table></div>}{job&&<p>État : {job.status} · Fenêtres évaluées : {job.result?.result?.evaluated_folds??'—'} · Rendement moyen : {fmt(job.result?.result?.mean_test_return_pct)} % {job.error}</p>}</>}
  {tab==='AI Supervisor'&&<AIResearch key={dataset} api={api} dataset={dataset}/>}

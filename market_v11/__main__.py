@@ -1,0 +1,31 @@
+"""Explicit local operator commands only; no network."""
+import argparse,json,uuid,re,os,fcntl
+from pathlib import Path
+from market_v8.store import safe_root
+from market_v9.journal import verify_run
+from .fixtures import archive_demo
+from .report import run
+def main():
+    p=argparse.ArgumentParser(description="V11 offline day trading research")
+    p.add_argument("--archive-root",default="history/market-v8");p.add_argument("--output-root",default="history/day-trading-v11")
+    sub=p.add_subparsers(dest="cmd",required=True)
+    sub.add_parser("demo")
+    a=sub.add_parser("scan");a.add_argument("sessions",nargs="+");a.add_argument("--confirm-authorized",action="store_true")
+    a=sub.add_parser("verify");a.add_argument("run_id")
+    a=p.parse_args();root=Path(a.archive_root);out=Path(a.output_root)
+    if a.cmd=="demo":
+        fixture_root=safe_root(root.parent/"day-trading-v11-fixtures")
+        fd=os.open(fixture_root/".writer.lock",os.O_RDWR|os.O_CREAT|os.O_NOFOLLOW,0o600)
+        with os.fdopen(fd,"w") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            paths=archive_demo(fixture_root)
+        result=run(paths,out)
+    elif a.cmd=="scan":
+        if not 1<=len(a.sessions)<=2 or len(set(a.sessions))!=len(a.sessions) or any(str(uuid.UUID(s))!=s for s in a.sessions):p.error("Use 1–2 distinct session UUIDs")
+        result=run([root/s for s in a.sessions],out,a.confirm_authorized)
+    else:
+        if not re.fullmatch(r"[a-f0-9]{64}",a.run_id):p.error("Invalid run ID")
+        result=verify_run(out/a.run_id)
+        if result.get("mode")!="offline_intraday_research":raise ValueError("Not a V11 report")
+    print(json.dumps(result,indent=2,allow_nan=False))
+if __name__=="__main__":main()

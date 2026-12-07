@@ -153,6 +153,8 @@ from quant_studio.opportunity_v9_api import install_opportunity_v9
 install_opportunity_v9(app,auth)
 from quant_studio.scalping_v10_api import install_scalping_v10
 install_scalping_v10(app,auth)
+from quant_studio.day_v11_api import install_day_v11
+install_day_v11(app,auth)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"

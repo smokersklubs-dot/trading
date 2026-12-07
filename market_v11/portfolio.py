@@ -40,10 +40,10 @@ def simulate(quotes,signals,strategy,start,end):
                 if pending and pending["side"]=="BUY":refuse(t,"risk_halt_cancelled_entry");pending=None
                 record(t,"risk_halt",reason=halt_reason,equity=fmt(eq))
             return eq
-        # Tie-break quotes before signals: signal cannot fill at its own timestamp.
+        # Preserve local observation sequence; signal cannot fill at its own timestamp.
         seq=[(q["recv"],0,q) for q in quotes if start<=q["recv"]<end]
         seq.extend((int(s["observed_ns"]),1,s) for s in signal_list if start<=int(s["observed_ns"])<end)
-        seq.sort(key=lambda x:(x[0],x[1],x[2]["seq"]))
+        seq.sort(key=lambda x:(x[0],x[2]["seq"],x[1]))
         last_curve_bucket=None
         for t,kind,item in seq:
             if pending and t>pending["target"]+WAIT_NS:
@@ -53,7 +53,7 @@ def simulate(quotes,signals,strategy,start,end):
             if kind==1:
                 if halted:refuse(t,"portfolio_halted",signal_seq=item["seq"])
                 elif qty>0 or pending:refuse(t,"portfolio_busy",signal_seq=item["seq"])
-                elif last_quote is None or t-last_quote["recv"]>2*NS:refuse(t,"stale_book",signal_seq=item["seq"])
+                elif last_quote is None or t-last_quote["recv"]>2*NS or t-last_quote["venue"]>2*NS:refuse(t,"stale_book",signal_seq=item["seq"])
                 elif t//DAY*DAY+DAY-t< (HOLD[strategy]+10)*NS:refuse(t,"utc_session_cutoff",signal_seq=item["seq"])
                 else:
                     pending=request(t,"BUY","strategy_signal");record(t,"entry_signal",signal_seq=item["seq"])
@@ -62,6 +62,9 @@ def simulate(quotes,signals,strategy,start,end):
             if q["venue"] is None or not 0<=t-q["venue"]<=2*NS:
                 refuse(t,"invalid_quote_timestamp");halted=True;halt_reason="invalid_quote_timestamp";pending=None
                 continue
+            if last_quote is not None and t-last_quote["recv"]>3*NS and (qty>0 or pending):
+                halted=True;halt_reason="quote_silence";pending=None
+                record(t,"risk_halt",reason=halt_reason)
             bid=D(q["bids"][0][0]);ask=D(q["asks"][0][0]);last_quote=q
             eq=risk(t)
             if pending and t>=pending["target"] and t>pending["decision"]:
@@ -96,7 +99,7 @@ def simulate(quotes,signals,strategy,start,end):
                         wins+=int(pnl>0);losses+=int(pnl<0);basis=D(0);entry_time=None
             eq=risk(t)
             # Once risk halts, exit attempt permitted unless an earlier exit already failed.
-            if qty>0 and pending is None and halt_reason not in ("unresolved_partial_exit","unresolved_exit_timeout","invalid_quote_timestamp"):
+            if qty>0 and pending is None and halt_reason not in ("unresolved_partial_exit","unresolved_exit_timeout","invalid_quote_timestamp","quote_silence"):
                 ret=100*(qty*bid/basis-1)
                 reason=None
                 if halted:reason="risk_exit"
