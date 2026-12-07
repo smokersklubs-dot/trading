@@ -1,7 +1,7 @@
 name: V9 opportunity scanner
 on:
   push:
-    branches: ['v9/**', 'v10/**', 'v11/**']
+    branches: ['v9/**', 'v10/**', 'v11/**', 'v12/**']
   workflow_dispatch:
 permissions:
   contents: read

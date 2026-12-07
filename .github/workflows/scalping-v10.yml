@@ -1,7 +1,7 @@
 name: V10 scalping research
 on:
   push:
-    branches: ['v10/**', 'v11/**']
+    branches: ['v10/**', 'v11/**', 'v12/**']
   workflow_dispatch:
 permissions:
   contents: read
