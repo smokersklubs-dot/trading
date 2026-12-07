@@ -34,6 +34,12 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(r["period_fees_eur"],"2.5");self.assertEqual(r["data_status"],"complete")
         self.assertFalse(r["execution_allowed"]);self.assertTrue(r["source_is_simulation"])
 
+    def test_missing_sections_make_report_partial(self):
+        s=[snap(DAY0-60,"10100","3"),snap(DAY0+80000,"10040","5.5")]
+        r=build(s,"daily","2026-12-07",now=DAY0+80100)
+        self.assertEqual(r["data_status"],"partial")
+        self.assertEqual({m["field"] for m in r["missing"]},{"services","ai_research"})
+
     def test_stale_and_guards(self):
         r=build([snap(DAY0-60,"10000"),snap(DAY0+60,"10000")],"daily","2026-12-07",now=DAY0+86000)
         self.assertEqual(r["data_status"],"stale")

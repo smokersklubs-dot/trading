@@ -69,7 +69,6 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
             missing("period_fees_eur","no baseline snapshot at or before window start")
         stamp=now if now is not None else end
         stale=min(stamp,end)-last["ts"]>STALE_SECONDS
-        out["data_status"]="stale" if stale else ("partial" if out["missing"] else "complete")
         events=[e for s in inside for e in s.get("events",[])]
         out["orders"]=sum(1 for e in events if e.get("kind") in ("buy_fill","sell_fill"))
         out["refused_opportunities"]=sum(1 for e in events if e.get("kind")=="refused")
@@ -90,6 +89,9 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
     if services is None: out["missing"].append({"field":"services","reason":"no service health probe supplied"})
     out["ai_research"]=research if research is not None else None
     if research is None: out["missing"].append({"field":"ai_research","reason":"no agent research journal supplied"})
+    if last is not None:
+        # Status is decided after every section, so a missing one can never read as complete.
+        out["data_status"]="stale" if stale else ("partial" if out["missing"] else "complete")
     return out
 
 def from_v12_view(view,ts,source="synthetic_fixture",events=()):
