@@ -163,6 +163,8 @@ from quant_studio.research_v14_api import install_research_v14
 install_research_v14(app,auth)
 from quant_studio.realtime_v15_api import install_realtime_v15
 install_realtime_v15(app,auth)
+from quant_studio.release_v16 import install_release
+install_release(app,auth)
 
 # AI is a local CLI workflow, not an unrestricted public API.
 dist=Path(__file__).parent/"terminal"/"dist"

@@ -13,14 +13,14 @@ export default function Chart({data,equity=false}){
     if(!host.current||!data?.length)return;
     const chart=createChart(host.current,{
       autoSize:true,height:equity?280:370,
-      layout:{background:{color:'#101923'},textColor:'#a5b6c8',attributionLogo:true},
-      grid:{vertLines:{color:'#1d2b37'},horzLines:{color:'#1d2b37'}},
-      rightPriceScale:{borderColor:'#2b3b48',scaleMargins:{top:.12,bottom:(!equity&&volume) ? .25 : .12}},
-      timeScale:{timeVisible:true,borderColor:'#2b3b48'},
-      crosshair:{vertLine:{color:'#768da3'},horzLine:{color:'#768da3'}}
+      layout:{background:{color:'#121A20'},textColor:'#A0AFB4',attributionLogo:true},
+      grid:{vertLines:{color:'#28363D'},horzLines:{color:'#28363D'}},
+      rightPriceScale:{borderColor:'#3A4B52',scaleMargins:{top:.12,bottom:(!equity&&volume) ? .25 : .12}},
+      timeScale:{timeVisible:true,borderColor:'#3A4B52'},
+      crosshair:{vertLine:{color:'#7F9298'},horzLine:{color:'#7F9298'}}
     });
     instance.current=chart;
-    const series=equity?chart.addSeries(LineSeries,{color:'#50d9b3',lineWidth:2}):chart.addSeries(CandlestickSeries,{upColor:'#46cfa4',downColor:'#eb7289',borderVisible:false,wickUpColor:'#46cfa4',wickDownColor:'#eb7289'});
+    const series=equity?chart.addSeries(LineSeries,{color:'#A3E8B5',lineWidth:2}):chart.addSeries(CandlestickSeries,{upColor:'#75D8AA',downColor:'#FF9298',borderVisible:false,wickUpColor:'#75D8AA',wickDownColor:'#FF9298'});
     series.setData(data.map(x=>equity?{time:x.ts/1000,value:x.equity}:{time:x.ts/1000,open:x.open,high:x.high,low:x.low,close:x.close}));
     if(!equity&&volume){
       const hist=chart.addSeries(HistogramSeries,{priceScaleId:'',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});
@@ -28,7 +28,7 @@ export default function Chart({data,equity=false}){
       hist.setData(data.map(b=>({time:b.ts/1000,value:b.volume,color:b.close>=b.open?'#267c69':'#95475b'})));
     }
     if(!equity&&average){
-      const ma=chart.addSeries(LineSeries,{color:'#e4b75e',lineWidth:1,lastValueVisible:false,priceLineVisible:false});
+      const ma=chart.addSeries(LineSeries,{color:'#EAC383',lineWidth:1,lastValueVisible:false,priceLineVisible:false});
       ma.setData(sma20(data));
     }
     const lookup=new Map(data.map(b=>[b.ts/1000,b]));

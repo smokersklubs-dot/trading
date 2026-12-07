@@ -28,6 +28,6 @@ def install_realtime_v15(app,auth):
     r=APIRouter(prefix="/api/realtime-v15",dependencies=[Depends(auth)])
     @r.get("/status")
     def status():
-        root=Path(os.getenv("HISTORY_DIR","/data/history"))/"realtime-v15"
+        root=Path(os.environ["V15_REPORT_DIR"]) if os.getenv("V15_REPORT_DIR") else Path(os.getenv("HISTORY_DIR","/data/history"))/"realtime-v15"
         return status_report(root)
     app.include_router(r)
