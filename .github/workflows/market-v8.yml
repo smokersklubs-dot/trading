@@ -1,0 +1,72 @@
+name: V8 market data acceptance
+on:
+  push:
+    branches: ['v8/**']
+  pull_request:
+    branches: ['f09/**', 'main']
+    paths: ['market_v8/**','requirements-market-v8.lock','tests_v8/**','terminal/src/MarketDataV8.jsx']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v8-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=:all: -r requirements-market-v8.lock
+      - run: python -m unittest discover -s tests -p test_v8.py -v
+      - run: python -m unittest discover -s tests_v8 -v
+      - run: mkdir -p history/market-v8 && chmod 755 history/market-v8
+      - run: python -m scripts.benchmark_market_v8 history/market-v8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v8-synthetic-archive-report
+          path: market-v8-test-report.json
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pip-audit
+      - run: python -m pip_audit -r requirements-market-v8.lock
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=:all: -r requirements-market-v8.lock
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: mkdir -p history/market-v8 && chmod 755 history/market-v8
+      - run: python -m scripts.benchmark_market_v8 history/market-v8
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: python tests/browser_v8.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v8-browser-captures
+          path: v8-market-*.png
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down -v
