@@ -1,3 +1,5 @@
+> **Current research candidate:** `v12/multi-bot-supervisor`. Read [V12 Multi-Bot Supervisor](docs/V12-MULTI-BOT-SUPERVISOR.md). Shared virtual wallet with scripted synthetic intents only. No live feed, autonomous market runner or real orders.
+
 > **Current research candidate:** `v11/day-trading`. Read [V11 Day Trading Engine](docs/V11-DAY-TRADING.md). Offline, independent sequential virtual portfolios only; no live feed or real orders.
 
 > **Current research candidate:** `v10/scalping-research`. Read [V10 Scalping Research Engine](docs/V10-SCALPING-RESEARCH.md). Offline counterfactuals only; no live feed or real orders.

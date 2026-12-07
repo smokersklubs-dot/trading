@@ -1,3 +1,6 @@
+# V12 — current shared-wallet research candidate
+Read docs/V12-MULTI-BOT-SUPERVISOR.md, V11/V10/V9/V8 and AGENTS.md. Use v12/multi-bot-supervisor. Preserve shared-capital, revision, idempotency, ledger and risk invariants. Bot profiles currently use scripted synthetic intents; do not claim actual strategy connection. No real data activation, self-approval, order endpoints, deployment or merge without separate gates. Verify exact-head CI.
+
 # V11 — current intraday research candidate
 Read docs/V11-DAY-TRADING.md, V10, V9, V8 and AGENTS.md. Use v11/day-trading. Compare separate sequential portfolios only on common observed intervals, keep unresolved exposure and all losses, no synthetic results presented as real. No actual feed activation, order routes, merge or deployment without separate gates. Verify exact-head CI.
 
