@@ -38,6 +38,7 @@ def write_reports(st,out):
             if not f.exists():f.write_text(markdown(st.report(kind,day)),encoding="utf-8")
 
 def main(argv=None):
+    if hasattr(sys.stdout,"reconfigure"):sys.stdout.reconfigure(encoding="utf-8")   # reports contain non-ASCII
     ap=argparse.ArgumentParser(prog="python -m trader")
     sub=ap.add_subparsers(dest="cmd",required=True)
     r=sub.add_parser("run",help="create or resume a paper session and process available closed bars")

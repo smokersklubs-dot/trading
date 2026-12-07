@@ -1,0 +1,36 @@
+# systemd unit for the autonomous PAPER trader on a private host (no Docker).
+# Fictional capital only; the process has no network access and sends no orders.
+# Install after owner approval: copy to /etc/systemd/system/, create the 'sklubs' user,
+# put reviewed files in /srv/sklubs/market and the env file in /etc/sklubs/trader.env, then
+#   systemctl daemon-reload && systemctl enable --now sklubs-trader
+[Unit]
+Description=SKLUBS autonomous paper trader (simulation only)
+After=local-fs.target
+
+[Service]
+User=sklubs
+Group=sklubs
+WorkingDirectory=/opt/sklubs/trading
+EnvironmentFile=/etc/sklubs/trader.env
+ExecStart=/opt/sklubs/trading/.venv/bin/python -m trader run --db /srv/sklubs/trader/trader.db \
+  --btc /srv/sklubs/market/BTC-EUR.csv --eth /srv/sklubs/market/ETH-EUR.csv \
+  --review-btc /srv/sklubs/market/BTC-EUR.review.json --review-eth /srv/sklubs/market/ETH-EUR.review.json \
+  --interval ${TRADER_INTERVAL_MIN} --fee-bps ${TRADER_FEE_BPS} --slippage-bps ${TRADER_SLIPPAGE_BPS} \
+  --cost-reference ${TRADER_COST_REFERENCE} --confirm-reviewed \
+  --reports-dir /srv/sklubs/trader/reports --follow ${TRADER_FOLLOW_SECONDS}
+Restart=on-failure
+RestartSec=60
+# Hardening: no network, read-only system, private data dir only.
+PrivateNetwork=yes
+IPAddressDeny=any
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/sklubs/trader
+ReadOnlyPaths=/srv/sklubs/market
+PrivateTmp=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

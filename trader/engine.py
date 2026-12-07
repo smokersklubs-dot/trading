@@ -121,6 +121,7 @@ class Trader:
         mk={"ts":ts,"regime":dm.regime(f.series["BTC"],i,f.interval_min,tail) if ok else None,
             "vol_ratio":{x:(dm.vol_ratio(f.series[x],i,tail) if ok else None) for x in SYMBOLS},
             "correlation":dm.correlation(f.series["BTC"],f.series["ETH"],i,tail) if ok else None}
+        scans={x:(dm.scan(f.series[x],i,tail) if ok else ([],None)) for x in SYMBOLS}
         s["market"]={"ts":ts,"regime":mk["regime"],"correlation":None if mk["correlation"] is None else round(mk["correlation"],4),
                      "vol_ratio":{x:None if v is None else round(v,4) for x,v in mk["vol_ratio"].items()},"news_block":nb}
         exits=[];entries=[];basis=f.ts(i-1);evid=s.setdefault("evidence",{})
@@ -134,7 +135,8 @@ class Trader:
             ev={"kind":"decision","bot":bot,"symbol":sym,"variant":ident,"signal":fl,"held":held,
                 "intent":intent,"reason":reason,"decision_basis_ts":basis,"fill_at":"next_open",
                 "cost_bps":[fee,slip],"expected_net_return":None,"forecast_status":"not_calibrated",
-                "context":{**why_now(bot,intent),"volatility_ratio":None if mk["vol_ratio"][sym] is None else round(mk["vol_ratio"][sym],4)}}
+                "context":{**why_now(bot,intent),"volatility_ratio":None if mk["vol_ratio"][sym] is None else round(mk["vol_ratio"][sym],4),
+                          "scanner":scans[sym][0],"volume_ratio":(scans[sym][1] or {}).get("volume_ratio")}}
             if intent=="buy":
                 size=pf.equity(p)*D(cfg["slot_fraction"])
                 ev.update(size_eur=pf.fmt(size.quantize(D("0.01"))),max_loss_eur=pf.fmt(size.quantize(D("0.01"))),
@@ -173,6 +175,18 @@ class Trader:
             if fill:
                 s["stats"]["entries"]+=1
                 events.append({"kind":"buy_fill",**fill,"variant":ident,"signal":fl,"decision_basis_ts":f.ts(i-1)})
+        for sym in SYMBOLS:
+            hits,info=scans[sym]
+            if not hits:continue
+            mine=[e for e in events if e.get("symbol")==sym]
+            bought=[e["bot"] for e in mine if e["kind"]=="buy_fill"]
+            refused=sorted({e["reason"] for e in mine if e["kind"]=="refused"})
+            wanted=[e for e in mine if e["kind"]=="decision" and e["intent"]=="buy"]
+            response=("paper_buy" if bought else "refused" if refused else "no_strategy_entry_signal" if not wanted else "not_filled")
+            s["stats"]["opportunities"]=s["stats"].get("opportunities",0)+1
+            events.append({"kind":"opportunity","symbol":sym,"signals":hits,**info,"regime":mk["regime"],
+                           "news_block":nb,"response":response,"bots_bought":bought,"refusal_reasons":refused,
+                           "reason":",".join(hits)})
         pf.mark(p,{sym:f.series[sym][i][4] for sym in SYMBOLS})
         close_ts=ts+step;day=utc_day(close_ts-1);risk.evaluate_close(s,cfg,events,day)
         # Learning: trailing window ending at this closed bar; effective from the next bar.
@@ -207,9 +221,10 @@ class Trader:
         bots={}
         for b,info in s["bots"].items():
             latent=sum((D(v["qty"])*D(p["marks"][v["symbol"]])-D(v["basis"]) for v in p["positions"].values() if v["bot"]==b),D(0))
-            bots[b]={"status":info["status"],"pnl_eur":pf.fmt(D(info["realized"])+latent),"variant":s["selection"].get(b)}
+            bots[b]={"status":info["status"] if s["selection"].get(b) or info["status"]!="active" else "not_evaluated",
+                     "pnl_eur":pf.fmt(D(info["realized"])+latent),"variant":s["selection"].get(b)}
         pos=[{"bot":v["bot"],"symbol":v["symbol"],"qty":v["qty"],"basis_eur":v["basis"],"marked_value_eur":pf.fmt(D(v["qty"])*D(p["marks"][v["symbol"]]))} for v in p["positions"].values()]
-        ev=[{"kind":e["kind"],"reason":e.get("reason")} for e in events if e["kind"] in ("buy_fill","sell_fill","refused","global_halt","kill_switch")]
+        ev=[{"kind":e["kind"],"reason":e.get("reason")} for e in events if e["kind"] in ("buy_fill","sell_fill","refused","global_halt","kill_switch","opportunity")]
         ev=[{**e,"kind":"global_halt"} if e["kind"]=="kill_switch" else e for e in ev]
         return {"ts":ts,"source":s["source"],"initial_eur":p["initial"],"equity_eur":pf.fmt(pf.equity(p)),"cash_eur":p["cash"],
                 "fees_eur":p["fees"],"bots":bots,"positions":pos,"events":ev}

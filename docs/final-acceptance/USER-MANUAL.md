@@ -63,6 +63,10 @@ Chaque décision (achat, vente, conserver, abstention) est journalisée avec son
 
 Protections automatiques : arrêt d'urgence, arrêt à 10 % de drawdown, perte journalière 3 %, quarantaine d'un bot après 3 pertes, plafonds 60 % / 30 % par actif, 45 % cumulés si BTC et ETH sont corrélés (≥ 0,8), refus si la volatilité récente dépasse 2,5× sa référence, refus si la variante a perdu dans le régime actuel, refus après un trou de données ou une news de sécurité, journalisation d'un flux en retard en mode `--follow`.
 
+Scanner d'opportunités (bougies clôturées) : chute ou hausse brutale (≥ 2,5 écarts-types), cassure du plus haut/bas 20 bougies, pic de volume (≥ 2,5× la médiane). Chaque détection est journalisée avec la réponse du robot : achat fictif, refus (motif) ou aucune stratégie ne confirme. Une détection n'est jamais un achat automatique.
+
+Fonctionnement sans surveillance (après approbation, sur machine privée) : `compose.trader.yaml` (conteneur sans réseau, lecture seule) ou `deploy/sklubs-trader.service` (systemd, `PrivateNetwork=yes`). Le robot relit toutes les 15 min les fichiers revus qu'un collecteur autorisé complète ; il ne télécharge rien. Rapports quotidiens, hebdomadaires (dimanche) et mensuels écrits dans le dossier de rapports privé.
+
 Terminal : définir `TRADER_DB` puis ouvrir l'onglet **Autonomous Trader**. Une session ne mélange jamais synthétique et données réelles.
 
 ## 5. Règles

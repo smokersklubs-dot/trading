@@ -183,6 +183,27 @@ class TraderTests(Base):
         self.assertTrue(buys)
         for e in buys:self.assertEqual(e["size_eur"],e["max_loss_eur"]);self.assertIn("next open",e["exit_plan"])
 
+    def test_scanner_detects_crash_and_journals_response(self):
+        a=known_effect();k=300
+        for x in ("BTC","ETH"):
+            r=a[x][k];c=r[4]*0.8
+            a[x][k]=(r[0],r[1],r[2],min(r[3],c),c,r[5]*6)
+        hits,info=dm.scan(a["BTC"],k+1,10**6)
+        self.assertIn("sharp_drop",hits);self.assertIn("volume_spike",hits);self.assertEqual(info["bar_ts"],a["BTC"][k][0])
+        self.assertEqual(dm.scan(a["BTC"],k,10**6)[0],[])          # the crash bar is not visible before it closes
+        st,t=self.session(feed(a));t.run()
+        ops=[e for e in st.events(10**6,kinds=("opportunity",)) if e["bar_ts"]==a["BTC"][k][0]]
+        self.assertEqual({e["symbol"] for e in ops},{"BTC","ETH"})
+        for e in ops:
+            self.assertEqual(e["ts"],a["BTC"][k+1][0]);self.assertIn("sharp_drop",e["signals"])
+            self.assertIn(e["response"],("paper_buy","refused","no_strategy_entry_signal","not_filled"))
+        self.assertGreaterEqual(engine.view(st)["stats"]["opportunities"],2)
+
+    def test_dockerfile_ships_every_trader_module(self):
+        import pathlib
+        d=pathlib.Path(__file__).resolve().parents[1]/"Dockerfile";text=d.read_text(encoding="utf-8")
+        for m in sorted(pathlib.Path(d.parent,"trader").glob("*.py")):self.assertIn("trader/"+m.name,text)
+
     def test_session_never_mixes_sources(self):
         st,t=self.session();t.run(5);st.close()
         st=store.Store(os.path.join(self.dir,"t.db"))

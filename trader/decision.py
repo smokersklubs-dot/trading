@@ -50,3 +50,23 @@ def regime_unfavourable(ev,label,min_bars):
     if not ev or not label:return False
     bars=ev.get("regime_bars",{}).get(label,0);bps=ev.get("regime_bar_bps",{}).get(label)
     return bars>=min_bars and bps is not None and bps<0
+
+def scan(rows,i,tail,n=20,z_cut=2.5,vol_cut=2.5):
+    """Opportunity scanner on the last CLOSED bar (i-1) versus the n bars before it.
+    Detects sharp drops/rises (return in sigma units), breakouts and volume spikes.
+    A detection is not a trade: strategies and the risk gate still decide."""
+    if tail<n+2 or i<n+2:return [],None
+    last=rows[i-1];prev=rows[i-n-1:i-1]
+    r=math.log(last[4]/rows[i-2][4])
+    base=[math.log(b[4]/a[4]) for a,b in zip(rows[i-n-2:i-2],prev)]
+    sd=st.pstdev(base);z=None if sd<=0 else r/sd
+    vols=sorted(x[5] for x in prev);med=vols[len(vols)//2]
+    vr=None if med<=0 else last[5]/med
+    hits=[]
+    if z is not None and z<=-z_cut:hits.append("sharp_drop")
+    if z is not None and z>=z_cut:hits.append("sharp_rise")
+    if last[4]>max(x[2] for x in prev):hits.append("breakout_up")
+    if last[4]<min(x[3] for x in prev):hits.append("breakdown")
+    if vr is not None and vr>=vol_cut:hits.append("volume_spike")
+    return hits,{"return_pct":round(100*(math.exp(r)-1),4),"z":None if z is None else round(z,3),
+                 "volume_ratio":None if vr is None else round(vr,3),"bar_ts":last[0]}

@@ -1,0 +1,61 @@
+# Autonomous PAPER trader worker. Fictional EUR 10,000, no real money, no orders sent anywhere.
+# No network at all: the worker only reads operator-reviewed local files that an authorised,
+# separately approved collector appends. Nothing here downloads data or contacts an exchange.
+# Not deployed by this repository; start it only on a private host after owner approval:
+#   docker compose -f compose.trader.yaml up -d --build
+services:
+  trader:
+    build: .
+    init: true
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 1
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    restart: unless-stopped
+    command:
+      - python
+      - -m
+      - trader
+      - run
+      - --db
+      - /data/trader/trader.db
+      - --btc
+      - /data/market/BTC-EUR.csv
+      - --eth
+      - /data/market/ETH-EUR.csv
+      - --review-btc
+      - /data/market/BTC-EUR.review.json
+      - --review-eth
+      - /data/market/ETH-EUR.review.json
+      - --interval
+      - "${TRADER_INTERVAL_MIN:?Set TRADER_INTERVAL_MIN (e.g. 1440 or 60)}"
+      - --fee-bps
+      - "${TRADER_FEE_BPS:?Set TRADER_FEE_BPS from the reviewed fee schedule}"
+      - --slippage-bps
+      - "${TRADER_SLIPPAGE_BPS:?Set TRADER_SLIPPAGE_BPS}"
+      - --cost-reference
+      - "${TRADER_COST_REFERENCE:?State where the costs come from}"
+      - --confirm-reviewed
+      - --reports-dir
+      - /data/trader/reports
+      - --follow
+      - "${TRADER_FOLLOW_SECONDS:-900}"
+    volumes:
+      - "${TRADER_MARKET_DIR:?Private directory with reviewed BTC/ETH files}:/data/market:ro"
+      - trader:/data/trader
+    healthcheck:
+      # Healthy while the session file exists and was written recently (follow loop alive).
+      test: ["CMD","python","-c","import os,sys,time;p='/data/trader/trader.db-wal';q='/data/trader/trader.db';t=max(os.path.getmtime(x) for x in (p,q) if os.path.exists(x));sys.exit(time.time()-t>4*int(os.environ.get('TRADER_FOLLOW_SECONDS','900')))"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+    environment:
+      TRADER_FOLLOW_SECONDS: "${TRADER_FOLLOW_SECONDS:-900}"
+volumes:
+  trader:
+# The terminal (compose.v16.yaml) can show this session read-only by mounting the `trader`
+# volume at /data/trader:ro and setting TRADER_DB=/data/trader/trader.db.

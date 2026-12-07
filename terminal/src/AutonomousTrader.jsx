@@ -4,9 +4,11 @@ import {useProgress,num,fr,eur,pct,timeUtc,dateUtc,linePath,niceRange} from './q
 
 const SOURCE={synthetic_fixture:'Synthétique',historical_replay:'Relecture historique revue'};
 const REGIME={bull:'Haussier',bear:'Baissier',range:'Range',high_volatility:'Volatilité élevée',crash_proxy:'Krach (proxy)'};
+const SIGNAL={sharp_drop:'chute brutale',sharp_rise:'hausse brutale',breakout_up:'cassure haussière',breakdown:'cassure baissière',volume_spike:'pic de volume'};
+const RESPONSE={paper_buy:'achat fictif',refused:'refusé par le risque',no_strategy_entry_signal:'aucune stratégie ne confirme',not_filled:'non exécuté'};
 const INTENT={buy:'Achat',sell:'Vente',hold:'Conserver',abstain:'Abstention'};
 const STATUS={active:'actif',paused:'en pause',disabled:'désactivé (dérive)'};
-const KIND={buy_fill:'Achat fictif',sell_fill:'Vente fictive',refused:'Refus',global_halt:'Arrêt global',kill_switch:'Arrêt d’urgence',data_gap:'Trou de données',feed_stale:'Flux en retard',feed_resumed:'Flux repris',decision:'Décision',learning_run:'Apprentissage',selection_applied:'Sélection appliquée',bot_disabled:'Bot désactivé',risk_block:'Blocage risque',resumed:'Reprise opérateur',initial_selection:'Sélection initiale',session_started:'Session démarrée'};
+const KIND={buy_fill:'Achat fictif',sell_fill:'Vente fictive',refused:'Refus',global_halt:'Arrêt global',kill_switch:'Arrêt d’urgence',data_gap:'Trou de données',feed_stale:'Flux en retard',feed_resumed:'Flux repris',decision:'Décision',opportunity:'Scanner',learning_run:'Apprentissage',selection_applied:'Sélection appliquée',bot_disabled:'Bot désactivé',risk_block:'Blocage risque',resumed:'Reprise opérateur',initial_selection:'Sélection initiale',session_started:'Session démarrée'};
 
 function Equity({points,id}){
  if(!points||points.length<2)return <p className="qm-empty">Pas encore assez d’instantanés pour tracer l’équité.</p>;
@@ -29,6 +31,7 @@ function describe(e){
  if(e.kind==='buy_fill'||e.kind==='sell_fill')return `${e.bot} · ${e.symbol} · ${e.variant||'—'} · ${fr(num(e.qty)??0,6)} @ ${fr(num(e.price)??0)} €${e.pnl!=null?` · P&L ${eur(num(e.pnl))}`:''}${e.reason?` · ${e.reason}`:''}`;
  if(e.kind==='refused')return `${e.bot} · ${e.symbol} · ${e.reason}`;
  if(e.kind==='learning_run')return `${e.evaluated} variantes évaluées · ${e.eligible??0} éligibles · ${e.changes?(e.mode==='auto_paper'?'appliqué (paper)':'proposition en attente'):'inchangé'}`;
+ if(e.kind==='opportunity')return `${e.symbol} · ${(e.signals||[]).map(x=>SIGNAL[x]||x).join(', ')} · ${e.return_pct==null?'':fr(e.return_pct,2)+' %'} · volume ×${e.volume_ratio==null?'n/d':fr(e.volume_ratio,1)} → ${RESPONSE[e.response]||e.response}${e.refusal_reasons?.length?' ('+e.refusal_reasons.join(', ')+')':''}`;
  if(e.kind==='data_gap')return `${Math.round((e.missing_seconds||0)/3600)} h manquantes — jamais comblées`;
  return e.reason||e.bot||'';
 }
@@ -75,7 +78,7 @@ export default function AutonomousTrader({api,auth}){
    </div>
    <div className="qm-panel qm-rise" style={{animationDelay:'.45s'}}><h4>Superviseur — 10 groupes de bots</h4>
     <div className="scroll"><table className="qm-table"><thead><tr><th>Bot</th><th>Variante</th><th>Statut</th><th>Positions</th><th>Réalisé</th><th>Latent</th><th>Trades</th><th>Pertes consécutives</th><th title="Fenêtre de développement passée, pas une prévision">Preuve in-sample</th></tr></thead>
-     <tbody>{v.bots.map(b=><tr key={b.bot}><td>{b.bot}</td><td className="qm-mono">{b.variant||'— (liquidités)'}</td><td><span className={'qm-badge '+(b.status==='active'?'ok':b.status==='disabled'?'bad':'wait')}>{STATUS[b.status]||b.status}</span>{b.disabled_reason&&<small> {b.disabled_reason}</small>}</td>
+     <tbody>{v.bots.map(b=><tr key={b.bot}><td>{b.bot}</td><td className="qm-mono">{b.variant||'— (liquidités)'}</td><td><span className={'qm-badge '+(!b.variant&&b.status==='active'?'wait':b.status==='active'?'ok':b.status==='disabled'?'bad':'wait')}>{!b.variant&&b.status==='active'?'non évalué':(STATUS[b.status]||b.status)}</span>{b.disabled_reason&&<small> {b.disabled_reason}</small>}</td>
       <td>{b.positions.join(', ')||'—'}</td><td style={{color:num(b.realized_eur)<0?'var(--sg-negative)':num(b.realized_eur)>0?'var(--sg-positive)':undefined}}>{eur(num(b.realized_eur))}</td><td>{eur(num(b.unrealized_eur))}</td><td>{b.closed} ({b.wins} G / {b.losses} P)</td><td>{b.consecutive_losses}</td><td>{b.evidence?`${b.evidence.closed_trades} trades · ${b.evidence.net_per_trade_pct==null?'n/d':pct(b.evidence.net_per_trade_pct,2)}/trade · DD ${fr(b.evidence.max_drawdown_pct,1)} %`:'—'}</td></tr>)}</tbody></table></div>
    </div>
    <div className="qm-two">
@@ -84,6 +87,7 @@ export default function AutonomousTrader({api,auth}){
       <div className="qm-tile"><small>Entrées / sorties</small><strong>{v.stats.entries} / {v.stats.exits}</strong></div>
       <div className="qm-tile"><small>Abstentions</small><strong>{v.stats.abstentions}</strong></div>
       <div className="qm-tile"><small>Trous de données</small><strong>{v.stats.gaps}</strong></div>
+      <div className="qm-tile"><small>Détections scanner</small><strong>{v.stats.opportunities??0}</strong></div>
       <div className={'qm-tile'+(refusals.length?' is-bad':'')}><small>Entrées refusées</small><strong>{refusals.reduce((a,[,n])=>a+n,0)}</strong></div>
      </div>
      {refusals.length>0&&<div className="qm-warn"><strong>Motifs de refus</strong><ul>{refusals.slice(0,6).map(([k,n])=><li key={k}>{k} : {n}</li>)}</ul></div>}
@@ -94,6 +98,10 @@ export default function AutonomousTrader({api,auth}){
      {v.learning.proposal?<div className="qm-warn"><strong>Proposition en attente de validation opérateur</strong><ul>{Object.entries(v.learning.proposal.selected).map(([b,id])=><li key={b}>{b} → <span className="qm-mono">{id}</span></li>)}{!Object.keys(v.learning.proposal.selected).length&&<li>Aucune variante éligible : tout en liquidités</li>}</ul><p className="qm-mono">python -m trader approve-learning --db … · reject-learning</p></div>
       :<small>Aucune proposition en attente. Ré-sélection sur fenêtre glissante passée uniquement, coûts normaux et doublés.</small>}
     </div>
+   </div>
+   <div className="qm-panel qm-rise" style={{animationDelay:'.61s'}}><h4>Scanner d’opportunités</h4>
+    <small>Chute ou hausse brutale (≥ 2,5 écarts-types), cassure du plus haut/bas 20 bougies, pic de volume (≥ 2,5× la médiane) — sur bougies clôturées. Une détection n’est pas un achat : stratégie et risque décident.</small>
+    {(()=>{const ops=journal.filter(e=>e.kind==='opportunity').slice(0,8);return ops.length?<div className="scroll"><table className="qm-table"><tbody>{ops.map((e,i)=><tr key={i}><td className="qm-mono">{timeUtc(e.ts)}</td><td><span className={'qm-badge '+(e.response==='paper_buy'?'ok':e.response==='refused'?'bad':'wait')}>{RESPONSE[e.response]||e.response}</span></td><td style={{whiteSpace:'normal'}}>{describe(e)}</td></tr>)}</tbody></table></div>:<p className="qm-empty">Aucune détection récente dans le journal.</p>})()}
    </div>
    <div className="qm-panel qm-rise" style={{animationDelay:'.63s'}}><h4>Pourquoi le robot agit</h4>
     <small>Gain attendu : non calibré (aucune prévision affichée). Les chiffres in-sample viennent de la fenêtre d’apprentissage passée.</small>

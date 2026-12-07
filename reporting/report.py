@@ -79,6 +79,7 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
         events=[e for s in inside for e in s.get("events",[])]
         out["orders"]=sum(1 for e in events if e.get("kind") in ("buy_fill","sell_fill"))
         out["refused_opportunities"]=sum(1 for e in events if e.get("kind")=="refused")
+        out["scanner_detections"]=sum(1 for e in events if e.get("kind")=="opportunity")
         out["risks"]=sorted({e.get("reason") for e in events if e.get("kind") in ("global_halt","unresolved") and e.get("reason")})
         bots=last.get("bots",{})
         before=base[-1].get("bots",{}) if base else {}
@@ -118,11 +119,20 @@ def markdown(r):
     for k,label in (("initial_eur","Initial fictional capital (EUR)"),("current_equity_eur","Current equity (EUR)"),
                     ("period_pnl_eur","P&L over period (EUR)"),("cumulative_pnl_eur","Cumulative P&L (EUR)"),
                     ("period_fees_eur","Fictional fees over period (EUR)"),("orders","Simulated fills"),
-                    ("refused_opportunities","Refused opportunities")):
+                    ("refused_opportunities","Refused opportunities"),("scanner_detections","Scanner detections (drop, rise, breakout, volume)")):
         lines.append(f"| {label} | {v(r.get(k))} |")
     lines+=["","## Bot ranking","","| Bot | Status | Period P&L | Cumulative P&L |","|---|---|---|---|"]
-    lines+=[f"| {b['bot']} | {b['status']} | {v(b['period_pnl_eur'])} | {b['cumulative_pnl_eur']} |" for b in r["bot_ranking"]] or ["| — | — | — | — |"]
+    st=lambda x:"not evaluated (no qualified variant, cash)" if x=="not_evaluated" else x
+    lines+=[f"| {b['bot']} | {st(b['status'])} | {v(b['period_pnl_eur'])} | {b['cumulative_pnl_eur']} |" for b in r["bot_ranking"]] or ["| — | — | — | — |"]
     lines+=["",f"Open positions: {len(r['open_positions'])}. Disabled bots: {', '.join(r['disabled_bots']) or 'none'}. Risks: {', '.join(r['risks']) or 'none recorded'}."]
+    svc=r.get("services") or {};res=r.get("ai_research") or {}
+    if svc or res:
+        lines+=["","## Robot",""]
+        if svc:lines.append(f"- Engine `{svc.get('engine')}` · last bar {svc.get('last_bar_ts')} · halt: {svc.get('halt') or 'none'} · kill: {svc.get('kill')}")
+        if res:
+            news=res.get("news");sel=res.get("selection") or {}
+            lines.append(f"- Selection: {', '.join(f'{k} -> {x}' for k,x in sel.items()) or 'none (cash)'} · learning runs {res.get('learning_runs')} · proposal pending: {res.get('pending_proposal')}")
+            if news is not None:lines.append(f"- News: {news if isinstance(news,str) else news.get('status', news)}")
     if r["missing"]:
         lines+=["","## Missing data (not zero)",""]+[f"- `{m['field']}`: {m['reason']}" for m in r["missing"]]
     return "\n".join(lines)+"\n"
