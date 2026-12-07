@@ -1,3 +1,5 @@
+> **Current research candidate:** `v14/autonomous-research`. Read [V14 Autonomous Research Lab](docs/V14-AUTONOMOUS-RESEARCH.md). Synthetic-only bounded Optuna experiments, no automated promotion. V13 native HFT accounting discrepancy remains unresolved.
+
 > **Current research candidate:** `v13/execution-simulator`. Read [V13 Execution Simulator Pro](docs/V13-EXECUTION-SIMULATOR.md). Computed offline signals and independent shared-wallet execution profiles only; no live orders or feed.
 
 > **Current research candidate:** `v12/multi-bot-supervisor`. Read [V12 Multi-Bot Supervisor](docs/V12-MULTI-BOT-SUPERVISOR.md). Shared virtual wallet with scripted synthetic intents only. No live feed, autonomous market runner or real orders.

@@ -1,3 +1,6 @@
+# V14 — current autonomous research candidate
+Read docs/V14-AUTONOMOUS-RESEARCH.md, docs/V14-AGENT-HANDOFF.md, V13/V12/V11/V10/V9/V8 and AGENTS.md. Use v14/autonomous-research. Optuna can vary only declared filters; preserve execution and risk configuration. Never inspect reserved D for tuning, reuse exposed data as untouched holdout, auto-approve, launch orders or claim native HFT parity. Actual agent launch and deployment require separate review. Verify exact-head CI.
+
 # V13 — current offline execution research candidate
 Read docs/V13-EXECUTION-SIMULATOR.md, V12/V11/V10/V9/V8 and AGENTS.md. Use v13/execution-simulator. Preserve V12 persistent synthetic sessions and V13 offline replay separation, reservations and delayed cancellation. Never fabricate fills or claim HFT parity. No live feed, order routes, deployment or merge without separate gates. Verify exact-head CI.
 
