@@ -13,9 +13,9 @@ INITIAL=10000.
 FENCES={"execution_allowed":False,"promotion_allowed":False,"live_orders":False,
         "live_connected":False,"independent_review_completed":False}
 SYMBOLS=("BTC","ETH")
-ENGINE="v20-tournament-1"
+ENGINE="v20-tournament-2"
 
-def make_plan(reviews,interval,start,split,end,prior_trials):
+def make_plan(reviews,interval,start,split,end,prior_trials,*,cost_bps=None,cost_reference=None,additional_planned_trials=0):
     if not isinstance(reviews,dict) or set(reviews)!=set(SYMBOLS) or type(interval) is not int or interval not in INTERVALS:
         raise ValueError("Market scope")
     for s in SYMBOLS: valid_review(reviews[s],s,interval)
@@ -25,16 +25,26 @@ def make_plan(reviews,interval,start,split,end,prior_trials):
     if (end-start)//(interval*60)+WARMUP>MAX_ROWS: raise ValueError("Pilot row budget")
     if type(prior_trials) is not int or not 120<=prior_trials<=1000000:
         raise ValueError("Prior trial count")
+    synthetic=all(m["source"]=="synthetic_fixture" for m in reviews.values())
+    if cost_bps is None and synthetic:
+        cost_bps=(10,5);cost_reference="synthetic test assumptions"
+    if not isinstance(cost_bps,(list,tuple)) or len(cost_bps)!=2 or any(type(x) is not int or not 0<=x<=200 for x in cost_bps):
+        raise ValueError("Explicit nonnegative fee/slippage bps per side required")
+    if not isinstance(cost_reference,str) or not 1<=len(cost_reference.strip())<=500:
+        raise ValueError("Cost evidence/assumption reference required")
+    if type(additional_planned_trials) is not int or not 0<=additional_planned_trials<=1000000:
+        raise ValueError("Additional planned trials")
     return {"engine":ENGINE,"interval_min":interval,"start":start,"split":split,"end":end,
             "source_records":reviews,"prior_trials":prior_trials,"catalog":catalog(),
-            "normal_cost_bps_per_side":[10,5],"stress_cost_bps_per_side":[20,10],
+            "normal_cost_bps_per_side":list(cost_bps),"stress_cost_bps_per_side":[2*x for x in cost_bps],
+            "cost_reference":cost_reference,"additional_planned_trials":additional_planned_trials,
             "initial_eur":INITIAL,"drawdown_halt":.10,"development_min_orders":20,
             "primary_test":"fixed_development_selected_ensemble_vs_cash_and_buy_hold",
-            "multiplicity_budget":prior_trials+120+11,
+            "multiplicity_budget":prior_trials+120+11+additional_planned_trials,
             "hac_lags":[5,10,20],**FENCES}
 
 def validate_plan(plan,approved_id):
-    expected=make_plan(plan["source_records"],plan["interval_min"],plan["start"],plan["split"],plan["end"],plan["prior_trials"])
+    expected=make_plan(plan["source_records"],plan["interval_min"],plan["start"],plan["split"],plan["end"],plan["prior_trials"],cost_bps=plan["normal_cost_bps_per_side"],cost_reference=plan["cost_reference"],additional_planned_trials=plan["additional_planned_trials"])
     if digest(expected)!=digest(plan) or approved_id!=digest(plan):
         raise ValueError("Plan mismatch")
     return expected
@@ -60,6 +70,7 @@ def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=Fals
     """
     if not 1<=capacity<=10 or len(selection)>capacity or not 0<=start<end<=len(series["BTC"]):
         raise ValueError("Simulation scope")
+    if not isinstance(cost,(tuple,list)) or len(cost)!=2 or any(type(x) is not int or not 0<=x<=400 for x in cost): raise ValueError("Cost scope")
     fee,slip=(x/10000 for x in cost)
     slots=sorted((bot,s,ident) for bot,ident in selection.items() for s in SYMBOLS)
     if hold and len(slots)!=2: raise ValueError("Benchmark scope")
@@ -149,14 +160,15 @@ def run(plan,approved_id,series,synthetic=False):
     if any(b-a!=step for a,b in zip(ts,ts[1:])): raise ValueError("Gaps")
     start=ts.index(p["start"]);split=ts.index(p["split"]);end=ts.index(p["end"]-step)+1
     if start<WARMUP: raise ValueError("Warmup")
+    normal_cost=p["normal_cost_bps_per_side"];stress_cost=p["stress_cost_bps_per_side"]
     # Freeze the development selection before calculating forward features.
     dev={s:series[s][:split] for s in SYMBOLS}
     sig={s:build(dev[s]) for s in SYMBOLS};labels=regimes(dev["BTC"],p["interval_min"])
     development=[];chosen={}
     for item in catalog():
         ident=item["id"];bot=item["bot"]
-        normal=simulate(dev,sig,{bot:ident},start,split,(10,5),labels)
-        stress=simulate(dev,sig,{bot:ident},start,split,(20,10),labels)
+        normal=simulate(dev,sig,{bot:ident},start,split,normal_cost,labels)
+        stress=simulate(dev,sig,{bot:ident},start,split,stress_cost,labels)
         eligible=not normal["risk_halted"] and not stress["risk_halted"] and min(normal["ending_eur"],stress["ending_eur"])>INITIAL and stress["orders"]>=20
         score=min(normal["return_pct"],stress["return_pct"])-max(normal["max_drawdown_pct"],stress["max_drawdown_pct"])
         development.append({**item,"eligible":eligible,"score":score,"normal":compact(normal),"stress":compact(stress)})
@@ -166,18 +178,21 @@ def run(plan,approved_id,series,synthetic=False):
     del sig,dev
     full={s:series[s][:end] for s in SYMBOLS}
     sig={s:build(full[s]) for s in SYMBOLS};labels=regimes(full["BTC"],p["interval_min"])
-    benchmark=simulate(full,sig,{"benchmark":"buy_hold"},split,end,(20,10),labels,hold=True)
+    benchmark=simulate(full,sig,{"benchmark":"buy_hold"},split,end,stress_cost,labels,hold=True)
+    benchmark_normal=simulate(full,sig,{"benchmark":"buy_hold"},split,end,normal_cost,labels,hold=True)
     forward=[]
     for bot,ident in sorted(chosen.items()):
-        n=simulate(full,sig,{bot:ident},split,end,(10,5),labels)
-        z=simulate(full,sig,{bot:ident},split,end,(20,10),labels)
+        n=simulate(full,sig,{bot:ident},split,end,normal_cost,labels)
+        z=simulate(full,sig,{bot:ident},split,end,stress_cost,labels)
         forward.append({"bot":bot,"id":ident,"normal":compact(n),"stress":compact(z),
                         "gate":gate(n,z,benchmark,p["multiplicity_budget"])})
-    n=simulate(full,sig,chosen,split,end,(10,5),labels,capacity=10)
-    z=simulate(full,sig,chosen,split,end,(20,10),labels,capacity=10)
+    n=simulate(full,sig,chosen,split,end,normal_cost,labels,capacity=10)
+    z=simulate(full,sig,chosen,split,end,stress_cost,labels,capacity=10)
+    development.sort(key=lambda r:(not r["eligible"],-r["score"],r["id"]))
+    forward.sort(key=lambda r:(-r["stress"]["return_pct"],r["id"]))
     return {"engine":ENGINE,"source":"synthetic_fixture" if synthetic else "operator_reviewed_local_not_independently_verified",
             "plan_id":approved_id,"plan":p,"development":development,"selected":chosen,
-            "forward_selected_only":forward,"benchmark_stress":compact(benchmark),
+            "forward_selected_only":forward,"forward_ranking_descriptive_only":True,"benchmark_stress":compact(benchmark),"benchmark_normal":compact(benchmark_normal),
             "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"])},
             "reserved_fresh_holdout_verified":False,**FENCES,
             "limitations":["Bar-open fill proxy; no depth, latency or actual fills.",

@@ -69,6 +69,20 @@ class Tests(unittest.TestCase):
         self.assertGreater(a["ensemble"]["normal"]["orders"],0)
         self.assertFalse(a["ensemble"]["gate"]["promotion_allowed"])
         self.assertEqual(a["ensemble"]["normal"]["daily_returns"] if "daily_returns" in a["ensemble"]["normal"] else [],[])
+    def test_cost_plan_and_ranking(self):
+        r=known_effect();ts=r["BTC"]
+        p=make_plan({s:review(s) for s in SYMBOLS},1440,ts[50][0],ts[150][0],ts[-1][0]+DAY,120,cost_bps=(80,5),cost_reference="test assumption",additional_planned_trials=131)
+        self.assertEqual(p["stress_cost_bps_per_side"],[160,10])
+        self.assertEqual(p["multiplicity_budget"],382)
+        a=run(p,digest(p),r,synthetic=True)
+        self.assertIn("benchmark_normal",a)
+        self.assertLess(a["benchmark_stress"]["ending_eur"],a["benchmark_normal"]["ending_eur"])
+        self.assertEqual(a["development"],sorted(a["development"],key=lambda x:(not x["eligible"],-x["score"],x["id"])))
+        self.assertTrue(a["forward_ranking_descriptive_only"])
+        with self.assertRaises(ValueError): validate_plan({**p,"normal_cost_bps_per_side":[10,5]},digest(p))
+        meta={s:{**review(s),"source":"operator_real_candidate"} for s in SYMBOLS}
+        with self.assertRaises(ValueError):
+            make_plan(meta,1440,ts[50][0],ts[150][0],ts[-1][0]+DAY,120)
     def test_native_intervals(self):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/"native.csv"
