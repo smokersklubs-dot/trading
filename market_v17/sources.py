@@ -15,7 +15,7 @@ CATALOG=[
  {"id":"zenodo-l2","name":"Six-exchange L2 research dataset","cost":"free download, declared CC BY 4.0","state":"provenance_review_required","url":"https://zenodo.org/records/10600374","note":"54.5 MB archive; format, coverage, upstream rights not inspected."},
  {"id":"orderflow","name":"Order Flow Screener","cost":"Apache-2.0 code","state":"reference_only","url":"https://github.com/zadescoxp/order-flow-screener","note":"Analytical ideas only; no third-party SDK/feeds connected."},
  {"id":"river","name":"River","cost":"BSD-3-Clause code","state":"isolated_research","url":"https://github.com/online-ml/river","note":"Local CPU online ML; no AI API."},
- {"id":"nautilus","name":"NautilusTrader","cost":"LGPL-3.0 code","state":"isolated_candidate","url":"https://github.com/nautechsystems/nautilus_trader","note":"V2 RC requires separate Python >=3.13 environment; native parity not presumed."},
+ {"id":"nautilus","name":"NautilusTrader","cost":"LGPL-3.0 code","state":"isolated_candidate","url":"https://github.com/nautechsystems/nautilus_trader","note":"V2 RC (2.0.0rc7) requires separate Python >=3.13 environment; native parity not presumed."},
 ]
 BASE=["exchange","symbol","timestamp","local_timestamp"]
 TRADE=BASE+["id","side","price","amount"]

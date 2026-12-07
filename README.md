@@ -1,3 +1,5 @@
+> **V17 isolated research branch:** free data/news APIs only; owner permits separately budgeted Claude/ChatGPT/Codex credits. See [V17 budget and news](docs/V17-BUDGET-AND-NEWS.md). No paid AI calls, provider activation, production deployment or main merge. V16 remains the consolidation candidate.
+
 > **Final consolidation candidate:** `v16/release-consolidation`. Read [remaining acceptance gates](docs/V16-RELEASE-CLOSURE.md) and [independent review packet](docs/V16-INDEPENDENT-REVIEW.md). No approved real feed, target deployment or main merge. Synthetic segment-tail pilot only; HFT quarantined.
 
 > **Current acceptance candidate:** `v16/quant-os-acceptance`. Start with [V16 audit](docs/V16-AUDIT.md), [Claude Code handoff](docs/V16-CLAUDE-FINAL-HANDOFF.md), [private staging](docs/V16-PRIVATE-STAGING.md), and [HFT quarantine](docs/V16-HFT-QUARANTINE.md). Synthetic-only. No approved release, real data connection or real orders.
