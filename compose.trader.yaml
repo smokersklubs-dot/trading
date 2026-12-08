@@ -48,8 +48,8 @@ services:
       - "${TRADER_MARKET_DIR:?Private directory with reviewed BTC/ETH files}:/data/market:ro"
       - trader:/data/trader
     healthcheck:
-      # Healthy while the session file exists and was written recently (follow loop alive).
-      test: ["CMD","python","-c","import os,sys,time;p='/data/trader/trader.db-wal';q='/data/trader/trader.db';t=max(os.path.getmtime(x) for x in (p,q) if os.path.exists(x));sys.exit(time.time()-t>4*int(os.environ.get('TRADER_FOLLOW_SECONDS','900')))"]
+      # Healthy while the follow loop rewrites its heartbeat (also when no new bar arrived).
+      test: ["CMD","python","-c","import os,sys,time;p='/data/trader/trader.db.heartbeat';sys.exit(not os.path.exists(p) or time.time()-os.path.getmtime(p)>4*int(os.environ.get('TRADER_FOLLOW_SECONDS','900')))"]
       interval: 5m
       timeout: 10s
       retries: 3

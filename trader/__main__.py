@@ -85,6 +85,9 @@ def main(argv=None):
                     stale=True;st.note([{"ts":int(time.time()),"kind":"feed_stale","late_seconds":late,"reason":"no_new_closed_bar"}])
                 elif n>0 and stale:
                     stale=False;st.note([{"ts":int(time.time()),"kind":"feed_resumed","reason":"new_closed_bar"}])
+            if a.follow:
+                # Liveness for supervisors: rewritten every loop even when no new bar arrived.
+                hb=db.with_name(db.name+".heartbeat");hb.write_text(str(int(time.time())),encoding="ascii")
             v=engine.view(st)
             print(json.dumps({"processed_bars":n,"equity_eur":v["equity_eur"],"orders":v["orders"],"halt":v["halt"],"kill":v["kill"],"cursor_ts":v["cursor_ts"]}))
             if not a.follow:break
