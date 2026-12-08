@@ -29,27 +29,6 @@ jobs:
         with:
           name: v13-browser-fixture
           path: history/execution-v13/latest.json
-  hft-experiment:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python -m venv .hft-test
-      - run: '.hft-test/bin/python -m pip install --only-binary=:all: -r requirements-hft-v10.txt'
-      - run: .hft-test/bin/python -m pip check
-      - run: .hft-test/bin/python -m pip freeze > hft-v13-resolved.txt
-      - run: .hft-test/bin/python -m scripts.probe_hft_v13
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: v13-native-hft
-          path: |
-            hft-v13-probe.json
-            hft-v13-resolved.txt
-          if-no-files-found: warn
   browser:
     needs: replay
     runs-on: ubuntu-latest

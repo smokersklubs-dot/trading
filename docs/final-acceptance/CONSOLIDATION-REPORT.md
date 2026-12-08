@@ -55,3 +55,18 @@ Décision : la version de la PR #32 est conservée. Mon implémentation (`fill_m
 - `hft-experiment` (workflow V13, PR vers `main`) échoue sur un défaut amont de `hftbacktest` (BUG-005). Le HFT reste en quarantaine, et le test n'est pas affaibli pour obtenir une CI verte.
 - Aucune donnée réelle, pas d'endurance 24 h / 7 j, pas de qualification financière : ce sont des étapes distinctes.
 - `prepare_cryptohft.py` ne s'exécute qu'après une revue des droits signée par hash ; il n'a pas été lancé.
+
+## Corrections après revue de la PR #33 (CI @ `80c5c7a` : 22/24 workflows verts)
+
+| Échec | Cause | Correction |
+|---|---|---|
+| F02 acceptance — Chromium (`tests/browser_f05.py:15`) | Le module par défaut du centre de contrôle est passé de « Data Warehouse » (premier de la liste) à « Autonomous Trader » lors de la consolidation. Le test supposait le Warehouse ouvert par défaut. Le module Warehouse n'avait pas changé. | Le test ouvre explicitement le module « Data Warehouse », comme les autres tests navigateur le font pour leur module. Toutes les assertions sont conservées. |
+| V13 — `hft-experiment` | Défaut amont de `hftbacktest` 2.4.4 (BUG-005). | Job déplacé dans un workflow à part, `hft-experiment-quarantine.yml` (« quarantined, non-blocking »). Il tourne toujours sur les PR vers `main` et son échec reste visible : pas de `continue-on-error`, aucune assertion modifiée. Le workflow de livraison « V13 execution research » ne contient plus que `replay` et `browser`. Nouveau test : `trader/`, l'API du robot et l'image Docker ne référencent ni `hftbacktest` ni l'adaptateur HFT. |
+| Socket V16 (local) | Disque WSL lent (BUG-016) ; **réussi dans la CI GitHub**. | Documentation conservée ; à revérifier sur le serveur cible. |
+
+## Vérifications de livraison
+
+- **21 modules** du terminal déclarés et tous affichés. Autonomous Trader est le module par défaut.
+- **Un seul robot actif** : le pilote V20 (`compose.v20-paper.yaml`, lancé par `local_v20`) ne démarre que `trader`. `paper-v15` et `paper-v20` sont derrière les profils `reference-v15` / `reference-v20`. La pile historique `compose.v16.yaml` lance encore `paper-v15` pour ses propres tests d'acceptation V16 ; ce n'est pas le pilote V20.
+- **Aucun déploiement automatique** : aucun workflow n'utilise de secret, de connexion SSH, de registre, de `docker push` ou de webhook. Une fusion dans `main` ne déclenche que des tests. `main` n'a pas de protection de branche ni de vérification obligatoire configurée sur GitHub.
+- **120 variantes** et **toutes les protections** inchangées par ces corrections.

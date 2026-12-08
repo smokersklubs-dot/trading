@@ -204,6 +204,15 @@ class TraderTests(Base):
         d=pathlib.Path(__file__).resolve().parents[1]/"Dockerfile";text=d.read_text(encoding="utf-8")
         for m in sorted(pathlib.Path(d.parent,"trader").glob("*.py")):self.assertIn("trader/"+m.name,text)
 
+    def test_robot_is_isolated_from_quarantined_hft(self):
+        # BUG-005: HftBacktest stays quarantined; the single paper robot and its image never use it.
+        import pathlib
+        root=pathlib.Path(__file__).resolve().parents[1]
+        for f in list((root/"trader").glob("*.py"))+[root/"quant_studio"/"trader_api.py",root/"Dockerfile"]:
+            text=f.read_text(encoding="utf-8")
+            for banned in ("hftbacktest","hft_adapter","market_v10","requirements-hft"):
+                self.assertNotIn(banned,text,f"{f.name} references {banned}")
+
     def test_session_never_mixes_sources(self):
         st,t=self.session();t.run(5);st.close()
         st=store.Store(os.path.join(self.dir,"t.db"))

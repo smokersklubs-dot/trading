@@ -12,6 +12,8 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Connexion",exact=True).click()
     expect(page.get_by_text("Connecté · recherche uniquement")).to_be_visible(timeout=90000)
     page.get_by_role("link",name="Centre de contrôle",exact=True).click()
+    # Autonomous Trader is the default module since the single-robot consolidation: open the warehouse explicitly.
+    page.get_by_role("button",name="Data Warehouse",exact=True).click()
     expect(page.get_by_role("heading",name="Data Warehouse · Versions immuables")).to_be_visible()
     page.get_by_role("checkbox",name="Comparer F05A",exact=False).check()
     page.get_by_role("checkbox",name="Comparer F05B",exact=False).check()
