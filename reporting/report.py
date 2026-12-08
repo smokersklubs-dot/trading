@@ -80,7 +80,7 @@ def build(snaps,kind,day,*,now=None,services=None,research=None):
         out["orders"]=sum(1 for e in events if e.get("kind") in ("buy_fill","sell_fill"))
         out["refused_opportunities"]=sum(1 for e in events if e.get("kind")=="refused")
         out["scanner_detections"]=sum(1 for e in events if e.get("kind")=="opportunity")
-        out["risks"]=sorted({e.get("reason") for e in events if e.get("kind") in ("global_halt","unresolved") and e.get("reason")})
+        out["risks"]=sorted({e.get("reason") for e in events if e.get("kind") in ("global_halt","unresolved","exit_deferred") and e.get("reason")})
         bots=last.get("bots",{})
         before=base[-1].get("bots",{}) if base else {}
         ranking=[]

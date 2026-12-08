@@ -67,6 +67,10 @@ Scanner d'opportunités (bougies clôturées) : chute ou hausse brutale (≥ 2,5
 
 Fonctionnement sans surveillance (après approbation, sur machine privée) : `compose.trader.yaml` (conteneur sans réseau, lecture seule) ou `deploy/sklubs-trader.service` (systemd, `PrivateNetwork=yes`). Le robot relit toutes les 15 min les fichiers revus qu'un collecteur autorisé complète ; il ne télécharge rien. Rapports quotidiens, hebdomadaires (dimanche) et mensuels écrits dans le dossier de rapports privé.
 
+Exécution papier : par défaut à l'ouverture de la barre suivante. Avec `--fill-model quote --quotes QUOTES.json` (fichier local revu, liste `{"bar_ts","observed_s","BTC":{"bid","ask","bid_qty","ask_qty"},"ETH":{…}}`), le robot n'achète qu'au prix demandé et ne vend qu'au prix offert, observés après la décision et depuis moins de `--max-quote-age` secondes (120 par défaut), dans la limite de la quantité affichée partagée par tous les bots. Sans prix récent : aucun achat, et une sortie est reportée à la barre suivante (jamais d'exécution inventée). `--quotes synthetic` n'existe que pour la démonstration synthétique.
+
+Moteur unique : `trader/` est le seul robot papier. `market_v20/paper_runtime.py` et `market_v20/paper_stream.py` restent des implémentations de référence testées (onglet **Autonomous Trader V20**) ; elles ne sont plus le runtime.
+
 Terminal : définir `TRADER_DB` puis ouvrir l'onglet **Autonomous Trader**. Une session ne mélange jamais synthétique et données réelles.
 
 ## 5. Règles

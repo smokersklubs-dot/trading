@@ -10,7 +10,7 @@ from market_v20.rules import catalog,flags,GROUPS,NAMES,WARMUP
 from market_v20.tournament import SYMBOLS
 from reporting.report import build as build_report
 from . import ENGINE,FENCES,portfolio as pf,risk,learning,news as newsmod,decision as dm
-from .market import contiguous_tail
+from .market import contiguous_tail,check_quote
 
 VARIANTS={c["id"]:c for c in catalog()}
 RULE_INDEX={r:k for k,r in enumerate(NAMES)}
@@ -125,6 +125,15 @@ class Trader:
         s["market"]={"ts":ts,"regime":mk["regime"],"correlation":None if mk["correlation"] is None else round(mk["correlation"],4),
                      "vol_ratio":{x:None if v is None else round(v,4) for x,v in mk["vol_ratio"].items()},"news_block":nb}
         exits=[];entries=[];basis=f.ts(i-1);evid=s.setdefault("evidence",{})
+        # Execution model. "quote" (merged from paper_stream): fills only on a bid/ask observed after
+        # the decision, within max_quote_age_s, capped by displayed depth that all bots share.
+        qfill=cfg.get("fill_model","bar_open")=="quote"
+        quote,qwhy=check_quote((f.quotes or {}).get(ts),ts,cfg.get("max_quote_age_s",120)) if qfill else (None,None)
+        depth={x:{"bid":D(repr(float(quote[x]["bid_qty"]))),"ask":D(repr(float(quote[x]["ask_qty"])))} for x in SYMBOLS} if quote else None
+        def raw_price(sym,side):
+            return quote[sym]["ask" if side=="buy" else "bid"] if qfill else f.series[sym][i][1]
+        def fill_info():
+            return {"fill_model":"quote","quote_observed_s":quote["observed_s"]} if qfill else {"fill_model":"bar_open"}
         def why_now(bot,intent):
             e=evid.get(bot) or {}
             return {"regime":mk["regime"],"regime_bar_bps":(e.get("regime_bar_bps") or {}).get(mk["regime"]),
@@ -133,14 +142,14 @@ class Trader:
         def decide(bot,sym,ident,fl,held,intent,reason):
             # Normalised intent (never an order): every selected slot is journaled, abstentions included.
             ev={"kind":"decision","bot":bot,"symbol":sym,"variant":ident,"signal":fl,"held":held,
-                "intent":intent,"reason":reason,"decision_basis_ts":basis,"fill_at":"next_open",
+                "intent":intent,"reason":reason,"decision_basis_ts":basis,"fill_at":"next_quote" if qfill else "next_open",
                 "cost_bps":[fee,slip],"expected_net_return":None,"forecast_status":"not_calibrated",
                 "context":{**why_now(bot,intent),"volatility_ratio":None if mk["vol_ratio"][sym] is None else round(mk["vol_ratio"][sym],4),
                           "scanner":scans[sym][0],"volume_ratio":(scans[sym][1] or {}).get("volume_ratio")}}
             if intent=="buy":
                 size=pf.equity(p)*D(cfg["slot_fraction"])
                 ev.update(size_eur=pf.fmt(size.quantize(D("0.01"))),max_loss_eur=pf.fmt(size.quantize(D("0.01"))),
-                          exit_plan="rule keep-bit off, kill, halt or bot disabled -> sell at next open (no guaranteed stop price)")
+                          exit_plan="rule keep-bit off, kill, halt or bot disabled -> sell at "+("the next observed bid" if qfill else "next open")+" (no guaranteed stop price)")
             events.append(ev)
         for bot in BOTS:
             ident=s["selection"].get(bot);n=VARIANTS[ident]["window_bars"] if ident else None
@@ -159,22 +168,33 @@ class Trader:
                     if ident:decide(bot,sym,ident,fl,False,"abstain","data_gap_or_short_history" if fl is None else "no_entry_signal")
         sold=set()
         for bot,sym,reason,ident,fl in exits:
-            fill=pf.sell(p,bot,sym,f.series[sym][i][1],fee,slip,ts,reason)
+            if qfill:
+                qty=D(p["positions"][pf.key(bot,sym)]["qty"])
+                hold=qwhy or ("insufficient_bid_depth" if qty>depth[sym]["bid"] else None)
+                if hold:
+                    # Position kept and marked; the exit is retried on the next bar. Never a phantom fill.
+                    s["stats"]["deferred_exits"]=s["stats"].get("deferred_exits",0)+1
+                    events.append({"kind":"exit_deferred","bot":bot,"symbol":sym,"variant":ident,"exit_reason":reason,"reason":hold});continue
+            fill=pf.sell(p,bot,sym,raw_price(sym,"sell"),fee,slip,ts,reason)
             if fill:
                 sold.add(sym)
+                if qfill:depth[sym]["bid"]-=D(fill["qty"])
                 s["stats"]["exits"]+=1;risk.after_trade(s,cfg,fill,events)
-                events.append({"kind":"sell_fill",**fill,"variant":ident,"signal":fl})
+                events.append({"kind":"sell_fill",**fill,"variant":ident,"signal":fl,**fill_info()})
         for bot,sym,ident,fl in entries:
             mkb={**mk,"regime_unfavourable":dm.regime_unfavourable(evid.get(bot),mk["regime"],cfg["regime_min_bars"])}
             why=risk.entry_refusal(s,cfg,bot,sym,nb,not gap,mkb) or ("symbol_exit_same_bar" if sym in sold else None)
+            budget=pf.equity(p)*D(cfg["slot_fraction"])
+            if not why and qfill:
+                why=qwhy or ("insufficient_ask_depth" if pf.buy_qty(p,raw_price(sym,"buy"),budget,fee,slip)>depth[sym]["ask"] else None)
             if why:
                 s["stats"]["refusals"][why]=s["stats"]["refusals"].get(why,0)+1
                 events.append({"kind":"refused","bot":bot,"symbol":sym,"variant":ident,"reason":why});continue
-            budget=pf.equity(p)*D(cfg["slot_fraction"])
-            fill=pf.buy(p,bot,sym,f.series[sym][i][1],budget,fee,slip,ts)
+            fill=pf.buy(p,bot,sym,raw_price(sym,"buy"),budget,fee,slip,ts)
             if fill:
+                if qfill:depth[sym]["ask"]-=D(fill["qty"])
                 s["stats"]["entries"]+=1
-                events.append({"kind":"buy_fill",**fill,"variant":ident,"signal":fl,"decision_basis_ts":f.ts(i-1)})
+                events.append({"kind":"buy_fill",**fill,"variant":ident,"signal":fl,"decision_basis_ts":f.ts(i-1),**fill_info()})
         for sym in SYMBOLS:
             hits,info=scans[sym]
             if not hits:continue
@@ -224,7 +244,7 @@ class Trader:
             bots[b]={"status":info["status"] if s["selection"].get(b) or info["status"]!="active" else "not_evaluated",
                      "pnl_eur":pf.fmt(D(info["realized"])+latent),"variant":s["selection"].get(b)}
         pos=[{"bot":v["bot"],"symbol":v["symbol"],"qty":v["qty"],"basis_eur":v["basis"],"marked_value_eur":pf.fmt(D(v["qty"])*D(p["marks"][v["symbol"]]))} for v in p["positions"].values()]
-        ev=[{"kind":e["kind"],"reason":e.get("reason")} for e in events if e["kind"] in ("buy_fill","sell_fill","refused","global_halt","kill_switch","opportunity")]
+        ev=[{"kind":e["kind"],"reason":e.get("reason")} for e in events if e["kind"] in ("buy_fill","sell_fill","refused","exit_deferred","global_halt","kill_switch","opportunity")]
         ev=[{**e,"kind":"global_halt"} if e["kind"]=="kill_switch" else e for e in ev]
         return {"ts":ts,"source":s["source"],"initial_eur":p["initial"],"equity_eur":pf.fmt(pf.equity(p)),"cash_eur":p["cash"],
                 "fees_eur":p["fees"],"bots":bots,"positions":pos,"events":ev}
@@ -271,6 +291,8 @@ def view(store):
             "halt":s["halt"],"kill":s["kill"],"daily_block":s["daily_block"],"selection":s["selection"],"bots":bots,
             "positions":list(p["positions"].values()),"marks":p["marks"],"stats":s["stats"],"market":s.get("market"),
             "feed":feed_status(s,feed,store),
+            "execution":{"fill_model":cfg.get("fill_model","bar_open"),"max_quote_age_s":cfg.get("max_quote_age_s",120),
+                         "deferred_exits":s["stats"].get("deferred_exits",0)},
             "learning":{"mode":cfg["learning_mode"],"runs":s["learning"]["runs"],"applied":s["learning"]["applied"],"proposal":s["learning"]["proposal"]},
             "limits":{k:cfg.get(k) for k in ("slot_fraction","max_exposure","symbol_cap","drawdown_halt","daily_loss_limit","bot_loss_limit","max_consecutive_losses","vol_spike_ratio","correlation_threshold","correlated_exposure_cap","regime_filter","fee_bps","slippage_bps","cost_reference")},
             **FENCES}

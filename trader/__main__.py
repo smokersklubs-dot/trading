@@ -3,6 +3,7 @@
   python -m trader run --db ~/.sklubs/trader.db --synthetic demo-effect
   python -m trader run --db ... --btc BTC.csv --eth ETH.csv --review-btc r.json --review-eth r.json \
       --interval 1440 --fee-bps 26 --slippage-bps 5 --cost-reference "..." --confirm-reviewed [--follow 60]
+      [--fill-model quote --quotes QUOTES.json]   (synthetic sessions: --quotes synthetic)
   python -m trader status|journal|report|kill|resume|approve-learning|reject-learning --db ...
 """
 import argparse,json,os,sys,time
@@ -24,6 +25,17 @@ def read_json(path):
     return json.loads(p.read_bytes())
 
 def feed_from(a):
+    return with_quotes(_bars(a),a)
+
+def with_quotes(f,a):
+    if not a.quotes:return f
+    if a.quotes=="synthetic":
+        if not a.synthetic:raise SystemExit("Synthetic quotes are only allowed with a synthetic fixture")
+        return market.synthetic_quotes(f)
+    if a.synthetic:raise SystemExit("A synthetic fixture cannot be mixed with a quote file")
+    return market.load_quotes(private(a.quotes,True),f)
+
+def _bars(a):
     if a.synthetic:return market.synthetic(a.synthetic)
     if not a.confirm_reviewed:raise SystemExit("Reviewed local files require --confirm-reviewed (operator rights and costs reviewed)")
     reviews={"BTC":read_json(a.review_btc),"ETH":read_json(a.review_eth)}
@@ -43,8 +55,9 @@ def main(argv=None):
     sub=ap.add_subparsers(dest="cmd",required=True)
     r=sub.add_parser("run",help="create or resume a paper session and process available closed bars")
     r.add_argument("--db",required=True);r.add_argument("--synthetic",choices=sorted(market.SYNTHETIC))
-    for x in ("btc","eth","review-btc","review-eth","cost-reference","news-journal","reports-dir"):r.add_argument("--"+x)
-    for x in ("interval","fee-bps","slippage-bps","max-bars","follow"):r.add_argument("--"+x,type=int)
+    for x in ("btc","eth","review-btc","review-eth","cost-reference","news-journal","reports-dir","quotes"):r.add_argument("--"+x)
+    for x in ("interval","fee-bps","slippage-bps","max-bars","follow","max-quote-age"):r.add_argument("--"+x,type=int)
+    r.add_argument("--fill-model",choices=config.FILL_MODELS)
     r.add_argument("--learning-mode",choices=config.LEARNING_MODES)
     r.add_argument("--confirm-reviewed",action="store_true")
     for name in ("status","journal","kill","resume","approve-learning","reject-learning"):
@@ -59,7 +72,7 @@ def main(argv=None):
     if a.cmd=="run":
         if a.reports_dir:private(a.reports_dir)        # refuse repo paths before touching anything
         f=feed_from(a);st=store.Store(db)
-        overrides={k:v for k,v in (("fee_bps",a.fee_bps),("slippage_bps",a.slippage_bps),("cost_reference",a.cost_reference),("learning_mode",a.learning_mode)) if v is not None}
+        overrides={k:v for k,v in (("fee_bps",a.fee_bps),("slippage_bps",a.slippage_bps),("cost_reference",a.cost_reference),("learning_mode",a.learning_mode),("fill_model",a.fill_model),("max_quote_age_s",a.max_quote_age)) if v is not None}
         cfg=None if st.load()[1] else config.build(f.source,f.interval_min,overrides)
         records=news.load_journal(private(a.news_journal,True)) if a.news_journal else None
         t=engine.Trader(st,f,cfg,records);stale=False

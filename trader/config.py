@@ -25,7 +25,10 @@ DEFAULTS={
  "min_dev_orders":20,
  "news_block_hours":24,
  "news_block_topics":["security_incident","market_disruption"],
+ "fill_model":"bar_open",   # "bar_open": fill at next bar open; "quote": fill on a later observed bid/ask with depth
+ "max_quote_age_s":120,     # quote must be observed within this many seconds after the decision
 }
+FILL_MODELS=("bar_open","quote")
 LEARNING_MODES=("propose","auto_paper")
 
 def build(source,interval_min,overrides=None):
@@ -52,6 +55,8 @@ def build(source,interval_min,overrides=None):
                     ("learning_every_days",1,365),("min_dev_orders",1,1000),("news_block_hours",0,720)):
         if type(c[k]) is not int or not lo<=c[k]<=hi:raise ValueError(f"{k} out of range")
     if c["learning_mode"] not in LEARNING_MODES:raise ValueError("learning_mode")
+    if c["fill_model"] not in FILL_MODELS:raise ValueError("fill_model")
+    if type(c["max_quote_age_s"]) is not int or not 1<=c["max_quote_age_s"]<=3600:raise ValueError("max_quote_age_s out of range")
     if not isinstance(c["news_block_topics"],list) or not all(isinstance(x,str) for x in c["news_block_topics"]):raise ValueError("news topics")
     c["interval_min"]=interval_min;c["source"]=source
     return c

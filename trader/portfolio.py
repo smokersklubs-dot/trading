@@ -44,6 +44,12 @@ def mark(p,prices):
     p["marks"]={s:fmt(dec(v)) for s,v in prices.items()}
     reconcile(p)
 
+def buy_qty(p,open_price,budget,fee_bps,slip_bps):
+    """Quantity a buy of `budget` EUR would get (same arithmetic as buy); used for depth checks."""
+    with ctx():
+        spend=min(D(budget),D(p["cash"]));price=dec(open_price)*(1+D(slip_bps)/10000)
+        return (spend/(price*(1+D(fee_bps)/10000))).quantize(Q,rounding=ROUND_DOWN)
+
 def buy(p,bot,symbol,open_price,budget,fee_bps,slip_bps,ts):
     """Spend at most `budget` EUR at the bar open plus slippage and fee. Returns fill or None."""
     oid=order_id(bot,symbol,"BUY",ts)

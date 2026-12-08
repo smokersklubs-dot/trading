@@ -1,4 +1,7 @@
-"""Incremental, synthetic-only observation-driven V20 paper pilot.
+"""REFERENCE IMPLEMENTATION (BUG-009): the single paper runtime is `trader/`; its quote
+execution (fill_model="quote") was merged from paper_stream. Kept as a tested reference.
+
+Incremental, synthetic-only observation-driven V20 paper pilot.
 
 No external network or exchange orders. The observation clock is not wall time.
 A rule evaluated at a completed candle never executes at that candle's past open.

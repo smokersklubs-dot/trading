@@ -1,4 +1,7 @@
-"""Persistent, deterministic V20 paper replay; no network, broker or order credentials.
+"""REFERENCE IMPLEMENTATION (BUG-009): the single paper runtime is `trader/`; its quote
+execution (fill_model="quote") was merged from paper_stream. Kept as a tested reference.
+
+Persistent, deterministic V20 paper replay; no network, broker or order credentials.
 
 One SQLite transaction per aligned completed historical bar. This new engine
 does not modify V15/V16 synthetic source fences. It is not a wall-clock feed.
