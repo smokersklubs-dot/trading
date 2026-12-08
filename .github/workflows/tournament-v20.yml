@@ -1,5 +1,7 @@
 name: V20 offline alpha tournament
 on:
+  pull_request:
+    branches: ['main']
   push:
     branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
 permissions:

@@ -1,7 +1,9 @@
 name: V20 reference paper cockpit acceptance
 on:
+  pull_request:
+    branches: ['main']
   push:
-    branches: ['v20/**', 'fix/trader-unified-paper']
+    branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
     paths:
       - 'market_v20/**'
       - 'trader/**'

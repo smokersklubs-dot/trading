@@ -1,4 +1,6 @@
-# Statut de la consolidation — 2026-12-07
+# Statut de la consolidation — 2026-12-08
+
+> **Branche de référence : `final/consolidated`** (PR #30 + #31 + #32). 371 tests Linux, 370 OK (1 échec lié au poste, BUG-016). Rapport avant fusion : [CONSOLIDATION-REPORT.md](CONSOLIDATION-REPORT.md). Rien n'est fusionné dans `main`.
 
 **`trader/` est retenu comme robot papier unique.** La branche de correction
 `fix/trader-unified-paper` part de `final/acceptance-audit` @ `0be735f` ; sa revue

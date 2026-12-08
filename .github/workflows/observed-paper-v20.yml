@@ -1,7 +1,9 @@
 name: V20 incremental observed paper
 on:
+  pull_request:
+    branches: ['main']
   push:
-    branches: ['v20/**']
+    branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
     paths:
       - 'market_v20/**'
       - 'market_v18/**'
