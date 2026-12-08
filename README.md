@@ -1,14 +1,14 @@
-> **Consolidation (2026-12-07):** `trader/` is the canonical paper robot. Branch `fix/trader-unified-paper` builds on `final/acceptance-audit` at `0be735f79e47be8dfd2a212e36a7a53686fa3831`. Start with [the unified robot handoff](docs/final-acceptance/UNIFIED-PAPER.md) and [current status](docs/final-acceptance/FINAL-STATUS.md). Private research and fictional paper trading only; no real money.
+> **Reference branch: `main`** (consolidated V20, PR #33, 2026-12-08). `trader/` is the single paper robot. Start with the [consolidation report](docs/final-acceptance/CONSOLIDATION-REPORT.md), [the unified robot handoff](docs/final-acceptance/UNIFIED-PAPER.md) and [current status](docs/final-acceptance/FINAL-STATUS.md). Private research and fictional paper trading only; no real money, no live orders, no deployment.
 
 # SKLUBS QUANT OS — V20 consolidated source delivery
 
 **Start here for Claude Code:** [finalization handoff](docs/final-acceptance/HANDOFF.md) [autonomous trader product specification and remaining gaps](docs/final-acceptance/AUTONOMOUS-TRADER-SPEC.md) and [baseline status](docs/final-acceptance/BASELINE-STATUS.md).
 
-Reference branch: `v20/claude-handoff`. All prior V1–V20/F01–F09 branch histories are included in the V20 baseline. This is a source delivery for a private research/paper-trading candidate, not an accepted production deployment or a profitable live trading system. The older version-specific instructions are historical; preserve their safeguards. The original source tree and branch heads are recorded in [source manifest](docs/final-acceptance/SOURCE-MANIFEST.json).
+Reference branch: `main`. All prior V1–V20/F01–F09 branch histories, `v20/claude-handoff`, `final/acceptance-audit` and `fix/trader-unified-paper` are contained in it and kept only as historical references. This is a source delivery for a private research/paper-trading candidate, not an accepted production deployment or a profitable live trading system. The older version-specific instructions are historical; preserve their safeguards. The original source tree and branch heads are recorded in [source manifest](docs/final-acceptance/SOURCE-MANIFEST.json).
 
 ## Clone the complete candidate
 ```bash
-git clone --branch fix/trader-unified-paper https://github.com/smokersklubs-dot/trading.git sklubs-quant-os
+git clone --branch main https://github.com/smokersklubs-dot/trading.git sklubs-quant-os
 cd sklubs-quant-os
 git status
 git rev-parse HEAD
