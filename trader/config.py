@@ -3,6 +3,7 @@ from market_v20.data import INTERVALS
 
 DEFAULTS={
  "initial_eur":"10000",
+ "execution_mode":"next_open", # or bid_ask_fixture: fictional quotes only, same wallet
  "fee_bps":None,            # required for reviewed data; synthetic defaults to 10
  "slippage_bps":None,       # required for reviewed data; synthetic defaults to 5
  "cost_reference":None,
@@ -25,17 +26,18 @@ DEFAULTS={
  "min_dev_orders":20,
  "news_block_hours":24,
  "news_block_topics":["security_incident","market_disruption"],
- "fill_model":"bar_open",   # "bar_open": fill at next bar open; "quote": fill on a later observed bid/ask with depth
- "max_quote_age_s":120,     # quote must be observed within this many seconds after the decision
 }
-FILL_MODELS=("bar_open","quote")
 LEARNING_MODES=("propose","auto_paper")
+EXECUTION_MODES=("next_open","bid_ask_fixture")
 
 def build(source,interval_min,overrides=None):
     c={**DEFAULTS,**(overrides or {})}
     unknown=set(c)-set(DEFAULTS)
     if unknown:raise ValueError("Unknown settings: "+", ".join(sorted(unknown)))
     if interval_min not in INTERVALS:raise ValueError("Interval")
+    if c["execution_mode"] not in EXECUTION_MODES:raise ValueError("execution_mode")
+    if c["execution_mode"]=="bid_ask_fixture" and source!="synthetic_fixture":
+        raise ValueError("Bid/ask integration currently accepts synthetic fixtures only")
     if source=="synthetic_fixture":
         c["fee_bps"]=10 if c["fee_bps"] is None else c["fee_bps"]
         c["slippage_bps"]=5 if c["slippage_bps"] is None else c["slippage_bps"]
@@ -55,8 +57,6 @@ def build(source,interval_min,overrides=None):
                     ("learning_every_days",1,365),("min_dev_orders",1,1000),("news_block_hours",0,720)):
         if type(c[k]) is not int or not lo<=c[k]<=hi:raise ValueError(f"{k} out of range")
     if c["learning_mode"] not in LEARNING_MODES:raise ValueError("learning_mode")
-    if c["fill_model"] not in FILL_MODELS:raise ValueError("fill_model")
-    if type(c["max_quote_age_s"]) is not int or not 1<=c["max_quote_age_s"]<=3600:raise ValueError("max_quote_age_s out of range")
     if not isinstance(c["news_block_topics"],list) or not all(isinstance(x,str) for x in c["news_block_topics"]):raise ValueError("news topics")
     c["interval_min"]=interval_min;c["source"]=source
     return c

@@ -1,3 +1,5 @@
+> **Reprise de consolidation, 2026-12-07 :** décision `trader/` comme robot unique et correctifs sur `fix/trader-unified-paper`. Lire [UNIFIED-PAPER.md](UNIFIED-PAPER.md) puis [preuves de validation](UNIFIED-PAPER-VALIDATION.md) avant les instructions historiques ci-dessous.
+
 # Mission maître — Claude Code : finalisation complète SKLUBS QUANT OS
 
 Date de livraison des sources : 7 décembre 2026. Branche unique : `v20/claude-handoff`. Projet existant V1–V20, historique complet des branches F01–F09 et versions. Ne pas repartir de zéro. Ne pas multiplier les versions pour masquer les blocages. Le propriétaire souhaite finir avec Claude Code, sur sa propre machine.

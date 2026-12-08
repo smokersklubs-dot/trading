@@ -19,7 +19,7 @@ import PaperDesk from './PaperDesk.jsx';
 import SecurityCenter from './SecurityCenter.jsx';
 const tabs=groups.flatMap(g=>g.tabs);
 export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setEntry,setExit}){
- const [tab,T]=useState(tabs[0]),[stored,store]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[name,N]=useState(''),[frame,F]=useState(0),[job,J]=useState(null);
+ const [tab,T]=useState('Autonomous Trader'),[stored,store]=useState(null),[error,E]=useState(''),[busy,B]=useState(false),[name,N]=useState(''),[frame,F]=useState(0),[job,J]=useState(null);
  const scope=tab+'|'+dataset;const scopeRef=useRef(scope);scopeRef.current=scope;
  const data=stored?.scope===scope?stored.value:null;
  function D(value){if(scopeRef.current===scope)store({scope,value})}
@@ -41,7 +41,7 @@ export default function OS({api,auth,dataset,datasets,entry,exit,train,test,setE
  {tab==='Execution Analytics'&&<ExecutionV13 api={api}/>}
  {tab==='AI Research Center'&&<ResearchLabV14 api={api}/>}
  {tab==='Real-Time Paper Trading'&&<RealtimeV15 api={api}/>}
- {tab==='Autonomous Trader V20'&&<PaperV20 api={api}/>}
+ {tab==='Référence d’exécution V20'&&<PaperV20 api={api}/>}
  {tab==='Release Acceptance'&&<ReleaseV16 api={api}/>}
  {tab==='Alpha Tournament'&&<AlphaTournamentV20 api={api}/>}
  {tab==='Rapports'&&<ReportsV20 api={api}/>}

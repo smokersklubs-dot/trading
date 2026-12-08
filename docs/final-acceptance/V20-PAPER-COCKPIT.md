@@ -1,3 +1,5 @@
+> **Référence historique :** les preuves et soaks ci-dessous concernent `paper_service`. Le robot canonique est désormais `trader/` ; voir [UNIFIED-PAPER.md](UNIFIED-PAPER.md). Ces preuves ne qualifient pas son endurance.
+
 # V20 — isolated paper service and authenticated cockpit
 
 New operator-only synthetic service uses the existing Stream journal and two demo policies. All observations and P&L are fictional. No live feed, brokerage, model invocation or strategy qualification. The finite 300-observation fixture resumes exact committed prefix; service publishes atomic latest.json snapshots and idle heartbeats after completion, without pretending to trade after archive end. Process elapsed time is real wall duration but not market duration. Stop preserves positions, no fabricated fills.

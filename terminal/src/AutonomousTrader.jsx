@@ -41,8 +41,8 @@ export default function AutonomousTrader({api,auth}){
  async function load(){try{const s=await api('/api/trader/status');setData(s);if(s.configured){const [c,j,d]=await Promise.all([api('/api/trader/equity'),api('/api/trader/journal?limit=60'),api('/api/trader/journal?limit=200&decisions=true')]);setCurve(c.points);setJournal(j.events);setDecisions(d.events.filter(e=>e.kind==='decision'&&e.intent!=='abstain').slice(0,12))}setError('')}catch(e){setError(e.message)}}
  useEffect(()=>{load();const id=setInterval(load,15000);return()=>clearInterval(id)},[]);
  const v=data?.session,t=useProgress(v?v.cursor_ts:'none',1400);
- async function kill(){if(!window.confirm('Arrêt d’urgence : toutes les positions fictives seront clôturées à la prochaine ouverture et aucune entrée ne sera acceptée. La reprise se fait uniquement en ligne de commande. Confirmer ?'))return;
-  setBusy(true);try{await api('/api/trader/kill',auth,{});setMsg('Arrêt d’urgence enregistré : appliqué à la prochaine bougie traitée.');await load()}catch(e){setError(e.message)}finally{setBusy(false)}}
+ async function kill(){if(!window.confirm('Arrêt d’urgence : les nouvelles entrées seront bloquées au prochain événement de marché traité. Les sorties fictives attendront un prix exécutable et une liquidité suffisante. La reprise se fait uniquement en ligne de commande. Confirmer ?'))return;
+  setBusy(true);try{await api('/api/trader/kill',auth,{});setMsg('Arrêt d’urgence enregistré : appliqué au prochain événement de marché traité.');await load()}catch(e){setError(e.message)}finally{setBusy(false)}}
  const pnl=v?num(v.equity_eur)-num(v.initial_eur):null;
  const expo=v&&num(v.equity_eur)?num(v.marked_exposure_eur)/num(v.equity_eur)*100:null;
  const active=v?v.bots.filter(b=>b.variant&&b.status==='active').length:0,mk=v?.market;
@@ -60,7 +60,7 @@ export default function AutonomousTrader({api,auth}){
   {msg&&<p role="status" className="qm-warn"><strong>{msg}</strong></p>}
   {data&&!data.configured&&<div className="qm-panel"><h4>Aucune session configurée</h4><p>Lancer une session paper hors dépôt, puis définir <code>TRADER_DB</code> pour le terminal :</p><pre className="qm-mono" style={{whiteSpace:'pre-wrap',fontSize:12}}>python -m trader run --db ~/.sklubs/trader.db --synthetic demo-effect</pre></div>}
   {v&&<>
-   {(v.halt||v.kill||v.daily_block)&&<div className="qm-warn" role="status"><strong>{v.kill?'Arrêt d’urgence opérateur':v.halt?`Arrêt global : ${v.halt}`:'Entrées bloquées : perte journalière'}</strong><p>Aucune nouvelle entrée. Reprise uniquement par l’opérateur : <span className="qm-mono">python -m trader resume --db … --confirm</span></p></div>}
+   {(v.halt||v.kill||v.daily_block)&&<div className="qm-warn" role="status"><strong>{v.kill?'Arrêt d’urgence opérateur':v.halt?`Arrêt global : ${v.halt}`:'Entrées bloquées : perte journalière'}</strong><p>Aucune nouvelle entrée. {v.kill||v.halt?<>Reprise uniquement par l’opérateur : <span className="qm-mono">python -m trader resume --db … --confirm</span></>:<>Le blocage journalier sera réévalué au prochain jour UTC.</>}</p></div>}
    <div className="qm-kpis">
     {[['Équité fictive',eur(num(v.equity_eur)*t+num(v.initial_eur)*(1-t)),'qm-big'],['P&L cumulé',eur(pnl*t),'qm-big '+(pnl>=0?'pos':'neg')],['Exposition marquée',expo==null?'non disponible':fr(expo*t,1)+' %','qm-big'],
       ['Ordres fictifs',String(Math.round(v.orders*t)),'qm-big'],['Drawdown max.',fr(num(v.max_drawdown_pct)*t,2)+' %','qm-big'],['Frais + glissement',eur((num(v.fees_eur)+num(v.slippage_eur))*t),'qm-big']]
@@ -68,10 +68,10 @@ export default function AutonomousTrader({api,auth}){
    </div>
    <div className="qm-tiles qm-rise" style={{animationDelay:'.3s',margin:'14px 0'}}>
     <div className={'qm-tile'+(v.feed?.stale?' is-bad':'')}><small>Flux marché</small><strong style={{fontSize:14}}>{v.feed?.connected_live?'Connecté':'Non connecté'}</strong><small>{v.feed?.mode==='synthetic_fixture'?'fixture synthétique':v.feed?.mode==='local_reviewed_files'?'fichiers locaux revus':v.feed?.mode}{v.feed?.stale?' · en retard':''}</small></div>
-    <div className="qm-tile"><small>Bots actifs</small><strong>{active}/10</strong><small>{active?'variantes qualifiées en développement':'aucune variante qualifiée : liquidités'}</small></div>
+    <div className="qm-tile"><small>Bots actifs</small><strong>{active}/10</strong><small>{active?'variantes retenues en développement':'aucune variante retenue : liquidités'}</small></div>
     <div className="qm-tile"><small>Régime (BTC, barres clôturées)</small><strong style={{fontSize:14}}>{mk?.regime?(REGIME[mk.regime]||mk.regime):'non disponible'}</strong><small>corrélation BTC/ETH {mk?.correlation==null?'n/d':fr(mk.correlation,2)}</small></div>
     <div className="qm-tile"><small>Volatilité récente / référence</small><strong style={{fontSize:14}}>{mk?.vol_ratio?`BTC ${mk.vol_ratio.BTC==null?'n/d':fr(mk.vol_ratio.BTC,2)} · ETH ${mk.vol_ratio.ETH==null?'n/d':fr(mk.vol_ratio.ETH,2)}`:'non disponible'}</strong><small>refus au-delà de {v.limits.vol_spike_ratio??'—'}×{mk?.news_block?` · news : ${mk.news_block}`:''}</small></div>
-    <div className={'qm-tile'+(v.execution?.deferred_exits?' is-bad':'')}><small>Exécution papier</small><strong style={{fontSize:14}}>{v.execution?.fill_model==='quote'?'Prix achat/vente observés':'Ouverture de la barre suivante'}</strong><small>{v.execution?.fill_model==='quote'?`quantité affichée · prix ≤ ${v.execution.max_quote_age_s} s${v.execution.deferred_exits?` · ${v.execution.deferred_exits} sortie(s) reportée(s)`:''}`:'pas de prix achat/vente : modèle barre'}</small></div>
+    <div className={'qm-tile'+(v.pending_intents?.some(x=>x.reason==='risk_exit')?' is-bad':'')}><small>Exécution papier</small><strong style={{fontSize:14}}>{v.execution_mode==='bid_ask_fixture'?'Prix achat/vente fictifs':'Ouverture suivante'}</strong><small>{v.execution_mode==='bid_ask_fixture'?`bid/ask synthétiques · aucune cotation réelle${v.pending_intents?.length?` · ${v.pending_intents.length} intention(s) en attente`:''}`:'modèle sur bougies clôturées'}</small></div>
    </div>
    <div className="qm-panel qm-rise" style={{animationDelay:'.35s'}}>
     <div className="qm-panel-head"><div className="qm-stack"><h4>Équité du portefeuille partagé</h4><small>Dernière bougie traitée : {timeUtc(v.cursor_ts)} UTC · intervalle {v.interval_min>=1440?'1 j':v.interval_min+' min'} · {v.label}</small></div></div>

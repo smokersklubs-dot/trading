@@ -2,7 +2,8 @@
 
 Invariant checked after every mutation and every mark:
     cash + marked_value == initial + realized + unrealized,  cash >= 0, no leverage.
-Order ids are deterministic (bot, symbol, side, bar ts): replaying a bar cannot double-fill.
+Order ids are deterministic (bot, symbol, side, bar ts or supplied intention key).
+The caller also owns the durable event cursor; filled_ids is a bounded cache.
 """
 import hashlib
 from decimal import Decimal as D,ROUND_DOWN,localcontext
@@ -44,15 +45,9 @@ def mark(p,prices):
     p["marks"]={s:fmt(dec(v)) for s,v in prices.items()}
     reconcile(p)
 
-def buy_qty(p,open_price,budget,fee_bps,slip_bps):
-    """Quantity a buy of `budget` EUR would get (same arithmetic as buy); used for depth checks."""
-    with ctx():
-        spend=min(D(budget),D(p["cash"]));price=dec(open_price)*(1+D(slip_bps)/10000)
-        return (spend/(price*(1+D(fee_bps)/10000))).quantize(Q,rounding=ROUND_DOWN)
-
-def buy(p,bot,symbol,open_price,budget,fee_bps,slip_bps,ts):
-    """Spend at most `budget` EUR at the bar open plus slippage and fee. Returns fill or None."""
-    oid=order_id(bot,symbol,"BUY",ts)
+def buy(p,bot,symbol,open_price,budget,fee_bps,slip_bps,ts,*,idempotency_key=None):
+    """Spend at most `budget` at the supplied price plus costs; optional stable intent key."""
+    oid=order_id(bot,symbol,"BUY",ts if idempotency_key is None else idempotency_key)
     if oid in p["filled_ids"]:return None
     with ctx():
         k=key(bot,symbol)
@@ -69,8 +64,8 @@ def buy(p,bot,symbol,open_price,budget,fee_bps,slip_bps,ts):
         p["orders"]+=1;p["filled_ids"]=(p["filled_ids"]+[oid])[-5000:]
         return {"order_id":oid,"side":"BUY","bot":bot,"symbol":symbol,"qty":fmt(qty),"price":fmt(price),"fee":fmt(fee),"cost":fmt(cost),"ts":ts}
 
-def sell(p,bot,symbol,price_raw,fee_bps,slip_bps,ts,reason):
-    oid=order_id(bot,symbol,"SELL",ts)
+def sell(p,bot,symbol,price_raw,fee_bps,slip_bps,ts,reason,*,idempotency_key=None):
+    oid=order_id(bot,symbol,"SELL",ts if idempotency_key is None else idempotency_key)
     k=key(bot,symbol)
     if oid in p["filled_ids"] or k not in p["positions"]:return None
     with ctx():

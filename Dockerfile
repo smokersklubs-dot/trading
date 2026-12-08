@@ -15,7 +15,7 @@ COPY quant_studio/ ./quant_studio/
 COPY market_v18/__init__.py market_v18/alpha.py ./market_v18/
 COPY market_v20/__init__.py market_v20/rules.py market_v20/data.py market_v20/tournament.py market_v20/fixtures.py ./market_v20/
 COPY reporting/__init__.py reporting/report.py ./reporting/
-COPY trader/__init__.py trader/config.py trader/market.py trader/portfolio.py trader/risk.py trader/news.py trader/learning.py trader/store.py trader/engine.py trader/decision.py trader/__main__.py ./trader/
+COPY trader/__init__.py trader/config.py trader/market.py trader/portfolio.py trader/risk.py trader/news.py trader/learning.py trader/store.py trader/engine.py trader/execution.py trader/decision.py trader/__main__.py ./trader/
 COPY --from=frontend /build/dist ./terminal/dist
 RUN mkdir -p /data/trader && chown terminal:terminal /data/trader && chmod 700 /data/trader
 USER terminal

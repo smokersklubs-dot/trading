@@ -1,7 +1,7 @@
 name: V20 offline alpha tournament
 on:
   push:
-    branches: ['v20/**', 'final/**']
+    branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
 permissions:
   contents: read
 jobs:

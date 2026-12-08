@@ -1,5 +1,5 @@
-"""REFERENCE IMPLEMENTATION (BUG-009): the single paper runtime is `trader/`; its quote
-execution (fill_model="quote") was merged from paper_stream. Kept as a tested reference.
+"""REFERENCE IMPLEMENTATION (BUG-009): the single paper runtime is `trader/`; its synthetic
+bid/ask execution lives in trader/execution.py. Kept as a tested, opt-in reference.
 
 Persistent, deterministic V20 paper replay; no network, broker or order credentials.
 

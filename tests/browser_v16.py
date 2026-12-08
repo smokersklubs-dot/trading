@@ -22,8 +22,9 @@ with sync_playwright() as p:
     page.get_by_role("link",name="Centre de contrôle",exact=True).click()
     nav=page.get_by_role("navigation",name="Modules de recherche")
     expect(nav.get_by_role("button")).to_have_count(21)
+    expect(nav.get_by_role("button",name="Autonomous Trader",exact=True)).to_have_attribute("aria-pressed","true")
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--sg-primary').trim()")=="#A3E8B5"
-    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Autonomous Trader","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Autonomous Trader V20","Paper Trading","Portfolio Engine","Replay Studio","Alpha Tournament","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Rapports","Security Center","Release Acceptance"]:
+    for label in ["Data Warehouse","Market Data Center","Opportunity Radar","Scalping Terminal","Day Trading Terminal","Autonomous Trader","Bot Control Center","Execution Analytics","Real-Time Paper Trading","Référence d’exécution V20","Paper Trading","Portfolio Engine","Replay Studio","Alpha Tournament","Strategy Marketplace","Experiment Manager","AI Research Center","AI Supervisor","Rapports","Security Center","Release Acceptance"]:
         nav.get_by_role("button",name=label,exact=True).click()
         expect(nav.get_by_role("button",name=label,exact=True)).to_have_attribute("aria-pressed","true")
         page.wait_for_timeout(200)
@@ -66,4 +67,4 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading",name="Connexion privée")).to_be_visible()
     assert not errors,errors
     browser.close()
-print("V16_BROWSER_OK landing, common tokens, 21 modules, autonomous trader, Autonomous Trader V20 paper service, V20 tournament and reports, five viewport sizes, release gates, logout")
+print("V16_BROWSER_OK landing, common tokens, 21 modules, autonomous trader, Référence d’exécution V20 paper service, V20 tournament and reports, five viewport sizes, release gates, logout")
