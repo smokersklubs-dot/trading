@@ -1,0 +1,31 @@
+name: Terminal V5
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p history
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: python3 tests/smoke_v5.py
+      - run: python3 tests/smoke_v7.py
+      - run: python3 tests/smoke_f05.py
+      - run: python3 tests/smoke_f06.py
+      - run: python3 tests/smoke_f07.py
+      - run: python3 tests/smoke_v12.py
+      - run: sh scripts/verify-restore-ci.sh
+      - run: python3 tests/agent_sandbox_f08.py
+      - run: python3 tests/smoke_f08.py
+      - if: failure()
+        run: docker compose logs --tail=100
+      - if: always()
+        run: docker compose down -v

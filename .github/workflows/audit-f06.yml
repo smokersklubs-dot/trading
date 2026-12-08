@@ -1,0 +1,21 @@
+name: F06 performance audit
+on:
+  push:
+    branches: ['f06/**', 'f07/**', 'f08/**', 'f09/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/audit_f06.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: f06-evaluation-audit
+          path: f06-evaluation-audit.json

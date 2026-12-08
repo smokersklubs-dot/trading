@@ -1,0 +1,2296 @@
+{
+  "schema": 1,
+  "recorded_utc_date": "2026-12-07",
+  "repository": "smokersklubs-dot/trading",
+  "base_commit": "2a84f1fb57eee2a4bb16cbf2e5e0b65aaa16bef9",
+  "base_tree": "7ad4f7846698bb27a48e1827a954a52c598249ad",
+  "scope": "tracked V20 baseline before handoff documentation; not working-tree files or private data",
+  "branches": [
+    {
+      "name": "f01/audit-consolidation",
+      "commit": "db9ed5e164a4f30e65d85b6ccc38a86ce0d22d32",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f02/main-consolidation",
+      "commit": "659710827424a4214ba00c398639d496a964ca0d",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f03/reliability",
+      "commit": "0d56130ad9c425de1c1129596af4c2f88ca321ac",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f04/professional-ui",
+      "commit": "92290d1ea66b7b76b5c6dad6626d162b9530216d",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f05/data-warehouse",
+      "commit": "44346bc960df4e510cb0601c43f68b0d600551cd",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f06/ai-intelligence",
+      "commit": "63a3ebb0f82ab127d88cdce54bf36a92c9e586e4",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f07/paper-trading",
+      "commit": "69a0136acee5e5f6c763ed95288fed476ccb3d0d",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f08/security-reliability",
+      "commit": "978f4cb539c6b0cfc16e718516ede37cde56c3fb",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "f09/local-acceptance",
+      "commit": "a0b3b1e8a83f77b7b4dbce3e1478cc0a7b405f3a",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "main",
+      "commit": "ba747d0c55c090edcf0c3f6b2cdd518a92426a20",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v2/paper-engine",
+      "commit": "f99df9e4b474af8d563ea53e34ab8f186f7f3b1f",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v3/strategy-studio",
+      "commit": "c99be5c62932b49b5044295c6d5b3e625103cd3d",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v4/ai-quant",
+      "commit": "2f9f7bf70cc1867a82a959cdedd9c06e94951b2c",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v5/pro-terminal",
+      "commit": "efcd9f87c0e577b11bb5f0dc37f1735daeea5e02",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v6/autonomous-research",
+      "commit": "a5fe6e830d6fcab60060e73f9c2582a01743144d",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v7/institutional-os",
+      "commit": "07b183503ae16894c4095428f571984a24d5685a",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v8/market-data-center",
+      "commit": "79a12e057e2fe6ca80f0b8ddaae7ebc3ea9f7481",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v9/opportunity-scanner",
+      "commit": "3da3217272f456b8be2c07f1db474aef1523117f",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v10/scalping-research",
+      "commit": "18739a0c92a2dcad50cb1d45ee1d8e4fb255de93",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v11/day-trading",
+      "commit": "691a5f40e15b80869ca3385b2a35ced20e765ac6",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v12/multi-bot-supervisor",
+      "commit": "fdf943cd865a369b28000a668b5aba26c7128ec4",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v13/execution-simulator",
+      "commit": "ece8a06f0a42d16f47e7d3dc6d723a87ada7b00d",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v14/autonomous-research",
+      "commit": "7916bf2f556002fedb4dc8abf6022582f2d7f585",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v15/realtime-paper",
+      "commit": "25d00edb3a7c50e8f592071c938d7971fe369b9a",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v16/quant-os-acceptance",
+      "commit": "8a98a3763a1eb7f34c7e896528d1568c58521576",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v16/release-consolidation",
+      "commit": "d1d40ffd7f656c5c45947e158b6914424cf1cd81",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v17/free-market-intelligence",
+      "commit": "c173d2083242dfe297c53408b9d074c4046429c0",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v18/autonomous-alpha-discovery",
+      "commit": "b4edbaefbc091daef5f99518910d473d167b5e37",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v19/real-market-alpha",
+      "commit": "a96b52315f56e5565ca7c090c81ce1f832164d79",
+      "history_included_in_baseline": true
+    },
+    {
+      "name": "v20/alpha-tournament",
+      "commit": "2a84f1fb57eee2a4bb16cbf2e5e0b65aaa16bef9",
+      "history_included_in_baseline": true
+    }
+  ],
+  "files": [
+    {
+      "path": ".claude/agents/ai-supervisor.md",
+      "git_blob": "6e8b241fcda1d698e9115505ea6d4614eac827e5",
+      "bytes": 800,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/agents/market-analyst.md",
+      "git_blob": "609a21bb1c7f488d91e8a792cd7cace059a6ec8d",
+      "bytes": 820,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/agents/performance-auditor.md",
+      "git_blob": "29e5175f1e807b2d99e554794ec852d928915e53",
+      "bytes": 783,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/agents/quant-researcher.md",
+      "git_blob": "085a013b517c011601e2973ed5ec8c70ac296f96",
+      "bytes": 832,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/agents/risk-manager.md",
+      "git_blob": "3755ba2401a3d106ce69cc5c871cfdec77b7cce7",
+      "bytes": 760,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/agents/strategy-optimizer.md",
+      "git_blob": "9ab317a7a00e4c5341b7b5688bee388c512fb13d",
+      "bytes": 824,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/skills/ai-research/SKILL.md",
+      "git_blob": "149b13bb2b617c5bb748d13c81dbc231d3e14fbb",
+      "bytes": 626,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/skills/production-release/SKILL.md",
+      "git_blob": "a82eb7e29a8830b4a2e27ee05881e463e78aa2cc",
+      "bytes": 592,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/skills/quant-validation/SKILL.md",
+      "git_blob": "4e4c1362bdf39a721b472cef0eca1cbe343226d8",
+      "bytes": 683,
+      "mode": "100644"
+    },
+    {
+      "path": ".claude/skills/v14-research/SKILL.md",
+      "git_blob": "d34a102820cdba3f506c702b8a2fdbf3d2b984e3",
+      "bytes": 779,
+      "mode": "100644"
+    },
+    {
+      "path": ".codex/agents/ai-supervisor.toml",
+      "git_blob": "7555c18942f2f0053767186c09fe24cd29830277",
+      "bytes": 767,
+      "mode": "100644"
+    },
+    {
+      "path": ".codex/agents/market-analyst.toml",
+      "git_blob": "6d8e9aa9bef8521eb1e998445c2185471c3495a3",
+      "bytes": 787,
+      "mode": "100644"
+    },
+    {
+      "path": ".codex/agents/performance-auditor.toml",
+      "git_blob": "8f23f63721693f714c7ff2130a24ee70b1dbea70",
+      "bytes": 750,
+      "mode": "100644"
+    },
+    {
+      "path": ".codex/agents/quant-researcher.toml",
+      "git_blob": "f56dac42e545a2b55bd92869a084980de32cdf51",
+      "bytes": 799,
+      "mode": "100644"
+    },
+    {
+      "path": ".codex/agents/risk-manager.toml",
+      "git_blob": "0d42865a844aa88186fa8c133cf26c1cbd5900f9",
+      "bytes": 727,
+      "mode": "100644"
+    },
+    {
+      "path": ".codex/agents/strategy-optimizer.toml",
+      "git_blob": "26175ac4176478fa7d283b98c6d52f361fad2fde",
+      "bytes": 791,
+      "mode": "100644"
+    },
+    {
+      "path": ".dockerignore",
+      "git_blob": "1791ab0c0792662084b4959533d36ee9912195c3",
+      "bytes": 264,
+      "mode": "100644"
+    },
+    {
+      "path": ".env.example",
+      "git_blob": "729efaa5a7622ae99f927355f9f9f52c3c8ff189",
+      "bytes": 232,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/academic-report-f05.yml",
+      "git_blob": "d48e7f642de5186284be022884d532f55614ace1",
+      "bytes": 547,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/acceptance-f02.yml",
+      "git_blob": "f4629587107077b6afb230a4e8f556ddcd16fdc0",
+      "bytes": 2179,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/acceptance-v16.yml",
+      "git_blob": "b8b5067b10f07f11e69380467c502c196851f72f",
+      "bytes": 2259,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/alpha-v18.yml",
+      "git_blob": "9b48e6d76be25078565ebe70c097873ce91201d9",
+      "bytes": 673,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/alpha-v19.yml",
+      "git_blob": "0b25b52aa6f3c98afde20654573f95d6cc5d53a9",
+      "bytes": 407,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/audit-f06.yml",
+      "git_blob": "ebfef2d6db41d6b6617e5505078da245e72a9a6d",
+      "bytes": 516,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/benchmark-f03.yml",
+      "git_blob": "dd0687786771f5f5040f714b2f3ee092250de952",
+      "bytes": 523,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/bots-v12.yml",
+      "git_blob": "0eb98d64a247413e1194d2943d3138bd5457a410",
+      "bytes": 1701,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/closure-segments.yml",
+      "git_blob": "8f06324339f18961994022ea4c9c324de8b4dbb5",
+      "bytes": 935,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/day-v11.yml",
+      "git_blob": "3ad9864942bdfabc92f6da6218fe13aa79d07f1d",
+      "bytes": 2301,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/execution-v13.yml",
+      "git_blob": "91c9c9bc9754c6cc7f1897feedb279c3657ff340",
+      "bytes": 3016,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/hft-v16-candidate.yml",
+      "git_blob": "293d13a42d7d070e13f9080c548b4de4e8fab512",
+      "bytes": 1993,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/historical-v6.yml",
+      "git_blob": "3ec6659ccac0b47674d576b40321f30ede7f92fa",
+      "bytes": 378,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/inspect-academic-f05.yml",
+      "git_blob": "51b9cc2bbda8f2e9f3c9998dd3afc24812efcdde",
+      "bytes": 382,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/intelligence-v17.yml",
+      "git_blob": "433c3e1b3c6d4544bc800ff01ab4a23ff43a2713",
+      "bytes": 798,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/local-f09.yml",
+      "git_blob": "755fccdb6f1d48ffd62187781c24b0df313f923a",
+      "bytes": 880,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/market-v8.yml",
+      "git_blob": "03496f426eeee9abeae0db32d936ef2fad759e69",
+      "bytes": 2481,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/opportunity-v9.yml",
+      "git_blob": "7549ea71798fd3f69de148edec30b7c663b3b39c",
+      "bytes": 2174,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/paper-engine.yml",
+      "git_blob": "ac709bbf12f1144036772fd6403f85a1c3a6e3ef",
+      "bytes": 345,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/realtime-v15.yml",
+      "git_blob": "44efcf0d543ce1d4fb67d7675ff177809069ac6c",
+      "bytes": 2200,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/research-v14.yml",
+      "git_blob": "5861c575bd2d2c19f30638f1a2091f7369db2803",
+      "bytes": 2885,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/resolve-deps-f02.yml",
+      "git_blob": "56a825944f8d774968ec4ac2609202fbf4f94c61",
+      "bytes": 1406,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/scalping-v10.yml",
+      "git_blob": "75c02250bebbade32c9668f400b6133e944dc80b",
+      "bytes": 2899,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/terminal-v5.yml",
+      "git_blob": "fa4cc9cedf93fb28f19dca0bff0a335acf92944d",
+      "bytes": 1082,
+      "mode": "100644"
+    },
+    {
+      "path": ".github/workflows/tournament-v20.yml",
+      "git_blob": "21dee99eb9667004eefe4bb3716e50f1cd49c73b",
+      "bytes": 670,
+      "mode": "100644"
+    },
+    {
+      "path": ".gitignore",
+      "git_blob": "3a954c7405ea3675380463be459ffe661c72d8d8",
+      "bytes": 913,
+      "mode": "100644"
+    },
+    {
+      "path": "AGENTS.md",
+      "git_blob": "df900c6c31f1ae7294c8da40a5bfaa565915ed80",
+      "bytes": 4524,
+      "mode": "100644"
+    },
+    {
+      "path": "CLAUDE.md",
+      "git_blob": "e6b8855b202e14e0250baeb08d0e0e77adb05b22",
+      "bytes": 10774,
+      "mode": "100644"
+    },
+    {
+      "path": "Dockerfile",
+      "git_blob": "e24fa39f620fa4ab39cdb19c8f87a091ff3c5c1a",
+      "bytes": 764,
+      "mode": "100644"
+    },
+    {
+      "path": "README.md",
+      "git_blob": "1247c0b8a5b65603c2c4f289239c86f06a6a9796",
+      "bytes": 6373,
+      "mode": "100644"
+    },
+    {
+      "path": "backups/.gitignore",
+      "git_blob": "d6b7ef32c8478a48c3994dcadc86837f4371184d",
+      "bytes": 14,
+      "mode": "100644"
+    },
+    {
+      "path": "compose.v15.yaml",
+      "git_blob": "f255ccaf3ff4f945c34d33981e58daae864fa1fe",
+      "bytes": 709,
+      "mode": "100644"
+    },
+    {
+      "path": "compose.v16.yaml",
+      "git_blob": "508d34caa6b5931622683765c46731e8666ef10c",
+      "bytes": 4431,
+      "mode": "100644"
+    },
+    {
+      "path": "compose.yaml",
+      "git_blob": "8f738d8bf18809c97490c016aba7a46fc7261386",
+      "bytes": 2815,
+      "mode": "100644"
+    },
+    {
+      "path": "db/init.sql",
+      "git_blob": "bcd86a5ea5a25f4f0462871a8d02c91691f50c5d",
+      "bytes": 285,
+      "mode": "100644"
+    },
+    {
+      "path": "demo.py",
+      "git_blob": "12be9072c013972c7053175d2abbcde5ef5c9684",
+      "bytes": 719,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F01-AUDIT.md",
+      "git_blob": "a8c3a1eb22d1bf3900605318e217d4452c214ba7",
+      "bytes": 5547,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F02-CONSOLIDATION.md",
+      "git_blob": "728b848d9b23e35f90a7907ad41d85fbc5b915c7",
+      "bytes": 2263,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F03-RELIABILITY.md",
+      "git_blob": "bbd6ea7765679e84cde200a5bfe85b64bd8e811a",
+      "bytes": 3781,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F04-UI.md",
+      "git_blob": "b88b03a2434cc2a757c038ed75380fb76653174f",
+      "bytes": 2463,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F05-WAREHOUSE.md",
+      "git_blob": "8421c9990206aad0f8604bf5f81aad4b808f013f",
+      "bytes": 3596,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F06-INTELLIGENCE.md",
+      "git_blob": "3c5fb090706e0db0cfabf07f14c3d90ffde1eb2c",
+      "bytes": 6778,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F07-PAPER-TRADING.md",
+      "git_blob": "e999a2cb8803583d871a5fc5f26197a4a6dc3fdc",
+      "bytes": 4725,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F08-SECURITY.md",
+      "git_blob": "43c2b12ccdce4065ffdc73ea660e663bed231173",
+      "bytes": 6637,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/F09-LOCAL-ACCEPTANCE.md",
+      "git_blob": "07fd69d87bc9a1ea21d6840b4e035d783e4cecba",
+      "bytes": 8005,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "git_blob": "ed45bcdc7f7b5a30edc9d6caeec009a5bbd2ac6d",
+      "bytes": 3020,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V10-SCALPING-RESEARCH.md",
+      "git_blob": "34e489e5a0703b1bcad4dfbbe5211dc03f53f6cd",
+      "bytes": 5679,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V11-DAY-TRADING.md",
+      "git_blob": "036226d69bdb17acec2e045097d42a6763ad782a",
+      "bytes": 5779,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V12-MULTI-BOT-SUPERVISOR.md",
+      "git_blob": "ce5ab7d0e24d15dee206263bfed879da2148d611",
+      "bytes": 6092,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V13-EXECUTION-SIMULATOR.md",
+      "git_blob": "34d77edf5326c95c281406e002aa1375bfab39a8",
+      "bytes": 7524,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V14-AGENT-HANDOFF.md",
+      "git_blob": "3efc46056ea27361304a9f3f9a01e85ab1e49590",
+      "bytes": 1052,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V14-AUTONOMOUS-RESEARCH.md",
+      "git_blob": "081589a98b722227a2b1a520e5e47c63e52c35d7",
+      "bytes": 8007,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V15-COOLIFY-HANDOFF.md",
+      "git_blob": "cba5be8039acb3242bebf86d6de81fb53570028a",
+      "bytes": 3657,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V15-REALTIME-PAPER.md",
+      "git_blob": "b8e0f36779c5ac11a9e3ffb07d843f82ed1d3c26",
+      "bytes": 8041,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-AUDIT.md",
+      "git_blob": "73dddf3ebf9420a21ed13a7c161dcab031d32a80",
+      "bytes": 5779,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-CLAUDE-FINAL-HANDOFF.md",
+      "git_blob": "3d7bb4f2e3351c2673ef41144e176f3453f0ac3c",
+      "bytes": 2800,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-DATA-CAPACITY.md",
+      "git_blob": "e04027f94931928ad4791e7fabf8a786fd8776ed",
+      "bytes": 4525,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-HFT-QUARANTINE.md",
+      "git_blob": "b82df4bb5d3a3b4743c9bf5793fab2d32f1e1f57",
+      "bytes": 3801,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-INDEPENDENT-REVIEW.md",
+      "git_blob": "b90d4468fe74cc462c5386a169a0ca387ba5cfc9",
+      "bytes": 3032,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-PRIVATE-STAGING.md",
+      "git_blob": "d78d0fda463aeafe32d4f1974ad7bbaf8e0540fb",
+      "bytes": 3643,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V16-RELEASE-CLOSURE.md",
+      "git_blob": "57bd5280d1908218b90a2b3d7dc4528a05b60964",
+      "bytes": 7345,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V17-BUDGET-AND-NEWS.md",
+      "git_blob": "4a97f0f91f773a7ffe3a0609692d81768a9fdc0a",
+      "bytes": 6777,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V18-ALPHA-DISCOVERY.md",
+      "git_blob": "3aba2712b70e5a7c7168d475031aef2885c7fb48",
+      "bytes": 6432,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V19-REAL-MARKET-ALPHA.md",
+      "git_blob": "c37fbbc21e35197913c81ab23410a1823f5b0911",
+      "bytes": 3017,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V2.md",
+      "git_blob": "0f9ede19c2568854cb6dbf205d428da3bd618840",
+      "bytes": 1098,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V20-ALPHA-TOURNAMENT.md",
+      "git_blob": "c442efc5c6987154f26031f158b4f6741355fbdb",
+      "bytes": 7558,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V20-FIRST-REAL-CAMPAIGN.md",
+      "git_blob": "fa8272b4afdbf1a6ba12816e15897b5646406c9e",
+      "bytes": 4770,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V3.md",
+      "git_blob": "57b8e129d0f4f30140080eb283b2838ae4e435ce",
+      "bytes": 1518,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V4.md",
+      "git_blob": "37be756b618cde29fbb5247f1e3b5308b2f7dd77",
+      "bytes": 2935,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V5.md",
+      "git_blob": "e1c0fc2bc99b986a92ff36bd6b06b257e1f8e005",
+      "bytes": 3847,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V6.md",
+      "git_blob": "2061ce0c77059cd4c2ac6132aed392ac846116a5",
+      "bytes": 4890,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V7.md",
+      "git_blob": "44167dcdedcb5c065f5988831e4081c0fe0fcad8",
+      "bytes": 2870,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V8-MARKET-DATA.md",
+      "git_blob": "67b2ec0fc0f854b09265f6867299c0c713d4bd3e",
+      "bytes": 6340,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/V9-OPPORTUNITY-SCANNER.md",
+      "git_blob": "16b6f54b36c8401c5cdc6b9f43be6ff1125ff353",
+      "bytes": 6923,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/design/V16-SIGNAL-GRAPHITE.md",
+      "git_blob": "828b9199a2902506177ee649942732f3a172044d",
+      "bytes": 1294,
+      "mode": "100644"
+    },
+    {
+      "path": "docs/research/tradingview-mcp-review.md",
+      "git_blob": "e93453f8f6580318e9ff851b466cb5650eef0a46",
+      "bytes": 1714,
+      "mode": "100644"
+    },
+    {
+      "path": "experiments/.gitignore",
+      "git_blob": "1039d8fd1988c791845a3fda3e9a124388e75044",
+      "bytes": 20,
+      "mode": "100644"
+    },
+    {
+      "path": "experiments/AGENTS.md",
+      "git_blob": "51b5465806d83646c315c74c56e2a9584a2a4515",
+      "bytes": 411,
+      "mode": "100644"
+    },
+    {
+      "path": "experiments/proposals/f06-initial.json",
+      "git_blob": "9d3c56f98c71d3979d32b8d978079bb8a9937f0a",
+      "bytes": 1969,
+      "mode": "100644"
+    },
+    {
+      "path": "history_v5.py",
+      "git_blob": "2a8265f15d88110707983cbd7a4ef0284e057eba",
+      "bytes": 2550,
+      "mode": "100644"
+    },
+    {
+      "path": "kraken_f06.py",
+      "git_blob": "895877a9e9dda75cd3391accd22e84fd33885855",
+      "bytes": 871,
+      "mode": "100644"
+    },
+    {
+      "path": "market_data.py",
+      "git_blob": "0f620aa5c174f6129056307b99230d6cc765d9c5",
+      "bytes": 1050,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v10/__init__.py",
+      "git_blob": "e656340ccb77f96411797a9fda573aa527697069",
+      "bytes": 73,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v10/__main__.py",
+      "git_blob": "ec48b40be31e8d6e3402a0f84a86d332fd9781bf",
+      "bytes": 1749,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v10/hft_adapter.py",
+      "git_blob": "51da18b0d27fe143509b2087ac3ae1ade3785e15",
+      "bytes": 1965,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v10/replay.py",
+      "git_blob": "bc80d269adaf793777b9608496e7ecef340453c0",
+      "bytes": 10038,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v10/report.py",
+      "git_blob": "dfe9e8537b26153b35cb62bfb524386a75342a50",
+      "bytes": 2736,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v11/__init__.py",
+      "git_blob": "b1083a2f81c04124cd65736c66ef60eae7f3855e",
+      "bytes": 68,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v11/__main__.py",
+      "git_blob": "2b508f44a70ca7962929c86b3d3c22a8115d102e",
+      "bytes": 1745,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v11/features.py",
+      "git_blob": "cd00e211e1cb009b54e9f9a358afdd3ffe4cb162",
+      "bytes": 5395,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v11/fixtures.py",
+      "git_blob": "782bdaf2a35db6954d5d6ad0f4fae6b7156596d8",
+      "bytes": 2563,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v11/portfolio.py",
+      "git_blob": "ba2e572068ba14b68169ed61b47ccfb0b702dd63",
+      "bytes": 9395,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v11/report.py",
+      "git_blob": "d9cdf69f9f0504753680a2698fbd46233712ef44",
+      "bytes": 3583,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v13/__init__.py",
+      "git_blob": "cea38dbc0f1b3ec1bc855d22e42ab3d7ebcc6112",
+      "bytes": 66,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v13/__main__.py",
+      "git_blob": "0d622685c21dbb973ab43bfff6bbd15326d61ca5",
+      "bytes": 1662,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v13/engine.py",
+      "git_blob": "807755ca802827edb388a02f08d76664db330697",
+      "bytes": 16737,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v13/research.py",
+      "git_blob": "b11039835c05737536dab7a005f516a6f7c19278",
+      "bytes": 4604,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v14/__init__.py",
+      "git_blob": "202c0905b4117101168316ebecb8302be63f7830",
+      "bytes": 72,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v14/__main__.py",
+      "git_blob": "dbd816e40ac130b881456af234f231a9e6918fb1",
+      "bytes": 2751,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v14/lab.py",
+      "git_blob": "0ca2ee886598002a1ded2f12c9233a6e38dd7201",
+      "bytes": 10697,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v14/policy.py",
+      "git_blob": "e0a5dee871efb6a5a8f84603540582c9195553d3",
+      "bytes": 1707,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v14/proposals.py",
+      "git_blob": "d8a1472381598f886eba1bd6d4e4e4dcfd76a36b",
+      "bytes": 2033,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/Dockerfile",
+      "git_blob": "2cfc7da33f30833c25ef17e6d0d7c32f1dbc88c7",
+      "bytes": 587,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/__init__.py",
+      "git_blob": "aeff474b8e25c7ff0651acf4672406ecce93f519",
+      "bytes": 77,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/__main__.py",
+      "git_blob": "3781db91510b6cf43c682b7d7f906982abc53a53",
+      "bytes": 1546,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/archive.py",
+      "git_blob": "6bd3eff9a8dc652b47642754a14e14bca59df810",
+      "bytes": 7629,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/backup_v16.py",
+      "git_blob": "827e37aa506fc58133c29c97c2e46b1dfa5f8c86",
+      "bytes": 5598,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/collector.py",
+      "git_blob": "f5528ea86cf84c661c24f6049022175ca39c8ba2",
+      "bytes": 6667,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/runner.py",
+      "git_blob": "c833847768066625c24dc85ae2fa48e6239c8ee5",
+      "bytes": 9364,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v15/stream.py",
+      "git_blob": "8deb3825bdd29f655a33648b7b1be66345eff7ea",
+      "bytes": 4670,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v16/__init__.py",
+      "git_blob": "b3bd81c111a2fc1f6962d48e8ef2a16d006d6e18",
+      "bytes": 86,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v16/__main__.py",
+      "git_blob": "c6ca079b802ca32fb8c8bbc1f5125ab9757f9e9e",
+      "bytes": 1889,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v16/bridge.py",
+      "git_blob": "6f771fc9ce9029ad1a7c97ce751c05c0ab082801",
+      "bytes": 3121,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v16/collector.py",
+      "git_blob": "830f77e1c5bc78ea316f4d96be129bae00bdec66",
+      "bytes": 4719,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v16/segments.py",
+      "git_blob": "0a13c42ab845268e865a11fb19c67661a825e049",
+      "bytes": 11288,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v16/tail.py",
+      "git_blob": "2315e012adb3489c0cb8a841282272976420f4b8",
+      "bytes": 9110,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/__init__.py",
+      "git_blob": "3708030fd3a13f181be7d2a0f5314857ee144c02",
+      "bytes": 81,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/__main__.py",
+      "git_blob": "f2b1406bfd52f3b15ee45c0eb63c65421dade4f9",
+      "bytes": 3178,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/fixtures.py",
+      "git_blob": "757cc22cd7c101a4afe676092edd9a6304caa2ce",
+      "bytes": 2192,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/flow.py",
+      "git_blob": "035e05b8409f88bc2b8b3bd3269ba16391ee64c7",
+      "bytes": 6500,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/learning.py",
+      "git_blob": "d0dd005b3e567461576bd389b0148c7a991d9f5d",
+      "bytes": 6326,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/news.py",
+      "git_blob": "b4e7dc2afd2c1116356d0a5cefb4508b3dd4ca64",
+      "bytes": 9168,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v17/sources.py",
+      "git_blob": "3d2afab2a26317b78dde48dea91efc37333ddf76",
+      "bytes": 8304,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v18/__init__.py",
+      "git_blob": "fab9bbab36d7f44bf0f0dfbed8b1a18fe28c8ace",
+      "bytes": 81,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v18/__main__.py",
+      "git_blob": "bb85f848037ebb1ed3ced1589af97ea3454e5b17",
+      "bytes": 513,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v18/alpha.py",
+      "git_blob": "9381f459cd792ea9bb6e2cdd24cc93cd786bf3e9",
+      "bytes": 11105,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v19/__init__.py",
+      "git_blob": "abb094f649f3c81d26afc835bcff317074818d07",
+      "bytes": 52,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v19/__main__.py",
+      "git_blob": "115fab98b8901dee33531918a9f4a763f8253311",
+      "bytes": 1404,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v19/backtest.py",
+      "git_blob": "01d7d3bc17b60d418ee6163a25a136eef0f0fe2a",
+      "bytes": 5864,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v20/__init__.py",
+      "git_blob": "3f367c4f7f5b0740f4c0cec1f2906df5e53cacdb",
+      "bytes": 78,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v20/__main__.py",
+      "git_blob": "88a96b34edf718a1ed7149451bf71dae31232876",
+      "bytes": 2429,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v20/data.py",
+      "git_blob": "d7e657b1b99b083a8bc0e337cf8f7287ef5069c9",
+      "bytes": 2620,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v20/prepare_kraken.py",
+      "git_blob": "28ba7e30fd9273f0199fae3f36750f357cf26355",
+      "bytes": 6359,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v20/rules.py",
+      "git_blob": "1e882b68b3ba822a207e18eae323f1a4a55ac859",
+      "bytes": 3299,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v20/tournament.py",
+      "git_blob": "31bc19db35931193cd2576db05a6ecafde7e58a7",
+      "bytes": 12279,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/Dockerfile",
+      "git_blob": "3cde5b3a28945b1845328c591699b9a05fc85cde",
+      "bytes": 344,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/__init__.py",
+      "git_blob": "87ac81738690dbc4bf42645941067a82ad7576be",
+      "bytes": 69,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/__main__.py",
+      "git_blob": "fa1f322ddcce7e1ebdebb506c1575297bb02a508",
+      "bytes": 1476,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/bars.py",
+      "git_blob": "f09038e26b81c48d3d1e4a960219aa3cb9e0d04c",
+      "bytes": 2065,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/book.py",
+      "git_blob": "dfa12456e1aea154d6787010838a33f5f0423bf4",
+      "bytes": 1934,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/collector.py",
+      "git_blob": "aa1a3b334316b229e9edac8720ac2072d8093885",
+      "bytes": 3662,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/events.py",
+      "git_blob": "9cb744a1eeebe3948c49c4a05635df1d6108c19b",
+      "bytes": 5418,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/pipeline.py",
+      "git_blob": "8bc9f5b5ac197156047fccacf701bdb370651518",
+      "bytes": 7661,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v8/store.py",
+      "git_blob": "1103b541836a9e01d385cc87e79ea232613d5083",
+      "bytes": 6368,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v9/__init__.py",
+      "git_blob": "6f15535fa23afae025b1c1e716114c90362cfa12",
+      "bytes": 74,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v9/__main__.py",
+      "git_blob": "b089fcb7001f2d76a6e1fe376193eddda5ec2f56",
+      "bytes": 1883,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v9/fixtures.py",
+      "git_blob": "70671346c80f7ee789e4be56c6091bc9aef5b7e6",
+      "bytes": 2424,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v9/journal.py",
+      "git_blob": "0dace162e380c650b7d7c10edf75fc47bed0c9ad",
+      "bytes": 6973,
+      "mode": "100644"
+    },
+    {
+      "path": "market_v9/scanner.py",
+      "git_blob": "a5b40075c2cca67044827e308cbe60e66e02f0bf",
+      "bytes": 10395,
+      "mode": "100644"
+    },
+    {
+      "path": "paper_engine.py",
+      "git_blob": "23a2df345442c6582e6cd7c72283efed73a7f2ae",
+      "bytes": 3620,
+      "mode": "100644"
+    },
+    {
+      "path": "prototype/index.html",
+      "git_blob": "de3a73391c3eba866c802a56d4c1b13dc2403a76",
+      "bytes": 2971,
+      "mode": "100644"
+    },
+    {
+      "path": "prototype/studio.html",
+      "git_blob": "c448680f2a4d25586b0afa019128e2c4d26bf5af",
+      "bytes": 6344,
+      "mode": "100644"
+    },
+    {
+      "path": "prototype/studio_v4.html",
+      "git_blob": "37b09985389b2d624360b8ce454d3d0d1ad2c9fc",
+      "bytes": 6785,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/__init__.py",
+      "git_blob": "71fb43f900d63503d5f34ac3392bf9ef44ced3c1",
+      "bytes": 60,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/adapters.py",
+      "git_blob": "c363f1f56b9d8b3531d3c7442722c61de3bcb563",
+      "bytes": 1178,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/advanced.py",
+      "git_blob": "23b8b52bce7175c5d8f46f4a25f92ab4c960558b",
+      "bytes": 5134,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/agents.py",
+      "git_blob": "244f976dcaa5569ff56c25c3b939e4bf574a8cda",
+      "bytes": 1738,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/ai_api.py",
+      "git_blob": "c82e6f3e10f178cf2280d7cb856af4c81fb731c1",
+      "bytes": 724,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/data_center.py",
+      "git_blob": "0dab2b6128577dbe352dae663513291d20a422eb",
+      "bytes": 3639,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/data_rights.py",
+      "git_blob": "6def484448579d9c13ee90e85cf31823f776c233",
+      "bytes": 730,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/day_v11_api.py",
+      "git_blob": "12c9a795a71a14470274b576638321b7e364593d",
+      "bytes": 2283,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/db_bootstrap.py",
+      "git_blob": "7c98ecf0c99385c2ef79ad27aadea25d890ffc70",
+      "bytes": 4248,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/execution_v13_api.py",
+      "git_blob": "fd1e572210d4c30637febc689c5466e84ec1b1d0",
+      "bytes": 2317,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/experiment_gate.py",
+      "git_blob": "28f48e51ac8bb068b3eea6168c825a7cd1c336b6",
+      "bytes": 3586,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/factory.py",
+      "git_blob": "56350b785fd12c0cb578bae59ef8dd8b10206add",
+      "bytes": 2095,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/history.py",
+      "git_blob": "cecc2a21ba07b70868637e4ee06d30a145034e6f",
+      "bytes": 1861,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/http_guard.py",
+      "git_blob": "fa5847480f39e2d61b5d15a6260b1dd137da80c9",
+      "bytes": 2227,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/indicators.py",
+      "git_blob": "1c52a6d0256e4e0891d792feff9dd7f0cb10d227",
+      "bytes": 2713,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/kraken_history.py",
+      "git_blob": "fa0f63d861d92d7633c4be6decea5b1ec03dbc3b",
+      "bytes": 4360,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/lab.py",
+      "git_blob": "a1d743020ec49a4ff16f47c73da58c2039c8c1af",
+      "bytes": 6088,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/market_v8_api.py",
+      "git_blob": "03dc80a671e7b413d6f521ea2e53c3522ecbaaa9",
+      "bytes": 1698,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/multi_bot_api.py",
+      "git_blob": "c490899101539849d65758fb51fdb09855e8260d",
+      "bytes": 2859,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/multi_bot_store.py",
+      "git_blob": "e451a2cc95a1b4140e3f441bdda99cb88abe6457",
+      "bytes": 4377,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/multi_bot_v12.py",
+      "git_blob": "66dc352902bdf765bce17997ee4e11c42392e629",
+      "bytes": 12372,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/opportunity_v9_api.py",
+      "git_blob": "1f47f1ccc958d4a10885ee9a43b05852a4ad7fec",
+      "bytes": 2337,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/os_api.py",
+      "git_blob": "ccf763129243274147ef54efe52d3eae65eede16",
+      "bytes": 4586,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/os_portfolio.py",
+      "git_blob": "94f00ff5bb12c8f07bcfbcf22fdf31295f006bfd",
+      "bytes": 2395,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/os_queue.py",
+      "git_blob": "a20a8df6e2896828e3b4577d75e1309610eeb46b",
+      "bytes": 5124,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/os_worker.py",
+      "git_blob": "26f074d2e8f4aebcaf36fb35b0bf1711b53c6cad",
+      "bytes": 2475,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/paper_api.py",
+      "git_blob": "fc9690ce9b6b694a70ae807cdc233a9b9e3bd964",
+      "bytes": 2044,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/paper_f07.py",
+      "git_blob": "47bacf9f93e0b62ac50ebc83e889ad76dbc8a7eb",
+      "bytes": 9038,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/paper_store.py",
+      "git_blob": "b7f000773ac8b58aa15e976f5f4791ccacdf19c4",
+      "bytes": 4720,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/paper_stream.py",
+      "git_blob": "7f036f2b1bc79359ba30d4d1a94d1b3af21d70c7",
+      "bytes": 2188,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/performance_audit.py",
+      "git_blob": "023bc7dfd401363619d3224816387c32225a6d49",
+      "bytes": 3544,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/portfolio.py",
+      "git_blob": "177d925ad56b79f1e85cdc05cad7839e4c89b639",
+      "bytes": 3050,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/realtime_v15_api.py",
+      "git_blob": "b278cfeaa2303662753b62f86c15d6a8c4ab48c5",
+      "bytes": 2655,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/release_v16.py",
+      "git_blob": "35161958d74970acb82590f3fdd014ce112bfb02",
+      "bytes": 1624,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/research.py",
+      "git_blob": "6e59dd57b835a4fbea1ee31fca68e5c7e680c815",
+      "bytes": 1530,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/research_agent.py",
+      "git_blob": "0aa133a91ea99594ccbcde9a1f338c5ea6a33b2f",
+      "bytes": 1277,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/research_v14_api.py",
+      "git_blob": "2f9fd7f44ca71db7e8933e1546d53b5d850676ff",
+      "bytes": 2159,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/scalping_v10_api.py",
+      "git_blob": "bf44074995079f20988c7f0689cbdf1d8924aa97",
+      "bytes": 2030,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/security_api.py",
+      "git_blob": "d3fe7ea93f928c2bce271b3f8f0fedb450801c54",
+      "bytes": 1491,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/security_f08.py",
+      "git_blob": "53bd620d4cd9569876f741de43666e2a6f99445d",
+      "bytes": 2684,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/service_monitor.py",
+      "git_blob": "e75c1653b6ab12365778e1c01c9718b3fe536c45",
+      "bytes": 1206,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/strategies.py",
+      "git_blob": "5c8a3588d161fcddf0f94bb736bf6067d778209d",
+      "bytes": 1937,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/walkforward.py",
+      "git_blob": "6cf741d2c4aebb6592fe419e2a12f0c04cbd3f59",
+      "bytes": 3348,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/warehouse.py",
+      "git_blob": "9aa77b30268fec5fba3c7d38fccee0ebc45fc012",
+      "bytes": 6310,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/warehouse_api.py",
+      "git_blob": "e3789eb4ef90c0245ceb3168c2db96799034a6a8",
+      "bytes": 836,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_studio/warehouse_report.py",
+      "git_blob": "ef70a968a3de8651772180568ef5d47073c0410c",
+      "bytes": 2832,
+      "mode": "100644"
+    },
+    {
+      "path": "quant_v4.py",
+      "git_blob": "6a71206ed7ac935f6996f3bb1cddfdf1173ec1fd",
+      "bytes": 1636,
+      "mode": "100644"
+    },
+    {
+      "path": "reports/.gitignore",
+      "git_blob": "4aff7338c837230a3127005ec53fc02ff726ffb1",
+      "bytes": 25,
+      "mode": "100644"
+    },
+    {
+      "path": "reports/AGENTS.md",
+      "git_blob": "fd9498028f5a28aa4ed5387ddfed942026f71b62",
+      "bytes": 344,
+      "mode": "100644"
+    },
+    {
+      "path": "requirements-hft-v10.txt",
+      "git_blob": "d3e9df4e37b4b7bd4f1252d0003277b5ec18d808",
+      "bytes": 101,
+      "mode": "100644"
+    },
+    {
+      "path": "requirements-market-v8.lock",
+      "git_blob": "e8b001d18f519b7adda6a3e9100754cce6c54b36",
+      "bytes": 31,
+      "mode": "100644"
+    },
+    {
+      "path": "requirements-research-v14.txt",
+      "git_blob": "979026b7573ee827a515d9685fdf426e3325a80e",
+      "bytes": 102,
+      "mode": "100644"
+    },
+    {
+      "path": "requirements-river-v17.txt",
+      "git_blob": "ca566f0ea32a9504a7a9b96a627e48ff904bd284",
+      "bytes": 94,
+      "mode": "100644"
+    },
+    {
+      "path": "requirements-v5.lock",
+      "git_blob": "a6c611c39a781d96d979e8bdd512857ccee35924",
+      "bytes": 298,
+      "mode": "100644"
+    },
+    {
+      "path": "requirements-v5.txt",
+      "git_blob": "39e4629af1e4abddfad30c94d2dd72307eb5dee9",
+      "bytes": 59,
+      "mode": "100644"
+    },
+    {
+      "path": "research_f06.py",
+      "git_blob": "8546607bed49d85ab3e60248364ccdcc198983f7",
+      "bytes": 1476,
+      "mode": "100644"
+    },
+    {
+      "path": "research_v6.py",
+      "git_blob": "442175a2312dce8864da747b0c149c25c94da57b",
+      "bytes": 4262,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/__init__.py",
+      "git_blob": "8c8f31cb83769d01e7580c934dba65f8f1f7ee57",
+      "bytes": 39,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/academic_report_f05.py",
+      "git_blob": "9188507c333bcda99d1cbca364e7d2d7f4e15e0c",
+      "bytes": 3366,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/accept_local_f09.py",
+      "git_blob": "21aae71094504abd6f079c042c9a1646ee083139",
+      "bytes": 7611,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/agent_acceptance_f09.py",
+      "git_blob": "62b8191f8937d81f392c1d7829cd1b98d665062e",
+      "bytes": 2939,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/agent_bundle_f08.py",
+      "git_blob": "8332b39ddce483f79b22cceca10499997b333897",
+      "bytes": 3772,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/audit_f06.py",
+      "git_blob": "388c6382e376d0be4cc5c903bdf8cae6395f358a",
+      "bytes": 2384,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/backup-db.sh",
+      "git_blob": "5c97fc348a779bda0c2eec0349b22051e66bda14",
+      "bytes": 479,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_bots_v12.py",
+      "git_blob": "e383dd98c8e25169419fdc8de6f5b09bf2281b46",
+      "bytes": 1941,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_day_v11.py",
+      "git_blob": "10b3ac249f49f98d2122106308e977292623f336",
+      "bytes": 1511,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_execution_v13.py",
+      "git_blob": "69b9ee3618725c3438af342c148f84939d01a7e5",
+      "bytes": 1431,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_f03.py",
+      "git_blob": "e2681a2469eda370940ecb6a548f86afc651dba9",
+      "bytes": 1572,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_intelligence_v17.py",
+      "git_blob": "0bd93c9dd733ac40c635c27c0c53e461cc661024",
+      "bytes": 1468,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_market_v8.py",
+      "git_blob": "fcd23216e0872baab6017c79e49360e863ef5a27",
+      "bytes": 1001,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_opportunity_v9.py",
+      "git_blob": "145c0a47b2fbc777dc44c2ffef116c05d3928368",
+      "bytes": 1048,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_realtime_v15.py",
+      "git_blob": "9f88f7381d04de3d2caf60680202675c75b74ea7",
+      "bytes": 3563,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_research_v14.py",
+      "git_blob": "12a949e6d85377563ab4fdc86795d557485f899e",
+      "bytes": 1644,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_scalping_v10.py",
+      "git_blob": "2290d72072f43930e829bc46e94340ce3b812322",
+      "bytes": 850,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_segments_v16.py",
+      "git_blob": "d3d6ddb98c4b0bf21b1f788b6c42d84359370ef8",
+      "bytes": 2706,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/benchmark_tournament_v20.py",
+      "git_blob": "17b94288454f5ec78e41acf5419db2a82466827a",
+      "bytes": 838,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/check_compose_v16.py",
+      "git_blob": "8fdda2dda703a2750a67a947e4399025b986eaec",
+      "bytes": 2168,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/historical_check.py",
+      "git_blob": "c720d33b6dbcfeffe9e4a0c6df5553a3f526abe3",
+      "bytes": 1403,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/inspect_academic_f05.py",
+      "git_blob": "3132aa1633cdf4b122bd3881451cd39e248177f6",
+      "bytes": 1926,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/install_prerequisites_f09.sh",
+      "git_blob": "0aa7c1a94ce96f6a125bdddb102da97716dfd40d",
+      "bytes": 1574,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/local_f09.py",
+      "git_blob": "10369590161d233b09877ab519f64273086b3e55",
+      "bytes": 6531,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/local_v16.py",
+      "git_blob": "8fa87a59a3b3eccaae39196827c9920e47e8a02d",
+      "bytes": 3056,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/patch_hft_v16.py",
+      "git_blob": "c971e85abedd2e69f7def36fe1cf094f370b4f45",
+      "bytes": 1695,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/probe_hft_v10.py",
+      "git_blob": "79cf6b32d8071b5cfa6d18111ccf60167b076e52",
+      "bytes": 1728,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/probe_hft_v13.py",
+      "git_blob": "7ee6b8b552b92b6ef47c3f0a2052f3f1ee91b74b",
+      "bytes": 4391,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/probe_hft_v16.py",
+      "git_blob": "315f08a434477fdf5697cfae284c20fc02db7ef6",
+      "bytes": 2225,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/probe_hft_v16_extended.py",
+      "git_blob": "c24e38dd9caa4d83dd5981fd4916651f460868c3",
+      "bytes": 2989,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/setup_local.py",
+      "git_blob": "a910d46c6d874b513a0f04316b3550561e9ee4f0",
+      "bytes": 3223,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/soak_v16.py",
+      "git_blob": "3e472588c85d1a020a8d15b9245b98617a757bd9",
+      "bytes": 5660,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/storage_v16.py",
+      "git_blob": "df7f6165c6cd464d6615736c0bb7372f80423309",
+      "bytes": 2063,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/target_preflight_v16.py",
+      "git_blob": "44c611cae3670df5b31ac8b45264d8d0a8d5f247",
+      "bytes": 906,
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/verify-restore-ci.sh",
+      "git_blob": "8c12b63322a4434283f8a6ba94e0f82b04777936",
+      "bytes": 1643,
+      "mode": "100644"
+    },
+    {
+      "path": "studio_server.py",
+      "git_blob": "853aa69024d65f855f6a9a9df3312480ff6bfcdd",
+      "bytes": 1245,
+      "mode": "100644"
+    },
+    {
+      "path": "studio_v4.py",
+      "git_blob": "7b896e2a9ec12fb19a745858718d75c12b19d2db",
+      "bytes": 2696,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/index.html",
+      "git_blob": "8f3705ee9876985f03f345c1f3c47b88e732a6df",
+      "bytes": 269,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/package-lock.json",
+      "git_blob": "ec6eb57611ba2d753054bfaf3ef42c959ce9b09f",
+      "bytes": 36581,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/package.json",
+      "git_blob": "77c2024a0bcb7f8f737f0820baf33ada446c3d9e",
+      "bytes": 252,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/AIResearch.jsx",
+      "git_blob": "f703980b751389bbf5cf034f33b7a766b7ab90de",
+      "bytes": 3355,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/BotControlV12.jsx",
+      "git_blob": "34e096096ef29b412f4b677046dbb8f73d7377b0",
+      "bytes": 7589,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/DayTradingV11.jsx",
+      "git_blob": "67e2946c9595156990e491ce19657720bac766c6",
+      "bytes": 6069,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/ExecutionV13.jsx",
+      "git_blob": "20798345815586b1ec5de450e8144de91e2cf295",
+      "bytes": 4913,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/MarketChart.jsx",
+      "git_blob": "5d35976dd9b025455958e5bc5f6548f07d4cf2bd",
+      "bytes": 3970,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/MarketDataV8.jsx",
+      "git_blob": "6b000645d1d7a6c3d1987bd9e72d9b9a8307dfe4",
+      "bytes": 4138,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/OS.jsx",
+      "git_blob": "c0c747602ff7ff9cb0cbf94297e471ceb9b74e06",
+      "bytes": 6833,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/OpportunityV9.jsx",
+      "git_blob": "df67d2cfc68768c3fcf9a38456d4e5c53523f24b",
+      "bytes": 5672,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/PaperDesk.jsx",
+      "git_blob": "d1ac0d948f269b878fb4821e2d09117576974c8a",
+      "bytes": 5567,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/RealtimeV15.jsx",
+      "git_blob": "935f6780ae5ca27c1d17bcec4d2639f6b52f9f44",
+      "bytes": 4608,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/ReleaseV16.jsx",
+      "git_blob": "f22c2a6850bd43f1342a39e078e0421512335dd9",
+      "bytes": 1146,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/ResearchLabV14.jsx",
+      "git_blob": "b819cbb7de243a3fa52d6b82e7b5c341e55d5ca6",
+      "bytes": 5185,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/ScalpingV10.jsx",
+      "git_blob": "fadbac7337089f1696a4119dc46798bb1c963518",
+      "bytes": 5186,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/SecurityCenter.jsx",
+      "git_blob": "6952429b8720d5c2745b572aa806c805adc1947e",
+      "bytes": 2280,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/SignalGraphite.jsx",
+      "git_blob": "f9c1175a59ec38d99766b2f069f9abac4bb55f58",
+      "bytes": 3431,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/Warehouse.jsx",
+      "git_blob": "8cc3124422aa5b482da9c10ee23fd59e7ffe36e3",
+      "bytes": 3298,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/main.jsx",
+      "git_blob": "82b9dd83c7c2bd046cac98036c4c060eada767f3",
+      "bytes": 10275,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/signal-graphite.css",
+      "git_blob": "0c34ecb988e8e85141602aba26b4d4aac5c3323d",
+      "bytes": 5293,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/src/style.css",
+      "git_blob": "3067a57d7cd0b0a7eba346574caecaac30a3fba8",
+      "bytes": 14176,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal/vite.config.js",
+      "git_blob": "a7d996793c143b910e1e76d5085eee378f0fc79c",
+      "bytes": 165,
+      "mode": "100644"
+    },
+    {
+      "path": "terminal_api.py",
+      "git_blob": "fba6f478cbc0bf2539c98c16e2947cda4920a88b",
+      "bytes": 8635,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/acceptance_v16.py",
+      "git_blob": "5bd5bfd63caa5f00a51b4432aa61247eb0f151eb",
+      "bytes": 5197,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/agent_sandbox_f08.py",
+      "git_blob": "a35c3e8d314868d5661a241c08dfe0df93c4bc88",
+      "bytes": 2049,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_f02.py",
+      "git_blob": "c99afa66292a4c614bf072ff60d81e73dd1a3a4a",
+      "bytes": 3389,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_f04.py",
+      "git_blob": "c33546779aa0d50b9d030a661b5e28b4e92c19c9",
+      "bytes": 4343,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_f05.py",
+      "git_blob": "0e8fe61d5247d76d6db9c61717e616df0b1d03cc",
+      "bytes": 2098,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_f06.py",
+      "git_blob": "07b43b40c8d64288e9878d17e5121a6537365cb0",
+      "bytes": 1944,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_f07.py",
+      "git_blob": "1b18acc9f03d04e79e6f184debfeba52811682d3",
+      "bytes": 2542,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_f08.py",
+      "git_blob": "aadb8455be2cb3b8d3c775619b1bc5bed60e5693",
+      "bytes": 1829,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v10.py",
+      "git_blob": "881b8f195fff154fdc26c3089310102fd659801e",
+      "bytes": 2385,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v11.py",
+      "git_blob": "e3a4963e3d7c3674abbc3934ae081b7b5aaec8e9",
+      "bytes": 2415,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v12.py",
+      "git_blob": "8314b549aec7eb91094bb1fb47dbd5a264f65799",
+      "bytes": 2899,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v13.py",
+      "git_blob": "821cba8a7905951c59ba68dcfa54df4344861194",
+      "bytes": 2252,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v14.py",
+      "git_blob": "2908cbdff57f86e0abfb700331e89725291e54db",
+      "bytes": 2330,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v15.py",
+      "git_blob": "c0e59b274db834bcaa72e592335cf62007725add",
+      "bytes": 1844,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v16.py",
+      "git_blob": "42e2a276c3bdcdae7487276fab6da30bab6fa6b9",
+      "bytes": 3717,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v8.py",
+      "git_blob": "9f231a58107ae19210756707a46bee9b9374c9d1",
+      "bytes": 2115,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/browser_v9.py",
+      "git_blob": "b3d0d072c0f68397ead60c9a1fd3c1994bd14098",
+      "bytes": 2521,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_f05.py",
+      "git_blob": "4062a6fe33ce7e64c0c58697f90fd71f43a8bc9c",
+      "bytes": 1959,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_f06.py",
+      "git_blob": "3500c4dfe5cb8b690e92ef238c98f110d1571628",
+      "bytes": 804,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_f07.py",
+      "git_blob": "a1f324346e2ac1d2c40b84ffb1898c7d1d7d42b9",
+      "bytes": 3049,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_f08.py",
+      "git_blob": "11544b9393982a3e3f8272537fab3775ffa32d27",
+      "bytes": 3593,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_v12.py",
+      "git_blob": "b2ac8fa4d5feeaf86aad2f3e218d494841c5dd83",
+      "bytes": 3660,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_v15.py",
+      "git_blob": "f12c29755ff90ce515d575e0d9f0f7918ecdb468",
+      "bytes": 2879,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_v5.py",
+      "git_blob": "2f515b4bc18d720e81a80c251fb14fc84fbbed19",
+      "bytes": 1466,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/smoke_v7.py",
+      "git_blob": "ae3770731fb02f0e51b0f532cc5f24123cc082bd",
+      "bytes": 2775,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/soak_short_ci.py",
+      "git_blob": "277ef978b81e28b055f0b11c8021498514ee522c",
+      "bytes": 363,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_closure_soak.py",
+      "git_blob": "dc98177fb336ae3e350426951f74b528484f996d",
+      "bytes": 1508,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_data_rights.py",
+      "git_blob": "cf16eeb4e97b13c17b3a31f0eaa0644ac54b28ed",
+      "bytes": 965,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f01.py",
+      "git_blob": "55da4e5fe3054ed17f7c52957d65c15fb706e241",
+      "bytes": 1918,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f03.py",
+      "git_blob": "c12e5be7a4220951a3314f94267b2bb566f904f6",
+      "bytes": 2983,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f05.py",
+      "git_blob": "d62ab1a56cc179c61f5df469af6486f003eeed17",
+      "bytes": 2389,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f06.py",
+      "git_blob": "aa1b2c7b73732afa696a85826f63178e3c29174f",
+      "bytes": 3969,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f07.py",
+      "git_blob": "b44a6dac079f57b7966b1bf39261404050486dc6",
+      "bytes": 3418,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f08.py",
+      "git_blob": "bc610a05cbd72bfdde583b9c89faa37b42a25899",
+      "bytes": 4400,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_f09.py",
+      "git_blob": "98ab5c55fea4fbae79d794d212509b80bab1714e",
+      "bytes": 2606,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_paper_engine.py",
+      "git_blob": "e1af5115f3c18925dec0d98625b655d873c7ee74",
+      "bytes": 1196,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_quant_studio.py",
+      "git_blob": "8455a41703212f12591f7777c193965f3e9cc32a",
+      "bytes": 2049,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v10.py",
+      "git_blob": "eec2f103b6c011cd029e8fdb1fe3668ea03fb177",
+      "bytes": 4148,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v11.py",
+      "git_blob": "22449f543a03dea377bafa33bc4b1ca5146a1a0e",
+      "bytes": 4863,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v12.py",
+      "git_blob": "ad69bf78f33eec051ee3b99a792fee69319b05fd",
+      "bytes": 5436,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v13.py",
+      "git_blob": "e6f9f0c625fc21a2c3b79002f8c6243d6bb4f4c3",
+      "bytes": 4636,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v14.py",
+      "git_blob": "ef8ebf40e41a3ca8fb496f7e811c79c40f5fb030",
+      "bytes": 3804,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v15.py",
+      "git_blob": "5e5eae3c641530e716de8f02403d2b1e138a6d24",
+      "bytes": 2598,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v16.py",
+      "git_blob": "72e068c9db882d254393a6b6982608e7f143b8b9",
+      "bytes": 3059,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v4.py",
+      "git_blob": "da4cb581c3da4e33ba071ab29f22af753ad7d89a",
+      "bytes": 2808,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v5.py",
+      "git_blob": "ace7c91b91d922532e48dc251c14867fb8e3da0a",
+      "bytes": 1360,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v6.py",
+      "git_blob": "943aa9ea9b0743adcacafe4c63bdc7d839e3bc8d",
+      "bytes": 2847,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v7.py",
+      "git_blob": "7d4263bbd0105f68d31d384fd68d5f324480f24f",
+      "bytes": 1947,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v8.py",
+      "git_blob": "d9e9cbf3f3ce17335ff4c92102168d7e94a96a42",
+      "bytes": 4274,
+      "mode": "100644"
+    },
+    {
+      "path": "tests/test_v9.py",
+      "git_blob": "82a46b69b2b8023c3a914dd03b97a7cce5d8e9a2",
+      "bytes": 3618,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_closure/test_segments.py",
+      "git_blob": "a7e1e03968fb9dc32206e6f9e31eafd8dad5cea9",
+      "bytes": 5209,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_closure/test_tail.py",
+      "git_blob": "50209b440c328d1670fbe2bd055d0f4e31083fd4",
+      "bytes": 1866,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v10/test_reports.py",
+      "git_blob": "a9e8f8af365b74db551e29598601a44928c32889",
+      "bytes": 1579,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v11/test_reports.py",
+      "git_blob": "1955d05f9bfeb438240d534bc9dd1fd0c7e57ab9",
+      "bytes": 1357,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v13/test_archive.py",
+      "git_blob": "e574158b60978a50c31cd362e7728ae9073177bd",
+      "bytes": 804,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v14/test_optuna.py",
+      "git_blob": "2b19b8f4f747b572fd5c7704a47a07a48382fa75",
+      "bytes": 1102,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v15/test_archive.py",
+      "git_blob": "8804cec6233fc6c4c576ceccb8e356ba18802e96",
+      "bytes": 4187,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v17/test_flow.py",
+      "git_blob": "836a6a354944886f66670ca5483be87fc57b43a3",
+      "bytes": 3835,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v17/test_news.py",
+      "git_blob": "6844f4981878d3cee9f8af3f1a9a5e7a3b791e74",
+      "bytes": 2420,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v18/test_alpha.py",
+      "git_blob": "369337e49b1f0afcdb15aec9eea967b55cf2bddc",
+      "bytes": 2629,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v19/test_backtest.py",
+      "git_blob": "0b7d6509136a62657533da28ba6b32cf9e8509ee",
+      "bytes": 1660,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v20/test_prepare_kraken.py",
+      "git_blob": "df946d3f187f97c79d83abbfba6467b4cd6c0511",
+      "bytes": 1063,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v20/test_tournament.py",
+      "git_blob": "80079cfdf550ec961b8c49f63159cc166a41f172",
+      "bytes": 6179,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v8/test_pipeline.py",
+      "git_blob": "f7d1812e8da3ac70f1f53c4ec603be7304e4b2e8",
+      "bytes": 5431,
+      "mode": "100644"
+    },
+    {
+      "path": "tests_v9/test_journal.py",
+      "git_blob": "41262fddde51d2298dcaa16691e4003ff552bbc0",
+      "bytes": 1916,
+      "mode": "100644"
+    },
+    {
+      "path": "warehouse_f05.py",
+      "git_blob": "621865cadb0430641c0db8d0f222a9bf33b84d41",
+      "bytes": 2936,
+      "mode": "100644"
+    }
+  ],
+  "notes": [
+    "All listed branch heads were compared with the V20 baseline (zero commits behind for prior branches). Ancestry does not certify every historical feature remains operational.",
+    "No claim about untracked files, private assets, credentials, historical market archives or runtime state."
+  ]
+}

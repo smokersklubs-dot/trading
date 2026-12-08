@@ -1,0 +1,36 @@
+name: V20 persistent paper integration
+on:
+  pull_request:
+    branches: ['main']
+  push:
+    branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
+    paths:
+      - 'market_v20/**'
+      - 'market_v18/**'
+      - 'tests_v20/**'
+      - '.github/workflows/persistent-paper-v20.yml'
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests_v20 -v
+      - run: |
+          python -m market_v20.paper_runtime --db "$RUNNER_TEMP/v20-paper.sqlite" --steps 33 demo > first.json
+          python -m market_v20.paper_runtime --db "$RUNNER_TEMP/v20-paper.sqlite" --steps 200 demo > v20-paper-evidence.json
+          python - <<'PY'
+          import json
+          r=json.load(open("v20-paper-evidence.json"))
+          assert r["complete"] and r["orders"]>4 and not r["live_orders"]
+          print(json.dumps({k:r[k] for k in ("source","mode","processed_bars","orders","event_counts","complete","halted","live_orders","promotion_allowed")}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v20-paper-synthetic-evidence
+          path: v20-paper-evidence.json

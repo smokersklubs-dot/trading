@@ -1,0 +1,80 @@
+name: V14 autonomous research lab
+on:
+  push:
+    branches: ['v14/**', 'v15/**', 'v16/**','main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .research-test
+      - run: '.research-test/bin/python -m pip install --only-binary=:all: -r requirements-research-v14.txt'
+      - run: .research-test/bin/python -m pip check
+      - run: .research-test/bin/python -m pip freeze > research-v14-resolved.txt
+      - run: .research-test/bin/python -m unittest discover -s tests -p test_v14.py -v
+      - run: .research-test/bin/python -m unittest discover -s tests_v14 -v
+      - run: mkdir -p history/research-v14 && chmod 755 history/research-v14
+      - run: .research-test/bin/python -m scripts.benchmark_research_v14 history
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-research-evidence
+          path: |
+            research-v14-report.json
+            research-v14-resolved.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v14-browser-fixture
+          path: history/research-v14/latest.json
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pip-audit
+      - run: python -m pip_audit -r requirements-research-v14.txt
+  browser:
+    needs: research
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: v14-browser-fixture
+          path: history/research-v14
+      - run: chmod 755 history/research-v14 && chmod 644 history/research-v14/latest.json
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - run: python tests/browser_v14.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v14-browser-captures
+          path: v14-research-*.png
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose logs --tail=80
+      - if: always()
+        run: docker compose down -v

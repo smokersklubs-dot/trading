@@ -1,0 +1,25 @@
+# Explicit optional synthetic-only private service. No network, no secrets.
+services:
+  paper-v15:
+    build:
+      context: .
+      dockerfile: market_v15/Dockerfile
+    profiles: ['paper-v15']
+    command: ['serve','--confirm-synthetic','--root','/state','--reports','/reports','--pace-ms','${V15_PACE_MS:-100}','--paced-batch','${V15_PACED_BATCH:-2}']
+    network_mode: none
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 2
+    restart: unless-stopped
+    volumes:
+      - v15_state:/state
+      - ./history/realtime-v15:/reports
+volumes:
+  v15_state:

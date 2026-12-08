@@ -1,26 +1,17 @@
-# SKLUBS Trading — implementation contract
-Build a local-first crypto spot research and paper-trading platform. No real orders or exchange credentials in V1. No leverage. No profitability promises.
-## Architecture
-React/TypeScript dashboard, FastAPI service, PostgreSQL event ledger, separate worker, Docker Compose and CI. Start with one execution simulator; use CCXT for public market data, Freqtrade as optional isolated research engine (GPL-3.0), Hummingbot and LEAN as future adapters. Review licenses and pin upstream commits before adoption. Never copy entire repos blindly.
-## Milestones
-1. Inspect repo and prototype; establish reproducible local startup, health and tests.
-2. Import public OHLCV with UTC timestamps, gap detection, provenance and closed-candle validation.
-3. Implement deterministic event-driven paper simulator with fees, slippage, next-bar fills, idempotency, ledger and restart recovery.
-4. Strategy plugins: moving-average crossover baseline, momentum and mean-reversion research only. Compare against buy-and-hold and cash. Walk-forward validation, out-of-sample data, no lookahead, no tuning on test set. Report drawdown, turnover, fees, sample sizes and uncertainty.
-5. Risk gate: fail closed on stale data, invalid prices, insufficient cash, duplicate order, exposure breach, drawdown limit; manual pause and kill switch. Configurable conservative simulation limits. No live execution route.
-6. Dashboard: overview, market chart, strategy lab, backtests, paper orders, risk, audit, settings. Label simulated data clearly.
-7. AI analyst read-only: explain signals, cite inputs, never access secrets or bypass risk gate.
-8. CI: unit/integration tests, lint, dependency audit, license inventory, reproducible fixtures, browser tests, restart and outage scenarios.
-## Acceptance
-No network or credentials required for demo. Every order auditable. Never report live readiness based on a backtest. Keep real trading out of scope until separate human-reviewed security, compliance, broker and risk approval. Document remaining failures. Do not claim zero bugs.
-## Upstream candidates
-https://github.com/ccxt/ccxt
-https://github.com/freqtrade/freqtrade
-https://github.com/hummingbot/hummingbot
-https://github.com/QuantConnect/Lean
-https://github.com/jesse-ai/jesse
-https://github.com/polakowo/vectorbt
-https://github.com/tradingview/lightweight-charts
-https://github.com/microsoft/qlib
-https://github.com/AI4Finance-Foundation/FinRL
-https://github.com/optuna/optuna
+# FINAL ACCEPTANCE — working branch
+Working branch `final/acceptance-audit` = `v20/claude-handoff` (owner source delivery, 4846d76) + final-acceptance work. Read docs/final-acceptance/HANDOFF.md, BASELINE-STATUS.md, FINAL-STATUS.md and BUG-REGISTRY.md first. No real money, real orders, leverage, Kraken contact, secrets in Git, data activation, deployment or merge without explicit owner approval. HFT stays quarantined.
+
+# SKLUBS QUANT OS — V20 finalization mandate
+
+**Current handoff source: `v20/claude-handoff`.** Do not switch to a historical V16 or earlier branch merely because an old document says to. Read [docs/final-acceptance/HANDOFF.md](docs/final-acceptance/HANDOFF.md), [BASELINE-STATUS.md](docs/final-acceptance/BASELINE-STATUS.md), [AGENTS.md](AGENTS.md), then the V20, V19, V18 and V16 release/independent review docs.
+
+Product priority: read [AUTONOMOUS-TRADER-SPEC.md](docs/final-acceptance/AUTONOMOUS-TRADER-SPEC.md). The target is an end-to-end autonomous paper trader, not just dashboards or signal generation; it gives concrete P0/P1/P2 gaps and acceptance evidence. Keep real-money trading out of scope.
+
+The owner wants Claude Code to finish the existing project, not restart it or create an unrelated V21. Establish exact head, clean status and a separate working branch. Audit, correct, test and report evidence. Preserve all prior risk, security, provider rights, synthetic-only runtime and HFT quarantine gates. Actual installation, deployment and real-data research remain pending unless proven. Never enable live orders or leverage, contact Kraken, acquire new paid subscriptions, disclose private data, merge main, deploy remotely or auto-promote a strategy without the applicable separate approval. No real money is authorized. The target is private paper research with EUR 10,000 virtual capital, not a profit guarantee.
+
+Follow .claude/skills/quant-validation, production-release and ai-research where relevant. Development agents may change code in the designated checkout; runtime research/proposal roles remain separately isolated and read-only with no credentials, wallet controls, raw restricted data, holdout outcomes or host Docker socket. Do not treat instructions alone as sandbox enforcement.
+
+Earlier instructions are retained as [historical Claude notes](docs/archive/PRE-HANDOFF-CLAUDE.md); their branch selection is superseded, their safeguards remain binding.
+
+## Local deployment and evidence
+Read docs/final-acceptance/V20-TARGET-ACCEPTANCE.md for the dedicated V20 installer, metadata-only data probe, and actual wall-clock endurance commands. Never infer target installation or real-data qualification from CI. No Kraken message, no real capital, no remote deployment without separate review.

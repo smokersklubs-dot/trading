@@ -1,0 +1,35 @@
+name: HFT experiment (quarantined, non-blocking)
+# QUARANTINE (BUG-005). Native HftBacktest probe on a fictional L2 fixture only.
+# Kept separate from the delivery checks of the paper robot (trader/), which never
+# imports hftbacktest. The real failure stays visible here: no continue-on-error,
+# no weakened assertion. HFT is never activated; no exchange, no orders.
+on:
+  pull_request:
+    branches: ['main']
+  push:
+    branches: ['v13/**', 'v14/**', 'v15/**', 'v16/**', 'main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hft-experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m venv .hft-test
+      - run: '.hft-test/bin/python -m pip install --only-binary=:all: -r requirements-hft-v10.txt'
+      - run: .hft-test/bin/python -m pip check
+      - run: .hft-test/bin/python -m pip freeze > hft-v13-resolved.txt
+      - run: .hft-test/bin/python -m scripts.probe_hft_v13
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v13-native-hft
+          path: |
+            hft-v13-probe.json
+            hft-v13-resolved.txt
+          if-no-files-found: warn

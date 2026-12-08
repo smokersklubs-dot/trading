@@ -1,0 +1,15 @@
+name: F05 academic source inspection
+on:
+  push:
+    branches: ['f05/**']
+    paths: ['scripts/inspect_academic_f05.py','.github/workflows/inspect-academic-f05.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/inspect_academic_f05.py

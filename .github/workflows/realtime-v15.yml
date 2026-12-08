@@ -1,0 +1,58 @@
+name: V15 continuous paper pilot
+on:
+  push:
+    branches: ['v15/**', 'v16/**','main']
+  pull_request:
+    branches: ['main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: 'python -m pip install --only-binary=:all: -r requirements-market-v8.lock'
+      - run: python -m unittest discover -s tests -p test_v15.py -v
+      - run: python -m unittest discover -s tests_v15 -v
+      - run: python -m scripts.benchmark_realtime_v15 history/v15-ci-private
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v15-checkpoint-evidence
+          path: realtime-v15-report.json
+  service-and-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+      V15_PACE_MS: '100'
+      V15_PACED_BATCH: '8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: mkdir -p history && sudo install -d -o 10015 -g 10015 -m 755 history/realtime-v15
+      - run: docker compose -f compose.yaml -f compose.v15.yaml --profile paper-v15 up -d --build --wait --wait-timeout 240 terminal paper-v15
+      - run: python tests/smoke_v15.py
+      - run: python tests/browser_v15.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v15-browser-captures
+          path: v15-paper-*.png
+          if-no-files-found: warn
+      - if: failure()
+        run: docker compose -f compose.yaml -f compose.v15.yaml --profile paper-v15 logs --tail=80
+      - if: always()
+        run: docker compose -f compose.yaml -f compose.v15.yaml --profile paper-v15 down -v

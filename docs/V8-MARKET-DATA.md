@@ -1,0 +1,31 @@
+# V8 — Market Data Center (development candidate)
+Base F09 a0b3b1e8a83f77b7b4dbce3e1478cc0a7b405f3a. No changes to order execution, PostgreSQL roles, existing research or AI permissions. No real orders, no private market endpoints, no deployment, no merge. Design direction Signal Graphite: implement new module in current terminal; full previous design kit integration remains separate F10.
+
+## V8.1 technical dependency decisions
+- CCXT https://github.com/ccxt/ccxt MIT: unified REST/WS and multi-venue normalization. Candidate only, not installed. Native Kraken WS selected first to preserve exact decimal text and provider checksum. CCXT has private/trading methods; do not expose them or give keys to collector.
+- HftBacktest https://github.com/nkaz001/hftbacktest MIT: candidate for V10/V13 separate offline adapter, queue model, tick replay and latency. Not installed or verified; test compatibility and use only backtest features, never live bot feature.
+- DuckDB https://github.com/duckdb/duckdb MIT: in-process, ZSTD Parquet; selected. Exact candidate dependency pins DuckDB 1.4.4 and websockets 16.0 (BSD-3-Clause), isolated from requirements-v5.lock; verify wheel availability and pip-audit in CI. Not hash locked. No external extension installation; no ad hoc SQL from UI. Review SBOM and upstream update policy before deployment.
+- Kraken documentation https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/book and https://docs.kraken.com/exchange/guides/websockets/book-checksum-v2 and https://docs.kraken.com/exchange/api-reference/spot-websocket-v2/trade. Public does not imply free commercial/AI use; obtain documented rights before activating. See https://docs-legacy.kraken.com/api/docs/guides/global-intro/ (marketdata@kraken.com). Do not use the published academic source for intraday execution.
+
+## V8.2–V8.6
+Version 1 event envelope: source, symbol, session UUID, local sequence (not provider sequence), kind, nullable venue timestamp ns, observation timestamp ns, typed payload. Trade IDs unique per book, no assumption of contiguous provider IDs. Exact decimal price/quantity text; UTC ns; no fabricated timestamps. Store start/end/gap markers; no stitching across connections or cross-session dedup claim. Book depth 10 per side; apply all ordered updates and deletions then trim and compare CRC32 with provider. Invalid snapshot/update, crossed/empty book, stale/clock-skewed event, nonmonotone/duplicate trade ID fail closed. Session gap means no bars eligible for this first implementation. No trading decisions emitted.
+
+Parquet chunks: local POSIX filesystem, ZSTD, file and logical SHA-256, sequence-range manifest, fsync and atomic directory rename; reject incomplete chunks. One CLI writer lock; max 1024 rows/chunk, 50k events/session, 64 MiB logical payload budget, 512 MiB compressed bytes/session, 64 sessions and approx 2 GiB archive budget with reserve, no auto deletion. This is a bounded pilot, NOT a high-throughput production store. A crash may lose uncommitted tail; missing end marker makes capture incomplete. Summary files are readable within the local host filesystem (0644) for the read-only app mount. Do not use shared/untrusted hosts for restricted data; segregate production capture and report exports with explicit UID/ACL policies. No raw wire packets retained; normalized payloads preserve trade and book decimal scale. Hashes detect corruption, not malicious owner tampering. Retention and compaction, durable streaming WAL, indexed catalog, multi-writer partitioning, reconciliation and offsite backups are later gates.
+
+Aggregate closed observed windows only, sorted event time and trade ID, on clean bounded sessions. 1s,5s,1m,3m,5m,15m,30m,1h,4h,1d. Empty buckets omitted; no invented volume or forward fill. Coverage is observed window, not proof of no missed exchange trades. Longer intervals may yield zero candles during a short run. UI only shows last few bars and last historical book. Observed venue-to-receive timestamp difference is not pure network latency; includes clock offset. Negative/skewed or stale events fail closed. No comparison to an exchange-certified truth dataset yet.
+
+## Run offline
+Linux Python 3.12 virtualenv or separate collector image. pip install --only-binary=:all: -r requirements-market-v8.lock. No changes to existing app package locks. From root, first create a local summary/collection directory readable by the private terminal container (raw sessions are owner-only):
+    mkdir -p history/market-v8
+    chmod 755 history/market-v8
+
+    python -m market_v8 --root history/market-v8 demo --symbol BTC/USD
+    python -m market_v8 --root history/market-v8 demo --symbol ETH/USD
+    python -m market_v8 --root history/market-v8 verify SESSION_UUID
+The existing terminal mounts history read-only. Catalog uses only fixed status reports under history/market-v8, never arbitrary file paths. Keep history and reports out of Git. Read-only endpoint authenticated by existing F08 auth/rate limits. No network activation button.
+
+## Future authorized capture (not activated)
+Only after explicit operator approval and verified supplier terms: enable SKLUBS_V8_ENABLE_KRAKEN=1 and set SKLUBS_MARKET_DATA_PERMISSION_KRAKEN to genuine reviewed reference. Then use collect with --confirm-authorized and --seconds 30–900 for one symbol. Gate is declaration, not legal verification. Fixed wss://ws.kraken.com/v2 only, public book/trade channels, no account keys. Up to four attempts with bounded backoff, new session on reconnect, disconnect recorded. No continuous cloud daemon, no live subscription in CI, no remote activation. A feed with no valid snapshot or incomplete history cannot be promoted. Before permanent capture: licensed feed, time sync, throughput/soak, WAL/recovery, durable backpressure, independent validation, egress/firewall, storage sizing, object store retention and cost, F10 secure cloud deployment. HftBacktest and CCXT adapters remain later work.
+
+## Acceptance
+Unit tests for parsing, checksum, ordering, gap, closed bars; local WebSocket/fixture replay, Parquet round-trip and corruption detection, synthetic throughput report; authenticated UI. Existing F09 tests remain baseline. Record measured evidence; do not assert live coverage, provider rights, model execution or market profitability based on CI.

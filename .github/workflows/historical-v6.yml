@@ -1,0 +1,14 @@
+name: Historical V6
+on:
+  push:
+    branches: ['v6/**', 'v7/**', 'f01/**', 'f02/**', 'f03/**', 'f04/**', 'f05/**', 'f06/**', 'f07/**', 'f08/**', 'f09/**', 'main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/historical_check.py

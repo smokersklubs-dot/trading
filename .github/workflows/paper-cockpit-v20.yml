@@ -1,0 +1,138 @@
+name: V20 reference paper cockpit acceptance
+on:
+  pull_request:
+    branches: ['main']
+  push:
+    branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
+    paths:
+      - 'market_v20/**'
+      - 'trader/**'
+      - 'quant_studio/paper_v20_api.py'
+      - 'quant_studio/trader_api.py'
+      - 'terminal/**'
+      - 'terminal_api.py'
+      - 'compose.v20-paper.yaml'
+      - 'compose.v16.yaml'
+      - 'Dockerfile'
+      - 'tests_v20/**'
+      - 'tests_trader/**'
+      - 'tests/browser_v20.py'
+      - 'tests/browser_trader.py'
+      - 'scripts/local_v20.py'
+      - 'scripts/check_compose_v20.py'
+      - 'scripts/soak_v20.py'
+      - 'scripts/probe_cryptohft_v20.py'
+      - '.github/workflows/paper-cockpit-v20.yml'
+permissions:
+  contents: read
+jobs:
+  cockpit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+      V16_PACE_MS: '100'
+      V16_PACED_BATCH: '8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests_v20 -v
+      - run: python -m unittest discover -s tests_trader -v
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          umask 077
+          printf '%s\n' "DB_PASSWORD=$DB_PASSWORD" "APP_DB_PASSWORD=$APP_DB_PASSWORD" "WORKER_DB_PASSWORD=$WORKER_DB_PASSWORD" "MONITOR_DB_PASSWORD=$MONITOR_DB_PASSWORD" "TERMINAL_PASSWORD=$TERMINAL_PASSWORD" > .env
+          python -m scripts.local_v20 doctor
+          python -m scripts.local_v20 prepare
+          python -m scripts.local_v20 check
+          # This historical acceptance explicitly selects the reference service.
+          # The default local_v20 start now runs trader and must not run here.
+          python - <<'PY'
+          from scripts.local_v20 import compose,ROOT,running_services
+          compose(ROOT,'--profile','reference-v20','up','--build','-d','--wait','--wait-timeout','240',
+                  'db','bootstrap','terminal','worker','monitor','paper-v20',timeout=1200)
+          active=running_services(ROOT)
+          assert 'paper-v20' in active and not active.intersection({'trader','paper-v15'}),active
+          PY
+      - run: python tests/browser_v20.py
+      - run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from scripts.soak_v16 import client
+          from scripts.soak_v20 import run
+          r=run(client(os.environ['TERMINAL_PASSWORD']),Path(os.environ['RUNNER_TEMP'])/'v20-soak-short.jsonl',20,5)
+          assert r['result']=='passed' and r['elapsed_seconds']>=20
+          print('V20_SOAK_SHORT_OK',r['samples'],r['elapsed_seconds'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v20-reference-cockpit-synthetic
+          path: |
+            v20-cockpit-*.png
+            ${{ runner.temp }}/v20-soak-short.jsonl
+          if-no-files-found: warn
+      - if: failure()
+        run: |
+          PROJECT=$(python -c 'from scripts.local_v20 import project,ROOT; print(project(ROOT))')
+          docker compose -p "$PROJECT" -f compose.v16.yaml -f compose.v20-paper.yaml --profile reference-v20 logs --tail=80
+      - if: always()
+        run: |
+          PROJECT=$(python -c 'from scripts.local_v20 import project,ROOT; print(project(ROOT))')
+          docker compose -p "$PROJECT" -f compose.v16.yaml -f compose.v20-paper.yaml --profile reference-v20 down -v
+  trader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      DB_PASSWORD: ci-only-hex-demo-123456789
+      APP_DB_PASSWORD: ciapp123456789012345678901234567890
+      WORKER_DB_PASSWORD: ciworker123456789012345678901234567890
+      MONITOR_DB_PASSWORD: cimonitor123456789012345678901234567890
+      TERMINAL_PASSWORD: ci-only-demo-password-123456
+      V16_PACE_MS: '100'
+      V16_PACED_BATCH: '8'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          umask 077
+          printf '%s\n' "DB_PASSWORD=$DB_PASSWORD" "APP_DB_PASSWORD=$APP_DB_PASSWORD" "WORKER_DB_PASSWORD=$WORKER_DB_PASSWORD" "MONITOR_DB_PASSWORD=$MONITOR_DB_PASSWORD" "TERMINAL_PASSWORD=$TERMINAL_PASSWORD" > .env
+          python -m scripts.local_v20 doctor
+          python -m scripts.local_v20 prepare
+          python -m scripts.local_v20 check
+          python -m scripts.local_v20 start --confirm-synthetic
+          python - <<'PY'
+          from scripts.local_v20 import ROOT,REFERENCE_SERVICES,running_services
+          active=running_services(ROOT)
+          assert 'trader' in active and not active.intersection(REFERENCE_SERVICES),active
+          PY
+      # Short functional acceptance and process restart, never a 24h soak claim.
+      - run: python tests/browser_trader.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trader-cockpit-synthetic
+          path: |
+            trader-cockpit-*.png
+            ${{ runner.temp }}/trader-cockpit-evidence.json
+          if-no-files-found: warn
+      - if: failure()
+        run: |
+          PROJECT=$(python -c 'from scripts.local_v20 import project,ROOT; print(project(ROOT))')
+          docker compose -p "$PROJECT" -f compose.v16.yaml -f compose.v20-paper.yaml logs --tail=80 trader terminal
+      - if: always()
+        run: |
+          PROJECT=$(python -c 'from scripts.local_v20 import project,ROOT; print(project(ROOT))')
+          docker compose -p "$PROJECT" -f compose.v16.yaml -f compose.v20-paper.yaml down -v

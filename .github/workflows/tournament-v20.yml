@@ -1,0 +1,29 @@
+name: V20 offline alpha tournament
+on:
+  pull_request:
+    branches: ['main']
+  push:
+    branches: ['v20/**', 'final/**', 'fix/trader-unified-paper']
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests_v18 -v
+      - run: python -m unittest discover -s tests_v19 -v
+      - run: python -m unittest discover -s tests_v20 -v
+      - run: python -m unittest discover -s tests_reporting -v
+      - run: 'python -m pip install --only-binary=:all: -r requirements-v5.lock'
+      - run: python -m unittest discover -s tests_terminal_v20 -v
+      - run: python -m unittest discover -s tests_trader -v
+      - run: python -m scripts.benchmark_tournament_v20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v20-synthetic-tournament
+          path: v20-synthetic-tournament.json

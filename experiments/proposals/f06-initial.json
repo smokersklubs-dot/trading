@@ -1,0 +1,116 @@
+{
+  "id": "f06-initial-fixed-grid",
+  "scope": "development_only",
+  "hypothesis": "Exploratory preset grid: trend direction and moderate volatility filters on existing Donchian/MACD rules. Not selected from evaluation scores.",
+  "train": 360,
+  "test": 90,
+  "periods": [
+    10,
+    14,
+    20
+  ],
+  "candidates": [
+    {
+      "id": "donchian-base",
+      "entry": {
+        "mode": "all",
+        "rules": [
+          [
+            "close",
+            ">",
+            "Donchian.middle"
+          ]
+        ]
+      },
+      "exit": {
+        "mode": "all",
+        "rules": [
+          [
+            "close",
+            "<",
+            "Donchian.middle"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "donchian-natr",
+      "entry": {
+        "mode": "all",
+        "rules": [
+          [
+            "close",
+            ">",
+            "Donchian.middle"
+          ],
+          [
+            "NATR",
+            "<",
+            3
+          ]
+        ]
+      },
+      "exit": {
+        "mode": "all",
+        "rules": [
+          [
+            "close",
+            "<",
+            "Donchian.middle"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "macd-base",
+      "entry": {
+        "mode": "all",
+        "rules": [
+          [
+            "MACD.histogram",
+            ">",
+            0
+          ]
+        ]
+      },
+      "exit": {
+        "mode": "all",
+        "rules": [
+          [
+            "MACD.histogram",
+            "<=",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "macd-trend",
+      "entry": {
+        "mode": "all",
+        "rules": [
+          [
+            "MACD.histogram",
+            ">",
+            0
+          ],
+          [
+            "close",
+            ">",
+            "EMA"
+          ]
+        ]
+      },
+      "exit": {
+        "mode": "all",
+        "rules": [
+          [
+            "MACD.histogram",
+            "<=",
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

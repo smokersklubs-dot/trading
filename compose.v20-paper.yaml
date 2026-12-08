@@ -1,0 +1,88 @@
+# Unified synthetic trader pilot; use with compose.v16.yaml, never alone.
+# Reference engines remain opt-in and must never be started alongside trader.
+services:
+  terminal:
+    environment:
+      V20_REPORT_DIR: /data/v20-reports
+      TRADER_DB: /data/trader/trader.db
+    volumes:
+      - paper20_reports:/data/v20-reports:ro
+      # The authenticated kill route queues a command in this same database.
+      # trader alone holds the runtime writer lock and changes the portfolio.
+      - trader:/data/trader
+  paper-report-init:
+    profiles: [reference-v15]
+  paper-v15:
+    profiles: [reference-v15]
+  trader:
+    build: .
+    user: "10001:10001"
+    init: true
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 1
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m"]
+    restart: "on-failure:3"
+    command: ["python","-m","trader","run","--db","/data/trader/trader.db","--synthetic","demo-effect","--execution-mode","bid_ask_fixture","--follow","60"]
+    volumes:
+      - trader:/data/trader
+    healthcheck:
+      # Process liveness only; a completed fixture is not continuous trading.
+      test: ["CMD","python","-c","import json,os,time; r=json.load(open('/data/trader/trader.db.heartbeat.json')); assert type(r['updated_at']) is int and 0<=time.time()-r['updated_at']<=180; assert r['source']=='synthetic_fixture' and r['mode'] in ('fixture_complete','waiting_for_bars','processed_bars'); assert type(r['pid']) is int and r['pid']>0; os.kill(r['pid'],0)"]
+      start_period: 120s
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  paper20-init:
+    profiles: [reference-v20]
+    build:
+      context: .
+      dockerfile: market_v20/Dockerfile
+    user: "0:0"
+    entrypoint: ["sh","-ec"]
+    command: ["chmod 0700 /state; chmod 0755 /reports; chown 10020:10020 /state /reports"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN,FOWNER]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    volumes:
+      - paper20_state:/state
+      - paper20_reports:/reports
+  paper-v20:
+    profiles: [reference-v20]
+    build:
+      context: .
+      dockerfile: market_v20/Dockerfile
+    command: ["--state","/state","--reports","/reports","--confirm-synthetic","--pace-ms","100"]
+    network_mode: none
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+    cpus: 1
+    restart: "on-failure:3"
+    volumes:
+      - paper20_state:/state
+      - paper20_reports:/reports
+    depends_on:
+      paper20-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD","python","-c","import json,time; r=json.load(open('/reports/latest.json')); assert r['source']=='synthetic_fixture' and r['status'] in ('running','completed') and 0<=time.time_ns()-int(r['published_ns'])<12000000000"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  trader:
+  paper20_state:
+  paper20_reports:

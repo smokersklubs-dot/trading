@@ -1,0 +1,148 @@
+# New, private, synthetic staging stack. Never reuse existing production volumes.
+# No public domain or broker/capture service; terminal binds host loopback only.
+x-runtime: &runtime
+  build: .
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=64m
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 128
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: trading
+      POSTGRES_USER: trading
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U trading -d trading"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    restart: unless-stopped
+  bootstrap:
+    <<: *runtime
+    command: ['python','-m','quant_studio.db_bootstrap']
+    environment:
+      DATABASE_URL: postgresql://trading:${DB_PASSWORD}@db:5432/trading
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+      WORKER_DB_PASSWORD: ${WORKER_DB_PASSWORD:?Set WORKER_DB_PASSWORD}
+      MONITOR_DB_PASSWORD: ${MONITOR_DB_PASSWORD:?Set MONITOR_DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+    restart: "no"
+  terminal:
+    <<: *runtime
+    environment:
+      DATABASE_URL: postgresql://sklubs_app:${APP_DB_PASSWORD}@db:5432/trading
+      SKLUBS_SCHEMA_MANAGED: "1"
+      TERMINAL_USER: research
+      TERMINAL_PASSWORD: ${TERMINAL_PASSWORD:?Set TERMINAL_PASSWORD}
+      HISTORY_DIR: /data/history
+      V15_REPORT_DIR: /data/v15-reports
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - history:/data/history:ro
+      - paper_reports:/data/v15-reports:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    networks: [backend,frontend]
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=5)"]
+      interval: 15s
+      timeout: 8s
+      retries: 10
+  worker:
+    <<: *runtime
+    command: ['python','-m','quant_studio.os_worker']
+    environment:
+      DATABASE_URL: postgresql://sklubs_worker:${WORKER_DB_PASSWORD}@db:5432/trading
+      SKLUBS_SCHEMA_MANAGED: "1"
+      HISTORY_DIR: /data/history
+    volumes:
+      - history:/data/history:ro
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    networks: [backend]
+    mem_limit: 1g
+    cpus: 2
+  monitor:
+    <<: *runtime
+    command: ['python','-m','quant_studio.service_monitor']
+    environment:
+      DATABASE_URL: postgresql://sklubs_monitor:${MONITOR_DB_PASSWORD}@db:5432/trading
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+      terminal:
+        condition: service_started
+    networks: [backend]
+    mem_limit: 128m
+    cpus: 0.25
+  paper-report-init:
+    build:
+      context: .
+      dockerfile: market_v15/Dockerfile
+    user: "0:0"
+    entrypoint: ["sh","-ec"]
+    command: ["chmod 0755 /reports; chown 10015:10015 /reports"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN,FOWNER]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    volumes:
+      - paper_reports:/reports
+  paper-v15:
+    build:
+      context: .
+      dockerfile: market_v15/Dockerfile
+    command: ['serve','--confirm-synthetic','--root','/state','--reports','/reports','--pace-ms','${V16_PACE_MS:-100}','--paced-batch','${V16_PACED_BATCH:-8}']
+    network_mode: none
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 1g
+    cpus: 2
+    restart: unless-stopped
+    volumes:
+      - v15_state:/state
+      - paper_reports:/reports
+    depends_on:
+      paper-report-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD","python","-c","import json,time; r=json.load(open('/reports/latest.json')); assert r['source']=='synthetic_fixture' and r['status']!='fault' and 0<=time.time_ns()-int(r['published_ns'])<15000000000"]
+      start_period: 120s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+networks:
+  backend:
+    internal: true
+  frontend:
+volumes:
+  pgdata:
+  history:
+  v15_state:
+  paper_reports:

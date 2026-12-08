@@ -1,0 +1,3 @@
+# Isolated research environment, never terminal runtime.
+-r requirements-market-v8.lock
+optuna==4.6.0
