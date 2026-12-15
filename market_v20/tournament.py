@@ -4,6 +4,7 @@ A shared cash ledger is simulated, never connected to the runtime wallet.
 """
 import math,statistics as st
 from collections import defaultdict
+from decimal import Decimal as D,ROUND_DOWN,localcontext
 from market_v18.alpha import digest
 from .rules import catalog,build,GROUPS,WARMUP
 from .data import INTERVALS,MAX_ROWS,valid_review
@@ -13,7 +14,12 @@ INITIAL=10000.
 FENCES={"execution_allowed":False,"promotion_allowed":False,"live_orders":False,
         "live_connected":False,"independent_review_completed":False}
 SYMBOLS=("BTC","ETH")
-ENGINE="v20-tournament-3"
+ENGINE="v20-tournament-4"
+# Ledger arithmetic matches trader/portfolio.py: Decimal at 50 digits, prices taken
+# from their shortest float repr, quantities floored to 1e-8. Statistics stay float.
+Q=D("0.00000001")
+ACCOUNTING="decimal_prec50_qty_1e-8_round_down"
+def dec(x):return D(repr(x)) if isinstance(x,float) else D(str(x))
 
 def make_plan(reviews,interval,start,split,end,prior_trials,*,cost_bps=None,cost_reference=None,additional_planned_trials=0):
     if not isinstance(reviews,dict) or set(reviews)!=set(SYMBOLS) or type(interval) is not int or interval not in INTERVALS:
@@ -73,26 +79,34 @@ def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=Fals
         raise ValueError("Simulation scope")
     if not isinstance(cost,(tuple,list)) or len(cost)!=2 or any(type(x) is not int or not 0<=x<=400 for x in cost): raise ValueError("Cost scope")
     if type(delay) is not int or not 0<=delay<=3 or (hold and delay): raise ValueError("Delay scope")
-    fee,slip=(x/10000 for x in cost)
+    with localcontext(prec=50):
+        return _ledger(series,signals,selection,start,end,cost,labels,capacity,hold,delay)
+
+def _ledger(series,signals,selection,start,end,cost,labels,capacity,hold,delay):
+    fee,slip=(D(x)/10000 for x in cost)
     slots=sorted((bot,s,ident) for bot,ident in selection.items() for s in SYMBOLS)
     if hold and len(slots)!=2: raise ValueError("Benchmark scope")
-    budget=INITIAL/(2*capacity)
-    qty={k:0. for k in slots}; cash=INITIAL; fees=slippage=0.;orders=0
-    peak=prev=INITIAL; dd=0.; halted=False; max_exposure=0.; min_cash=INITIAL
-    day_equity=INITIAL; daily=[]; counts=defaultdict(int); sums=defaultdict(float)
-    by_bot=defaultdict(lambda:{"orders":0,"fees_eur":0.,"slippage_eur":0.})
-    basis={k:0. for k in slots}; trade_pnls=[]
-    def trade(k,price,buy):
+    initial=dec(INITIAL);zero=D(0);halt=D("0.10")
+    budget=initial/(2*capacity)
+    qty={k:zero for k in slots}; cash=initial; fees=slippage=zero;orders=0
+    peak=prev=initial; dd=zero; halted=False; max_exposure=zero; min_cash=initial
+    day_equity=initial; daily=[]; counts=defaultdict(int); sums=defaultdict(float)
+    by_bot=defaultdict(lambda:{"orders":0,"fees_eur":zero,"slippage_eur":zero})
+    basis={k:zero for k in slots}; trade_pnls=[]
+    def trade(k,raw,buy):
         nonlocal cash,fees,slippage,orders
+        price=dec(raw)
         if buy:
             spend=min(budget,cash)
-            if spend<=1e-8: return
-            fill=price*(1+slip); q=spend/(fill*(1+fee))
-            f=q*fill*fee; sl=q*(fill-price); cash-=spend;qty[k]=q;basis[k]=spend
+            fill=price*(1+slip); q=(spend/(fill*(1+fee))).quantize(Q,rounding=ROUND_DOWN)
+            if q<=0: return
+            f=q*fill*fee; outlay=q*fill+f; sl=q*(fill-price)
+            if outlay>spend: raise ValueError("Budget exceeded")
+            cash-=outlay;qty[k]=q;basis[k]=outlay
         else:
             q=qty[k];fill=price*(1-slip);f=q*fill*fee;sl=q*(price-fill)
-            cash+=q*fill-f;qty[k]=0.
-            trade_pnls.append(q*fill-f-basis[k]);basis[k]=0.
+            proceeds=q*fill-f;cash+=proceeds;qty[k]=zero
+            trade_pnls.append(proceeds-basis[k]);basis[k]=zero
         fees+=f;slippage+=sl;orders+=1
         b=by_bot[k[0]];b["orders"]+=1;b["fees_eur"]+=f;b["slippage_eur"]+=sl
     for i in range(start,end):
@@ -108,21 +122,29 @@ def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=Fals
         if i==end-1:
             for k in slots:
                 if qty[k]>0: trade(k,series[k[1]][i][4],False)
-        exposure=sum(qty[k]*series[k[1]][i][4] for k in slots)
+        exposure=sum((qty[k]*dec(series[k[1]][i][4]) for k in slots if qty[k]>0),zero)
         equity=cash+exposure
-        if cash<-1e-7 or equity<=0 or exposure>equity+1e-7 or not math.isfinite(equity):
+        if cash<0 or equity<=0 or exposure>equity or not equity.is_finite():
             raise ValueError("Cash ledger invariant")
         peak=max(peak,equity);dd=max(dd,1-equity/peak)
-        if not hold and dd>=.10: halted=True
+        if not hold and dd>=halt: halted=True
         max_exposure=max(max_exposure,exposure/equity);min_cash=min(min_cash,cash)
-        ret=equity/prev-1;label=labels[i];counts[label]+=1;sums[label]+=ret;prev=equity
+        ret=float(equity/prev-1);label=labels[i];counts[label]+=1;sums[label]+=ret;prev=equity
         ts=series["BTC"][i][0]
         if i==end-1 or series["BTC"][i+1][0]//DAY!=ts//DAY:
-            daily.append(equity/day_equity-1);day_equity=equity
-    return {"ending_eur":prev,"return_pct":100*(prev/INITIAL-1),"max_drawdown_pct":100*dd,
-            "fees_eur":fees,"slippage_eur":slippage,"orders":orders,"risk_halted":halted,
-            "min_cash_eur":min_cash,"max_marked_exposure_pct":100*max_exposure,
-            "daily_returns":daily,"bot_activity":dict(by_bot),"metrics":performance(daily,trade_pnls),
+            daily.append(float(equity/day_equity-1));day_equity=equity
+    # Every slot is flat after the last bar, so cash must equal initial plus closed-trade P&L exactly.
+    if any(qty.values()) or cash!=initial+sum(trade_pnls,zero):
+        raise ValueError("Cash ledger reconciliation")
+    activity={bot:{"orders":v["orders"],"fees_eur":float(v["fees_eur"]),"slippage_eur":float(v["slippage_eur"])} for bot,v in by_bot.items()}
+    pnls=[float(x) for x in trade_pnls]
+    metrics=performance(daily,pnls);metrics["net_trade_pnl_eur"]=float(sum(trade_pnls,zero))
+    return {"ending_eur":float(prev),"return_pct":float(100*(prev/initial-1)),"max_drawdown_pct":float(100*dd),
+            "fees_eur":float(fees),"slippage_eur":float(slippage),"orders":orders,"risk_halted":halted,
+            "min_cash_eur":float(min_cash),"max_marked_exposure_pct":float(100*max_exposure),
+            "ledger_exact":{"accounting":ACCOUNTING,"ending_eur":format(prev,"f"),"fees_eur":format(fees,"f"),
+                            "slippage_eur":format(slippage,"f"),"net_trade_pnl_eur":format(sum(trade_pnls,zero),"f")},
+            "daily_returns":daily,"bot_activity":activity,"metrics":metrics,
             "regimes":{k:{"bars":v,"mean_bar_return_bps":10000*sums[k]/v} for k,v in counts.items()}}
 
 def performance(daily,trade_pnls):

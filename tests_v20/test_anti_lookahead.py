@@ -40,7 +40,9 @@ class FillPriceTests(unittest.TestCase):
         a=simulate(r,sig,{"a":"x"},50,100,(0,0),regimes(r["BTC"],1440))
         self.assertEqual(a["orders"],4)
         expected=sum(INITIAL/2*r[s][61][1]/r[s][60][1] for s in SYMBOLS)
-        self.assertAlmostEqual(a["ending_eur"],expected,places=6)
+        # Quantities are floored to 1e-8 like the robot's wallet: at most one unit of dust per leg.
+        floor=sum(1e-8*abs(r[s][61][1]-r[s][60][1]) for s in SYMBOLS)+1e-9
+        self.assertAlmostEqual(a["ending_eur"],expected,delta=floor)
         # Same trade valued at the previous close would differ: the open is really used.
         wrong=sum(INITIAL/2*r[s][61][1]/r[s][59][4] for s in SYMBOLS)
         self.assertNotAlmostEqual(a["ending_eur"],wrong,places=2)
@@ -66,12 +68,13 @@ class LatencyStressTests(unittest.TestCase):
         labels=regimes(r["BTC"],1440)
         late=simulate(r,sig,{"a":"x"},50,100,(0,0),labels,delay=1)
         expected=sum(INITIAL/2*r[s][62][1]/r[s][61][1] for s in SYMBOLS)
-        self.assertAlmostEqual(late["ending_eur"],expected,places=6)
+        floor=sum(1e-8*abs(r[s][62][1]-r[s][61][1]) for s in SYMBOLS)+1e-9
+        self.assertAlmostEqual(late["ending_eur"],expected,delta=floor)
         with self.assertRaises(ValueError):simulate(r,sig,{"a":"x"},50,100,(0,0),labels,delay=4)
         with self.assertRaises(ValueError):simulate(r,sig,{"benchmark":"buy_hold"},50,100,(0,0),labels,hold=True,delay=1)
     def test_latency_stress_is_reported_but_never_gates(self):
         r=known_effect();p=spec(r);a=run(p,digest(p),r,synthetic=True)
-        self.assertEqual(a["engine"],"v20-tournament-3")
+        self.assertEqual(a["engine"],"v20-tournament-4")
         rows=[*a["forward_selected_only"],a["ensemble"]]
         self.assertTrue(rows)
         for x in rows:
