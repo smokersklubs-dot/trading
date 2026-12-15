@@ -92,3 +92,25 @@ Les résultats seront donc **plus crédibles et plus difficiles à surestimer**.
 4. Plus tard, et séparément : le point 8 (IA) quand RD-Agent sera branché, le point 9 quand des données L2 autorisées existeront.
 
 Chaque point passe par une PR courte depuis `main`, avec tests, et sans déploiement.
+
+## 6. Ajout du 15 décembre 2026 : deux dépôts de plus
+
+| Dépôt | Licence | État | Verdict | Ce qu'on en retient |
+|---|---|---|---|---|
+| **ZhuLinsen/daily_stock_analysis** | MIT | Très actif (dernier commit le 13 déc.), environ 77 000 étoiles | **Référence : 4 idées, ne pas installer** | Analyse d'actions par IA, avec rapports et alertes poussées. Aucune crypto. Les connecteurs courtiers (Futu, IBKR) ne font que lire le portefeuille : ils ne passent pas d'ordres. |
+| **Jakeschincariol/day-trader-skill** | MIT | Dernier commit le 20 oct., environ 12 000 étoiles | **Référence : 3 idées, ne pas installer** | 11 skills Claude pour le day trading d'actions américaines. Aucun ordre sans un « oui » explicite, papier par défaut. Données Yahoo non officielles (droits flous), donc les sources sont écartées. |
+
+**Ce qui correspond directement à notre règle « l'IA analyse et alerte, elle n'agit pas » :**
+
+12. **Registre des alertes et notation après coup** (daily_stock_analysis, `decision_signal_outcome_service`). Chaque alerte est enregistrée avec son prix de référence, puis notée « touché », « raté » ou « neutre » à 1, 3, 5 et 10 jours. Quand une donnée manque, le résultat vaut « impossible à évaluer », avec la raison, jamais zéro. C'est la mesure honnête de la qualité des alertes : à faire avant d'en faire confiance à une. Taille : M.
+13. **Anti-spam des alertes** (daily_stock_analysis, `notification_noise`). Suppression des doublons, délai minimal entre deux alertes identiques, heures silencieuses, gravité minimale. Taille : S.
+14. **Alerte rétrogradée quand les données sont dégradées** (daily_stock_analysis, `decision_signal_data_quality`). Une donnée en retard, partielle ou de secours fait baisser le niveau de l'alerte au lieu de passer inaperçue. Taille : S.
+15. **« Machine à remonter le temps » jointe à chaque alerte** (day-trader-skill, `trader-timemachine`). Pour une alerte avec stop et objectif, on rejoue la suite 10 000 fois à partir des bougies passées du même actif (graine fixe), et on réapplique la même règle sur toutes les séances passées. On affiche les chances « objectif d'abord », « stop d'abord » ou « ni l'un ni l'autre », comparées au seuil de rentabilité 1/(1+R). Un gap qui traverse le stop compte comme −1R, et l'outil dit qu'un vrai remplissage peut être pire. Pour la crypto, ouverte 24 h/24, il faut adapter le tirage « même heure de la journée ». Taille : M.
+16. **Plan de sortie et contrôle PASS/BLOCK avant l'alerte** (day-trader-skill, `trader-exit` et `trader-risk`). Le stop et l'objectif sont fixés avant l'entrée, puis vérifiés contre la perte maximale, la limite de perte du jour, le nombre de trades et le rapport gain/risque, avec la raison du refus. Notre robot papier fait déjà la plupart de ces contrôles : il reste à les afficher dans l'alerte. Taille : S.
+
+**Écarté :**
+- **Les deux dépôts :** les sources de données (Yahoo non officiel, marchés actions chinois, scraping de presse), parce que leurs droits sont flous ou qu'elles ne couvrent pas la crypto.
+- **day-trader-skill :** l'exécution d'ordres via Alpaca, même en papier. Notre robot a son propre portefeuille fictif, et aucune connexion à une plateforme n'est autorisée.
+- **daily_stock_analysis :** les scores d'achat/vente rédigés par un LLM, qui ne sont pas des signaux testés. Chez nous, l'IA commente des signaux déjà testés, elle ne les invente pas.
+
+Ordre proposé : les points 12 et 13 viennent juste après le point 7 (déjà fait). Ce sont eux qui rendent les alertes fiables et mesurables. Ensuite le point 15, puis les points 14 et 16.
