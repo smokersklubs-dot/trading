@@ -74,7 +74,7 @@ class LatencyStressTests(unittest.TestCase):
         with self.assertRaises(ValueError):simulate(r,sig,{"benchmark":"buy_hold"},50,100,(0,0),labels,hold=True,delay=1)
     def test_latency_stress_is_reported_but_never_gates(self):
         r=known_effect();p=spec(r);a=run(p,digest(p),r,synthetic=True)
-        self.assertEqual(a["engine"],"v20-tournament-5")
+        self.assertEqual(a["engine"],"v20-tournament-6")
         rows=[*a["forward_selected_only"],a["ensemble"]]
         self.assertTrue(rows)
         for x in rows:

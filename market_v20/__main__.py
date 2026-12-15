@@ -30,12 +30,16 @@ def main():
     a.add_argument("--slippage-bps",type=int,required=True)
     a.add_argument("--cost-reference",required=True)
     a.add_argument("--additional-planned-trials",type=int,default=0)
+    for x in ("trend-days","risk-bps","stop-atr-x10"): a.add_argument("--"+x,type=int)
     b=sub.add_parser("run")
     for x in ("plan","approved-id","btc","eth","output"): b.add_argument("--"+x,required=True)
     b.add_argument("--confirm-reviewed",action="store_true")
     args=parser.parse_args()
     if args.cmd=="plan":
-        p=make_plan({"BTC":read(args.review_btc),"ETH":read(args.review_eth)},args.interval,args.start,args.split,args.end,args.prior_trials,cost_bps=(args.fee_bps,args.slippage_bps),cost_reference=args.cost_reference,additional_planned_trials=args.additional_planned_trials)
+        given=[args.trend_days,args.risk_bps,args.stop_atr_x10]
+        if any(x is not None for x in given) and None in given: parser.error("Risk profile needs --trend-days, --risk-bps and --stop-atr-x10 together")
+        profile=None if given[0] is None else {"trend_days":given[0],"risk_bps":given[1],"stop_atr_x10":given[2]}
+        p=make_plan({"BTC":read(args.review_btc),"ETH":read(args.review_eth)},args.interval,args.start,args.split,args.end,args.prior_trials,cost_bps=(args.fee_bps,args.slippage_bps),cost_reference=args.cost_reference,additional_planned_trials=args.additional_planned_trials,profile=profile)
         write(args.output,p); print(digest(p))
     else:
         if not args.confirm_reviewed: parser.error("Operator rights and plan review required")
