@@ -13,7 +13,7 @@ INITIAL=10000.
 FENCES={"execution_allowed":False,"promotion_allowed":False,"live_orders":False,
         "live_connected":False,"independent_review_completed":False}
 SYMBOLS=("BTC","ETH")
-ENGINE="v20-tournament-2"
+ENGINE="v20-tournament-3"
 
 def make_plan(reviews,interval,start,split,end,prior_trials,*,cost_bps=None,cost_reference=None,additional_planned_trials=0):
     if not isinstance(reviews,dict) or set(reviews)!=set(SYMBOLS) or type(interval) is not int or interval not in INTERVALS:
@@ -64,13 +64,15 @@ def regimes(rows,interval):
         out[i]=label
     return out
 
-def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=False):
+def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=False,delay=0):
     """Fixed notional entry budgets, shared cash, deterministic sell-before-buy.
     Close drawdown halt latches, exits at next open, no guarantee of stop price.
+    delay>0 acts on the signal of `delay` bars earlier (latency stress; descriptive only).
     """
     if not 1<=capacity<=10 or len(selection)>capacity or not 0<=start<end<=len(series["BTC"]):
         raise ValueError("Simulation scope")
     if not isinstance(cost,(tuple,list)) or len(cost)!=2 or any(type(x) is not int or not 0<=x<=400 for x in cost): raise ValueError("Cost scope")
+    if type(delay) is not int or not 0<=delay<=3 or (hold and delay): raise ValueError("Delay scope")
     fee,slip=(x/10000 for x in cost)
     slots=sorted((bot,s,ident) for bot,ident in selection.items() for s in SYMBOLS)
     if hold and len(slots)!=2: raise ValueError("Benchmark scope")
@@ -97,7 +99,7 @@ def simulate(series,signals,selection,start,end,cost,labels,capacity=1,hold=Fals
         wants={}
         for k in slots:
             bot,s,ident=k
-            flags=3 if hold else signals[s][ident][i]
+            flags=3 if hold else (signals[s][ident][i-delay] if i-delay>=0 else 0)
             wants[k]=not halted and bool(flags & (2 if qty[k]>0 else 1))
         for k in slots:
             if qty[k]>0 and not wants[k]: trade(k,series[k[1]][i][1],False)
@@ -172,6 +174,16 @@ def gate(normal,stress,benchmark,budget):
     return {"adjusted_p_approx":p,"hac_p":ps,"reasons":reasons,
             "status":"rejected" if reasons else "independent_review_required",**FENCES}
 
+def robustness(delayed,stress):
+    """+1 bar latency under stressed costs. Descriptive only: never used to select or promote.
+    A strategy whose edge vanishes when it acts one bar later relies on unrealistic timing."""
+    return {"basis":"stress_costs_signal_one_bar_late","descriptive_only":True,
+            "ending_eur":delayed["ending_eur"],"return_pct":delayed["return_pct"],
+            "max_drawdown_pct":delayed["max_drawdown_pct"],"orders":delayed["orders"],
+            "risk_halted":delayed["risk_halted"],
+            "return_change_vs_stress_pct_points":delayed["return_pct"]-stress["return_pct"],
+            "survives":delayed["ending_eur"]>INITIAL and not delayed["risk_halted"] and delayed["max_drawdown_pct"]<10}
+
 def equity_curve(daily,points=120):
     """End-of-day equity rebuilt from the engine's own daily returns, evenly thinned for charts.
     Display only: never an input to selection or gates."""
@@ -217,19 +229,21 @@ def run(plan,approved_id,series,synthetic=False):
     for bot,ident in sorted(chosen.items()):
         n=simulate(full,sig,{bot:ident},split,end,normal_cost,labels)
         z=simulate(full,sig,{bot:ident},split,end,stress_cost,labels)
+        lat=simulate(full,sig,{bot:ident},split,end,stress_cost,labels,delay=1)
         forward.append({"bot":bot,"id":ident,"normal":compact(n),"stress":compact(z),
-                        "gate":gate(n,z,benchmark,p["multiplicity_budget"])})
+                        "gate":gate(n,z,benchmark,p["multiplicity_budget"]),"latency_stress":robustness(lat,z)})
     n=simulate(full,sig,chosen,split,end,normal_cost,labels,capacity=10)
     z=simulate(full,sig,chosen,split,end,stress_cost,labels,capacity=10)
+    lat=simulate(full,sig,chosen,split,end,stress_cost,labels,capacity=10,delay=1)
     development.sort(key=lambda r:(not r["eligible"],-r["score"],r["id"]))
     forward.sort(key=lambda r:(-r["stress"]["return_pct"],r["id"]))
     return {"engine":ENGINE,"source":"synthetic_fixture" if synthetic else "operator_reviewed_local_not_independently_verified",
             "plan_id":approved_id,"plan":p,"development":development,"selected":chosen,
             "forward_selected_only":forward,"forward_ranking_descriptive_only":True,"benchmark_stress":compact(benchmark),"benchmark_normal":compact(benchmark_normal),
-            "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"])},
+            "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"]),"latency_stress":robustness(lat,z)},
             "equity_curve_stress":{"basis":"end_of_day_from_daily_returns","ensemble":equity_curve(z["daily_returns"]),"benchmark":equity_curve(benchmark["daily_returns"])},
             "reserved_fresh_holdout_verified":False,**FENCES,
-            "limitations":["Bar-open fill proxy; no depth, latency or actual fills.",
+            "limitations":["Bar-open fill proxy; no depth or actual fills. Latency only as a descriptive +1 bar stress.",
                 "Fixed entry budgets; marked exposure can move between opens. Halt is next-open, not a guaranteed stop.",
                 "HAC inference is approximate; fresh external timestamped plan, all prior trials and independent review required.",
                 "Offline shared cash ledger only. No runtime wallet, scheduler, RD-Agent or actual market acquisition."]}
