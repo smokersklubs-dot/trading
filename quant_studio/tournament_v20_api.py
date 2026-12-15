@@ -56,6 +56,25 @@ def curve(c):
         out[k]=[round(float(x),2) for x in v]
     return {"basis":str(c.get("basis",""))[:64],**out}
 
+def num(x):
+    return x if isinstance(x,(int,float)) and not isinstance(x,bool) and x==x and abs(x)!=float("inf") else None
+
+def resampling(x):
+    """Optional descriptive columns; absent or malformed blocks become None (older result files)."""
+    if not isinstance(x,dict): return None
+    keys=("sign_flip_p_cash","sign_flip_p_buy_hold","sign_flip_p_cash_budget_adjusted","sign_flip_p_buy_hold_budget_adjusted")
+    b=x.get("sharpe_bootstrap_95")
+    return {"descriptive_only":True,"days":num(x.get("days")),**{k:num(x.get(k)) for k in keys},
+            "sharpe_bootstrap_95":{k:num(b.get(k)) for k in ("low","point","high")} if isinstance(b,dict) else None}
+
+def card(c):
+    if not isinstance(c,dict): return None
+    hexes=lambda v:v if isinstance(v,str) and re.fullmatch(r"[0-9a-f]{64}",v) else None
+    inputs=c.get("inputs") if isinstance(c.get("inputs"),dict) else {}
+    return {"engine":str(c.get("engine",""))[:64],"plan_id":hexes(c.get("plan_id")),"code_sha256":hexes(c.get("code_sha256")),
+            "python":str(c.get("python",""))[:16],
+            "inputs_sha256":{s:hexes(v.get("rows_sha256")) for s,v in inputs.items() if s in ("BTC","ETH") and isinstance(v,dict)}}
+
 def summary(ident,label,r):
     p=r["plan"]
     def perf(x):
@@ -72,8 +91,9 @@ def summary(ident,label,r):
         "bots_total":10,
         "development":[{"id":x["id"],"bot":x["bot"],"eligible":x["eligible"],"score":x["score"],
             "normal_return_pct":x["normal"]["return_pct"],"stress_return_pct":x["stress"]["return_pct"],"stress_orders":x["stress"]["orders"]} for x in r["development"]],
-        "forward":[{"bot":x["bot"],"id":x["id"],"normal":perf(x["normal"]),"stress":perf(x["stress"]),"gate":gate(x["gate"])} for x in r["forward_selected_only"]],
-        "ensemble":{"normal":perf(r["ensemble"]["normal"]),"stress":perf(r["ensemble"]["stress"]),"gate":gate(r["ensemble"]["gate"])} if r.get("ensemble") else None,
+        "forward":[{"bot":x["bot"],"id":x["id"],"normal":perf(x["normal"]),"stress":perf(x["stress"]),"gate":gate(x["gate"]),"resampling":resampling(x.get("resampling"))} for x in r["forward_selected_only"]],
+        "ensemble":{"normal":perf(r["ensemble"]["normal"]),"stress":perf(r["ensemble"]["stress"]),"gate":gate(r["ensemble"]["gate"]),"resampling":resampling(r["ensemble"].get("resampling"))} if r.get("ensemble") else None,
+        "run_card":card(r.get("run_card")),
         "benchmark_stress":perf(r["benchmark_stress"]) if r.get("benchmark_stress") else None,
         "equity_curve_stress":curve(r.get("equity_curve_stress")),
         "reserved_fresh_holdout_verified":r.get("reserved_fresh_holdout_verified") is True,
