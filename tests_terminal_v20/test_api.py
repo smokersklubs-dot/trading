@@ -37,6 +37,8 @@ class TournamentApiTests(unittest.TestCase):
         self.assertEqual(len(r["forward"]),len(r["selected"]));self.assertEqual(r["ensemble"]["gate"]["status"],"rejected")
         self.assertFalse(r["promotion_allowed"]);self.assertFalse(r["live_orders"])
         self.assertIn("sharpe_annualized",r["forward"][0]["stress"])
+        self.assertTrue(r["ensemble"]["resampling"]["descriptive_only"]);self.assertIn("resampling",r["forward"][0])
+        self.assertEqual(len(r["run_card"]["code_sha256"]),64);self.assertEqual(set(r["run_card"]["inputs_sha256"]),{"BTC","ETH"})
         json.dumps(r,allow_nan=False)  # no NaN/inf can reach the browser
     def test_demo_curve_matches_ensemble_ending(self):
         from quant_studio.tournament_v20_api import curve

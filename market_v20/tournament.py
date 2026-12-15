@@ -8,13 +8,14 @@ from decimal import Decimal as D,ROUND_DOWN,localcontext
 from market_v18.alpha import digest
 from .rules import catalog,build,GROUPS,WARMUP
 from .data import INTERVALS,MAX_ROWS,valid_review
+from . import evidence
 
 DAY=86400
 INITIAL=10000.
 FENCES={"execution_allowed":False,"promotion_allowed":False,"live_orders":False,
         "live_connected":False,"independent_review_completed":False}
 SYMBOLS=("BTC","ETH")
-ENGINE="v20-tournament-4"
+ENGINE="v20-tournament-5"
 # Ledger arithmetic matches trader/portfolio.py: Decimal at 50 digits, prices taken
 # from their shortest float repr, quantities floored to 1e-8. Statistics stay float.
 Q=D("0.00000001")
@@ -253,7 +254,8 @@ def run(plan,approved_id,series,synthetic=False):
         z=simulate(full,sig,{bot:ident},split,end,stress_cost,labels)
         lat=simulate(full,sig,{bot:ident},split,end,stress_cost,labels,delay=1)
         forward.append({"bot":bot,"id":ident,"normal":compact(n),"stress":compact(z),
-                        "gate":gate(n,z,benchmark,p["multiplicity_budget"]),"latency_stress":robustness(lat,z)})
+                        "gate":gate(n,z,benchmark,p["multiplicity_budget"]),"latency_stress":robustness(lat,z),
+                        "resampling":evidence.resampling(approved_id,ident,z["daily_returns"],benchmark["daily_returns"],p["multiplicity_budget"])})
     n=simulate(full,sig,chosen,split,end,normal_cost,labels,capacity=10)
     z=simulate(full,sig,chosen,split,end,stress_cost,labels,capacity=10)
     lat=simulate(full,sig,chosen,split,end,stress_cost,labels,capacity=10,delay=1)
@@ -262,10 +264,13 @@ def run(plan,approved_id,series,synthetic=False):
     return {"engine":ENGINE,"source":"synthetic_fixture" if synthetic else "operator_reviewed_local_not_independently_verified",
             "plan_id":approved_id,"plan":p,"development":development,"selected":chosen,
             "forward_selected_only":forward,"forward_ranking_descriptive_only":True,"benchmark_stress":compact(benchmark),"benchmark_normal":compact(benchmark_normal),
-            "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"]),"latency_stress":robustness(lat,z)},
+            "ensemble":{"normal":compact(n),"stress":compact(z),"gate":gate(n,z,benchmark,p["multiplicity_budget"]),"latency_stress":robustness(lat,z),
+                        "resampling":evidence.resampling(approved_id,"ensemble",z["daily_returns"],benchmark["daily_returns"],p["multiplicity_budget"])},
+            "run_card":evidence.run_card(ENGINE,ACCOUNTING,approved_id,full,start,split,end),
             "equity_curve_stress":{"basis":"end_of_day_from_daily_returns","ensemble":equity_curve(z["daily_returns"]),"benchmark":equity_curve(benchmark["daily_returns"])},
             "reserved_fresh_holdout_verified":False,**FENCES,
-            "limitations":["Bar-open fill proxy; no depth or actual fills. Latency only as a descriptive +1 bar stress.",
+            "limitations":["Sign-flip and block-bootstrap columns are descriptive, seeded from the plan id, and never gate or select.",
+                "Bar-open fill proxy; no depth or actual fills. Latency only as a descriptive +1 bar stress.",
                 "Fixed entry budgets; marked exposure can move between opens. Halt is next-open, not a guaranteed stop.",
                 "HAC inference is approximate; fresh external timestamped plan, all prior trials and independent review required.",
                 "Offline shared cash ledger only. No runtime wallet, scheduler, RD-Agent or actual market acquisition."]}
