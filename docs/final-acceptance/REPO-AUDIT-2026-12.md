@@ -43,16 +43,25 @@ Tout est **réimplémenté par nous**, sans copier de code, sauf le point 1, qui
 | 10 | **Indice de turbulence** (distance de Mahalanobis sur 252 jours passés, causal) comme étiquette de régime ou variante de filtre « risk-off » déclarée à l'avance et comptée comme essai. | FinRL | Un filtre de risque de plus à tester, honnêtement compté. | Données réelles | S |
 | 11 | **Liste d'erreurs transformée en tests de non-régression** : pas d'exécution au cours que la stratégie vient de voir, pas de `ffill`/`bfill` entre actifs ni vers le passé, pas d'univers figé au présent, fenêtre de sélection ≠ fenêtre de résultat. | Erreurs relevées dans FinRL et Hummingbot | Empêche que ces fautes classiques entrent un jour dans notre code. | Aucun | S |
 
-## 3. Ce qu'on ne prendra jamais
+## 3. Ce qui est écarté, et pourquoi
 
-- Aucun connecteur de plateforme, aucun outil `place_order`, aucun module « live » (Vibe-Trading, Hummingbot, OctoBot, FinRL/Alpaca).
-- Aucune sortie d'IA qui arrive jusqu'à `trader/`. Aucune « mémoire de leçons » écrite par l'IA et réinjectée dans les décisions.
-- Aucun outil qui exécute du code ou des commandes shell écrits par l'IA (Vibe-Trading, FinRobot v0).
-- Aucun code d'AI-Trader (pas de licence), ni ses fichiers d'instructions distants ou ses tâches poussées par serveur.
-- Aucun code GPL/LGPL copié dans le dépôt (OctoBot, Nautilus). On ne réutilise que les idées. Nautilus reste une dépendance externe non modifiée.
-- Aucune télémétrie, aucun cloud ni planificateur qui dépense des frais d'IA (Hummingbot, OctoBot cloud, Tauric, Vibe-Trading).
+Décision du propriétaire (2026-12-15) : l'outil est à usage **strictement personnel**, non vendu. **L'IA ne fait qu'analyser et alerter** sur les bons signaux ; elle ne décide rien et n'agit jamais seule. Rien n'est appliqué sans validation du propriétaire. Le dépôt passera en privé à la fin de la construction.
+
+**A. Écarté pour la sécurité, même en usage personnel (définitif)**
+- Aucune sortie d'IA qui arrive jusqu'à `trader/`. Aucun outil d'IA qui passe, modifie ou annule un ordre. L'IA produit des analyses et des alertes, qu'un humain valide.
+- Aucun outil qui exécute du code ou des commandes shell écrits par l'IA (Vibe-Trading, FinRobot v0) : une news piégée (injection d'instructions) pourrait agir sur la machine.
+- Aucune instruction distante ni « tâche » poussée par un serveur à nos agents (AI-Trader).
+- Aucune télémétrie ni synchronisation cloud (Hummingbot, OctoBot cloud, Tauric), aucun planificateur qui dépense des frais d'IA sans accord.
+
+**B. Écarté parce que ça fausse les résultats (définitif)**
 - Aucun réglage de paramètres par une IA sur une période historique qu'elle a pu mémoriser (FinRobot).
+- Aucune « mémoire de leçons » écrite par l'IA et réinjectée dans les décisions (TradingAgents).
 - Aucun chiffre de performance de ces dépôts présenté comme une preuve.
+
+**C. Écarté pour l'instant seulement (réouvrable par décision du propriétaire)**
+- Connecteurs de plateformes et modules « live » (Hummingbot en Apache-2.0, ccxt) : bloqués uniquement par la règle actuelle « pas de trading réel, pas de contact Kraken ». Bons candidats le jour où le réel est autorisé.
+- Code GPL/LGPL (OctoBot, Nautilus) : librement utilisable pour un usage personnel. Le seul obstacle est le dépôt **public** (publier du code GPL impose la GPL à l'ensemble). Une fois le dépôt privé, ce code pourra être repris directement au lieu d'être réécrit.
+- AI-Trader : sans licence, la copie n'est pas autorisée, même en privé. De toute façon, rien d'utile à prendre.
 
 ## 4. Ce que ça change pour l'outil, concrètement
 
