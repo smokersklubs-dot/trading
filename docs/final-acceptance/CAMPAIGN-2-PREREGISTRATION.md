@@ -49,3 +49,12 @@ Inchangé : les 120 variantes, l'arrêt global à 10 % de perte, le minimum de 2
 - « Aucune stratégie retenue » ou « pas assez d'ordres » sont des issues valides, jamais présentées comme un gain ou une perte de zéro euro.
 - Une stratégie qui passerait la porte reste soumise à une revue indépendante puis à une période en papier. Aucun ordre réel, aucune connexion à une plateforme.
 - Le dépôt ne recevra qu'une mention qualitative de l'issue.
+
+## Issue (16 décembre 2026, mention qualitative)
+
+- Les deux plans ont été figés puis exécutés le 15 décembre 2026 à 23 h 40 UTC sur le code `main` 51c8e14 (moteur v20-tournament-6), sans modification des règles ci-dessus. Rapports privés, hors Git.
+- **1 heure :** une seule variante qualifiée en développement ; elle échoue sur la période jamais vue. Rejet.
+- **1 jour :** plusieurs variantes qualifiées et sélectionnées ; la porte finale les rejette toutes. Motifs : pas de surperformance face à « acheter et garder » sur la période jamais vue, et preuve statistique insuffisante après correction pour tests multiples. L'ensemble est aussi rejeté pour le critère de risque.
+- Aucune stratégie retenue, aucune promotion, aucun ordre.
+- Budget de tests multiples consommé à ce jour : 513 + 131 = 644 pour toute campagne future.
+- Rappel : ces paramètres ne seront pas ajustés sur la base de ces résultats. Toute nouvelle hypothèse demande une nouvelle période et un nouveau pré-enregistrement.
