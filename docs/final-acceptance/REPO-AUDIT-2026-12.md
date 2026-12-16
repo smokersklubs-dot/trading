@@ -113,4 +113,6 @@ Chaque point passe par une PR courte depuis `main`, avec tests, et sans déploie
 - **day-trader-skill :** l'exécution d'ordres via Alpaca, même en papier. Notre robot a son propre portefeuille fictif, et aucune connexion à une plateforme n'est autorisée.
 - **daily_stock_analysis :** les scores d'achat/vente rédigés par un LLM, qui ne sont pas des signaux testés. Chez nous, l'IA commente des signaux déjà testés, elle ne les invente pas.
 
+État au 16 décembre 2026 : le point 12 est fait (`market_v20/alerts.py`, voir `docs/V20-ALERT-REGISTER.md`), avec une anti-répétition simple pour le point 13.
+
 Ordre proposé : les points 12 et 13 viennent juste après le point 7 (déjà fait). Ce sont eux qui rendent les alertes fiables et mesurables. Ensuite le point 15, puis les points 14 et 16.
